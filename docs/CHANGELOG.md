@@ -52,3 +52,20 @@ History only. **Do not read this to build anything**: the current decisions are 
 | Footer social icons | Two different resting colours | White circle on the subtle footer background |
 | Tokens | No token for text on dark buttons | `--color-on-dark` added |
 | Route folders | Mixed | `(shop)`, `(auth)`, `admin`, `api` (`CLAUDE.md`) |
+
+## 2026-10-14: database and cost decisions
+
+| Topic | Before | Now |
+| --- | --- | --- |
+| Spend caps | Hard or soft: open | **Hard.** Supabase spend cap on, one project, smallest compute, no add-ons; Vercel On-Demand Budget $0 with Pause Production Deployments (SPEC section 2) |
+| Database tooling | Migrations, tool unstated | Plain SQL with the Supabase CLI, no ORM, generated TypeScript types (SPEC section 4) |
+| ERP | "Same database" in one line | One project; `public` and `erp` schemas; order channel, `order_payments`, staff-only `customers`, `consignments`; costs and price tiers wait for the ERP (SPEC section 11) |
+
+## 2026-10-14: database built
+
+| Topic | Before | Now |
+| --- | --- | --- |
+| Roles | One role per account | `staff_roles`: a person can hold several roles (ERP-ready). Admins run the whole shop including hero, brands and home cards; System Admins add staff, roles, payment details, limits, audit log |
+| Fraud checks | Blocklist and rate limits in app code | Inside `place_order`, so the ERP and the website share them. The app keeps Zod, honeypot, fill time and Turnstile |
+| Price preview | `quote.ts` | `quote.ts` calls the database's `quote_order`, the same function `place_order` uses |
+| Database | Planned | 7 migrations, dev seed, 64 pgTAP tests (`supabase/README.md`) |

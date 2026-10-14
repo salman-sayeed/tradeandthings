@@ -1,0 +1,42 @@
+# Database (Supabase Postgres)
+
+Read this before opening any SQL file. Decisions: `docs/SPEC.md` sections 4, 5, 10, 11.
+
+## Rules
+- All SQL lives here. `migrations/` run in filename order and are **never edited after merge**: change the schema with a new migration. No ORM; no changes in the Supabase dashboard.
+- `seed.sql` is development data only (`supabase db reset`). Data production needs (categories, size sets, zones, payment methods, settings) is in `migrations/..._reference_data.sql`.
+- RLS is on for every table. Functions are **not callable** unless a migration grants them (default revoked in `..._foundation.sql`); test `01_access` lists what a shopper can call.
+- Stock, `products.in_stock` and `products.units_sold` change **only** through the functions below. Orders change **only** through `place_order` and `set_order_status`. The ERP uses the same functions.
+- Every admin permission needs an active `staff` row, a role, and a **2FA session** (`aal2`).
+
+## Commands (local, needs Docker Desktop)
+| Task | Command |
+| --- | --- |
+| Start local Supabase | `supabase start` (Studio: http://localhost:54323) |
+| Rebuild from scratch (migrations + seed) | `supabase db reset` |
+| Run the database tests | `supabase test db` |
+| New migration | `supabase migration new short_name` |
+| TypeScript types | `supabase gen types typescript --local > src/lib/database.types.ts` |
+| Deploy to production | `supabase db push` (after review, never from a preview branch) |
+
+First System Admin (local or production): create the user in Studio > Authentication, then in the SQL editor: `select private.make_staff('email', 'Full Name', 'system_admin');`
+
+## Map: which file holds what
+| File | Tables | Functions (who may call) |
+| --- | --- | --- |
+| `..._foundation` | roles, staff, staff_roles, audit_log, login_attempts | `staff_login_locked`, `record_staff_login` (server); helpers `private.is_admin`, `is_system_admin`, `require_admin`, `write_audit`, `make_staff` |
+| `..._catalog` | categories, reserved_slugs, size_sets, size_labels, category_size_sets, colours, brands, products, variants, product_images, style_counters, filter_groups, filter_options, product_filter_options, price_history | `next_style_number` (admin). Triggers build `product_code` and `sku` (`docs/SKU.md`) and lock them |
+| `..._stock` | origins, consignments, stock_movements | `adjust_stock` (admin), `get_variant_stock` (anyone: live stock for popup and product page); `private.apply_stock` is the only stock writer |
+| `..._content_settings` | hero_slides, home_category_cards, settings | `private.setting`, `private.setting_int` |
+| `..._checkout` | districts, areas, delivery_zones, zone_mappings, payment_methods, order_channels, coupons, coupon_uses, blocked_contacts | `quote_order` (server): the one price calculation for preview and order; `private.normalize_phone` |
+| `..._orders` | customers, orders, order_items, order_payments, order_status_history | `place_order`, `submit_payment`, `get_customer_order`, `expire_unpaid_orders` (server); `set_order_status`, `review_payment`, `record_payment`, `order_risk` (admin) |
+| `..._reference_data` | rows only | |
+
+## Error codes the app maps to messages
+`place_order`: `idempotency_key_required`, `invalid_phone`, `invalid_name`, `invalid_address`, `blocked`, `rate_limited`, `invalid_payment_method`, `cart_problems` (detail = JSON list), `invalid_area`, `coupon_invalid`, `price_changed` (detail = new total), `out_of_stock`.
+Admin functions: `not_authorized`, `invalid_transition`, `reason_required`, `courier_required`, `payment_not_pending`, `invalid_amount`.
+
+## Tests
+`tests/database/01_access.test.sql`: shopper, non-staff login, admin without 2FA, admin, System Admin against tables and functions.
+`tests/database/02_orders.test.sql`: quotes, ordering, idempotency, limits, coupons, status changes, returns, units sold, payments, expiry, customer view.
+Concurrency (two buyers, last unit) was checked by hand with two sessions: the second gets `out_of_stock`.
