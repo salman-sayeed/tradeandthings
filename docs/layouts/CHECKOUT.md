@@ -161,9 +161,9 @@ One summary for every method: **Subtotal, Delivery charge, Coupon discount (only
 **`placeOrder` does this in order:**
 1. Validate the input with Zod. Reject honeypot or too-fast submissions (below).
 2. Verify the Cloudflare Turnstile token (invisible mode) with Cloudflare, server-side.
-3. Check blocklist, then rate limits.
-4. Recompute prices, delivery and coupon from the database (never trust the browser).
-5. Call one Postgres function, `place_order(...)`, that in a **single transaction**: checks and decrements stock atomically, creates the order and its items (copying name, size, SKU and price onto the items), generates the order number, writes the first status-history row and the coupon use, and returns the order number.
+3. Call one Postgres function, `place_order(...)` (`supabase/README.md`), which in a **single transaction**: returns the existing order for a repeated idempotency key, checks the blocklist and the per-phone and per-IP limits, recomputes prices, delivery and coupon with `quote_order` (never trusting the browser; a different `expected_total` raises `price_changed`), finds or creates the staff-only customer record, generates the order number, creates the order and its items (copying name, size, SKU and price), takes the stock atomically, records the coupon use and the first status-history row, and returns the order number.
+4. The on-screen preview (`server/quote.ts`) calls the same `quote_order` function, so preview and order can never disagree.
+5. Map the function's error code to a message (list in `supabase/README.md`).
 6. Send the order confirmation email only if the customer gave an email (Brevo SMTP, `SPEC.md` section 16).
 
 **Order number:** `TT-` plus 12 digits, e.g. `TT-482916037524`.

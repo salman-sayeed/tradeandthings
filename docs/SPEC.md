@@ -78,7 +78,7 @@ Trade & Things is a medium-large e-commerce website for a lifestyle brand in Ban
 
 ## 5. Roles and permissions
 
-Three roles at launch. The role column stays extensible (a Mod role later is a data change, not a rewrite). Permissions are enforced on the server and with RLS, never only by hiding buttons.
+Three roles at launch. Staff logins are shared by the website and the future ERP, and **one person can hold several roles** (`staff_roles`), so ERP roles such as Mod are new rows, not a rewrite. Permissions are enforced on the server and with RLS, never only by hiding buttons. Decided Oct 14: Admins run the whole shop (including hero banners, brand logos and home cards); System Admins add staff, roles, payment details, limits and the audit log.
 
 | Role | Who | Can do |
 | --- | --- | --- |
@@ -330,7 +330,6 @@ Not decided. Ask the owner or wait for the layout.
 - [ ] **bKash number and bank account details:** placeholders in `CHECKOUT.md` section 6; replace before launch
 - [ ] **Coupon rules** to confirm: applies to subtotal after sale prices, one per order
 - [ ] **SKU details to confirm:** shoe size standard (EU), allowed size sets per subcategory, the colour list (`docs/SKU.md` section 9)
-- [ ] **Who may edit hero banners, brand logos and home category cards:** earlier you said System Admin; section 5 currently gives this to Admin too. Confirm
 - [ ] **Product data and photos** for launch: who enters them and how many are ready (due Oct 20; entered by Admins)
 - [ ] **Hero banners** from designers (sizes in `docs/DESIGN-TOKENS.md` section 5)
 - [ ] **Real contact details:** address, phone, email, WhatsApp number, social links, logo files

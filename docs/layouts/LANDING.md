@@ -160,6 +160,6 @@ Two instances of the same component: `<CategoryProductSection slug="men" title="
 3. Brand logos stay in their delivered colors (no grayscale effect).
 4. The hero pause button is acceptable on the design (small, bottom corner).
 5. "Men Footwear" and "Women Footwear" category cards both point to `/footwear`.
-6. Admin edits of hero, home categories and brands are done by Admin or System Admin (open question in `SPEC.md`, section 18).
+6. Admin edits of hero, home categories and brands are done by Admin or System Admin (decided Oct 14).
 7. Product cards on the home page use the 4:5 product image (not square), so the New Arrival, Men and Women sections are taller than they would be with square images. The home category cards stay 1:1.
 8. Home cards use the compact variant: one image and a slight zoom on hover. The second-image hover is for listing pages only.

@@ -53,7 +53,7 @@ Confirm when building that Supabase TOTP and the `aal2` claim are available on t
 | Orders, payment status, blocklist | Yes | Yes |
 | Products (temporary form), images, stock adjustment | Yes | Yes |
 | Categories, filter groups and options, size charts | Yes | Yes |
-| Hero slides, home category cards, brand logos | Yes (open question, `SPEC.md` section 18) | Yes |
+| Hero slides, home category cards, brand logos | Yes | Yes |
 | Delivery zones, coupons | Yes | Yes |
 | Payment details (bKash number, bank account), payment methods | No | Yes |
 | Settings (order limits, rate limits, unpaid-order expiry hours) | No | Yes |

@@ -11,7 +11,7 @@ Read **only** what the task needs. Do not read whole folders or every doc "for c
 
 | Task | Read | SPEC sections |
 | --- | --- | --- |
-| Database, migrations, RLS | `docs/SKU.md`, the layout docs for the tables you touch | 4, 5, 7, 10, 11 |
+| Database, migrations, RLS | `supabase/README.md` first (map of every table and function), then `docs/SKU.md` or the layout doc for the tables you touch | 4, 5, 7, 10, 11 |
 | Navbar, footer, floating elements | `docs/layouts/NAVBAR.md` or `FOOTER.md`, `DESIGN-TOKENS.md` | 4 |
 | Home page and its sections | `docs/layouts/LANDING.md`, `PRODUCT-CARD.md` | 4, 12 |
 | Product card, size popup | `docs/layouts/PRODUCT-CARD.md` | 7, 12 |
@@ -76,7 +76,7 @@ docs/
 ```
 - Group by feature, not by file type. Adding, removing or reordering a page section is a one-line change in `page.tsx`.
 - Extract shared code only when it appears a third time.
-- Each feature folder has a short README. `ARCHITECTURE.md` and `DATABASE.md` are written once real code exists, not before.
+- Each feature folder has a short README. `supabase/README.md` is the database map. `ARCHITECTURE.md` is written once the app code exists, not before.
 - **One component per file**, named like the file. A file over about 200 lines is a sign to split it.
 
 ### Adding, removing or changing a page section
