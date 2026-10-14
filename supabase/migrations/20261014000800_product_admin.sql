@@ -95,12 +95,13 @@ begin
       raise exception 'product_exists: % already exists', v_code;
     end if;
 
-    insert into public.products (category_id, colour_code, size_set, style_number, name, slug, price)
+    -- Price and old price go in with the insert, so creating a product writes no price history.
+    insert into public.products (category_id, colour_code, size_set, style_number, name, slug, price, old_price)
     values (v_leaf.id, p ->> 'colour_code', p ->> 'size_set', v_style, v_name,
             -- Slug never changes after creation; the product code makes it unique.
             concat_ws('-', nullif(trim(both '-' from lower(regexp_replace(v_name, '[^A-Za-z0-9]+', '-', 'g'))), ''),
                       lower(v_code)),
-            (p ->> 'price')::int)
+            (p ->> 'price')::int, (p ->> 'old_price')::int)
     returning id into v_id;
   else
     perform 1 from public.products where id = v_id for update;

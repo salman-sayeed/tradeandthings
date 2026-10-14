@@ -4,7 +4,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 grant execute on all functions in schema extensions to anon, authenticated;
 set search_path = public, extensions;
-select plan(27);
+select plan(28);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000a2', 'admin@test.local'),
@@ -61,7 +61,7 @@ create function pg_temp.payload(p_extra jsonb) returns jsonb language sql as $$
   select jsonb_build_object(
     'category_id', (select id from public.categories where code = 'PLO'),
     'colour_code', 'GRN', 'size_set', 'LETTER', 'style_number', null,
-    'name', 'Test Polo - Green', 'price', 1500, 'old_price', null,
+    'name', 'Test Polo - Green', 'price', 1500, 'old_price', 1900,
     'specs', '[{"label":"Fabric","value":"Cotton"}]'::jsonb,
     'images', '[{"url_400":"a4","url_800":"a8","url_1200":"a12","blur_data_url":"data:image/webp;base64,AA"},
                 {"url_400":"b4","url_800":"b8","url_1200":"b12"}]'::jsonb,
@@ -90,6 +90,9 @@ select is((select in_stock from products where id = (select id from saved)), tru
 select is((select array_agg(url_400 order by position) from product_images where product_id = (select id from saved)),
   array['a4', 'b4'], 'images keep their order');
 select is((select count(*) from product_filter_options where product_id = (select id from saved)), 1::bigint, 'filter options are tagged');
+reset role;
+select is((select count(*) from price_history where product_id = (select id from saved)), 0::bigint, 'creating a product writes no price history');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a2', 'aal2');
 
 select lives_ok($$ select public.admin_save_product(pg_temp.payload('{"style_number":121,"colour_code":"RED","name":"Test Polo - Red","consignment_id":null,"new_consignment":{"number":"TEST-CON-1"}}')) $$,
   'another colour of the same style, with a new consignment');

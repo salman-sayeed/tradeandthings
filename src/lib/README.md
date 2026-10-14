@@ -8,7 +8,7 @@ Shared helpers. No JSX here. Database map: `supabase/README.md`.
 | `supabase/server.ts` | `createSessionClient()` | `/admin` pages, admin server actions, route handlers that need the logged-in staff member | Shop pages or layouts: it reads cookies, which makes the page dynamic |
 | `supabase/admin.ts` | `createServiceClient()` | Server-only calls granted to the server: `place_order`, `quote_order`, `submit_payment`, `get_customer_order`, `expire_unpaid_orders`, login checks | Page data, client components (import fails there) |
 | `supabase/proxy.ts` | `refreshSession()` | `src/proxy.ts` only: refreshes the session cookies on /admin | Anywhere else |
-| `supabase/browser.ts` | `createBrowserSupabase()` | Client components needing live public data (live stock) | Writes |
+| `supabase/browser.ts` | `createBrowserSupabase()` | Client components needing live public data (live stock); admin image upload to a signed upload URL the server made | Any other write |
 
 ## Other files
 - `env.ts` / `env.server.ts`: environment variables validated at startup (Supabase, Turnstile). Secrets only in `env.server.ts`.
