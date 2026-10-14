@@ -107,4 +107,13 @@ An agent should be able to change the feature after reading only this README and
 - Before calling a page done: check the targets in `docs/SPEC.md` section 3 on a phone profile.
 
 ## Commands
-Defined in `package.json` once the repo exists. Do not invent commands; read the scripts first.
+Defined in `package.json`; do not invent others. Setup for a new machine is in `README.md`.
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | App on http://localhost:3000 (local Supabase must be running) |
+| `npm run build` | Production build; run before calling a task done |
+| `npm run typecheck` | TypeScript check without building |
+| `npm run db:start` / `db:stop` | Start or stop local Supabase |
+| `npm run db:reset` | Rebuild the local database from migrations and seed |
+| `npm run db:test` | Database tests (pgTAP) |
+| `npm run db:types` | Regenerate `src/lib/database.types.ts`; run after every migration and commit the result |

@@ -150,3 +150,7 @@ vite.config.ts.timestamp-*
 
 # macOS
 .DS_Store
+
+# Next.js and Vercel
+.vercel
+*.tsbuildinfo
