@@ -79,7 +79,8 @@ System Admin accounts are seeded at setup and cannot be removed or demoted (enfo
 Minimal, one form, as in `SKU.md` section 8 and `SPEC.md` sections 7, 11 and 12. No wizards, no bulk tools. List with search by name or SKU, category filter, active or removed.
 - Fields: category, subcategory, style (new or existing), colour, name, price, old price, brand, description, specifications, size set, sizes with opening stock, filter options of the subcategory, 1 to 5 images, optional size chart override, SEO title and description.
 - Shows the SKUs it will create before saving.
-- Images: resized and converted to WebP in the browser, three sizes, blur placeholder, uploaded with a signed URL (`SPEC.md` section 12). Drag to reorder (image 1 is the main image, image 2 the hover image).
+- Images: resized and converted to WebP in the browser, three sizes, blur placeholder, uploaded with a signed URL (`SPEC.md` section 12). Drag to reorder (image 1 is the main image, image 2 the hover image) or the arrow buttons on a phone. Sources are centre-cropped to 4:5 and must be at least 1200 x 1500 px. Bucket `product-images`: public read, WebP only, 256 KB per file; only an Admin with 2FA uploads or deletes. A product only accepts image and size chart URLs from this bucket (checked in the form schema and in the database), never another host.
+- Saving is one database call (`admin_save_product`), so a product, its variants, images, filters and opening stock are written together or not at all. Opening stock is a `stock_in` through `adjust_stock` with a consignment (picked, or created in the form). On an existing product, category, style, colour and size set are locked; sizes can be added or switched off, and stock changes on the stock screen.
 - **Remove** is a soft delete. Price changes are written to the price history.
 - When the ERP takes over, a System Admin switches this form off (`SPEC.md` section 11).
 

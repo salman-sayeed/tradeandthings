@@ -154,3 +154,6 @@ vite.config.ts.timestamp-*
 # Next.js and Vercel
 .vercel
 *.tsbuildinfo
+
+# Supabase Studio saved SQL snippets (local only)
+supabase/snippets/

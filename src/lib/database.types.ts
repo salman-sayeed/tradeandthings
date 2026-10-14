@@ -850,6 +850,9 @@ isOneToOne: false
             "adjust_stock":
 { Args: { "p_consignment_id"?: number,"p_qty_change": number,"p_reason": string,"p_type": string,"p_variant_id": number }; Returns: number
                            },
+"admin_save_product":
+{ Args: { "p": Json }; Returns: number
+                           },
 "expire_unpaid_orders":
 { Args: Record<PropertyKey, never>; Returns: number
                            },

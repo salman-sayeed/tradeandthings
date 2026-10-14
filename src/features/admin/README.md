@@ -1,6 +1,6 @@
 # admin
-Implements: docs/ADMIN.md (section 2 so far: staff login and protection)
-Routes: /admin (-> /admin/orders), /admin/login, /admin/login/verify (2FA enrol + code), /admin/orders (landing, screen not built yet)
+Implements: docs/ADMIN.md (section 2: staff login and protection; 4.2 products in `products/`, see its README)
+Routes: /admin (-> /admin/orders), /admin/login, /admin/login/verify (2FA enrol + code), /admin/orders (landing, screen not built yet), /admin/products (see products/README.md)
 Components: LoginForm (client) email, password with eye, Turnstile; Turnstile (client) explicit widget; CodeForm (client) 6-digit code; EnrolInstructions (server) QR + key; SignOutButton (server)
 Server: access.ts -> pure rules: aal2, staff role, 8 h cap, safe `next` path (unit-tested)
 Server: session.ts -> requireStaff(role?) for EVERY admin page and action; requirePasswordStep() for the 2FA step only

@@ -87,3 +87,13 @@ History only. **Do not read this to build anything**: the current decisions are 
 | Wrong 2FA codes | 5 sign the user out | Each counts as a failed login, so 5 sign out and lock the email for 15 minutes |
 | Login lockout functions | "service_role never used by the login" | The login action uses the server client only for `staff_login_locked` and `record_staff_login`; sign-in uses the visitor's own session |
 | Failed Turnstile on login | Recorded as a failed login | Refused but not recorded: it would let anyone lock a staff email with junk requests. Wrong passwords and codes still count |
+
+## 2026-10-14: temporary admin product form
+
+| Topic | Before | Now |
+| --- | --- | --- |
+| Product save | Not decided | One database function, `admin_save_product`, writes the product, variants, images, filters and opening stock in one transaction |
+| Product images bucket | Not decided | `product-images`: public read by URL, WebP only, 256 KB hard cap per file (the screen aims for about 180 KB), upload and delete only by an Admin with 2FA |
+| Product image sources | "Rejects files over the limit" | Also refuses sources smaller than 1200 x 1500 px after a centre crop to 4:5 (never upscaled) |
+| Product image URLs | Any URL | Only files in our own `product-images` bucket, checked in Zod and in `admin_save_product`; the database reads the bucket URL from the `storage.product_images_url` setting, set once per environment |
+| Product slug | Name plus product code (first version of the form) | The name alone; the lowercase product code is added only when that slug is taken (`PRODUCT-PAGE.md` section 2) |
