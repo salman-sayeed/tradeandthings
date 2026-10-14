@@ -1,0 +1,27 @@
+import type { NextConfig } from "next";
+
+// Security headers for every response (SPEC section 6, ADMIN.md section 2).
+// A full Content-Security-Policy is added when Meta Pixel, Google Analytics and Turnstile
+// are wired in, because each needs its own allowed sources. Until then only framing is
+// restricted (stops clickjacking).
+const securityHeaders = [
+  { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+  { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+];
+
+const nextConfig: NextConfig = {
+  poweredByHeader: false,
+  images: {
+    // Never use Vercel image optimization: it bills by usage (SPEC sections 2 and 12).
+    // Images are resized to WebP in the browser at upload and served as-is.
+    unoptimized: true,
+  },
+  async headers() {
+    return [{ source: "/:path*", headers: securityHeaders }];
+  },
+};
+
+export default nextConfig;

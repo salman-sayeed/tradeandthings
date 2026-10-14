@@ -69,3 +69,11 @@ History only. **Do not read this to build anything**: the current decisions are 
 | Fraud checks | Blocklist and rate limits in app code | Inside `place_order`, so the ERP and the website share them. The app keeps Zod, honeypot, fill time and Turnstile |
 | Price preview | `quote.ts` | `quote.ts` calls the database's `quote_order`, the same function `place_order` uses |
 | Database | Planned | 7 migrations, dev seed, 64 pgTAP tests (`supabase/README.md`) |
+
+## 2026-10-14: app skeleton
+
+| Topic | Before | Now |
+| --- | --- | --- |
+| Tokens and Tailwind | Tailwind maps to variables on `:root` | `tokens.css` holds the Tailwind v4 `@theme`; default colours and type sizes switched off (DESIGN-TOKENS.md section 1) |
+| Supabase clients | Not defined | Four clients by use: public (ISR), session (admin), service (server functions), browser (`src/lib/README.md`) |
+| Vercel | Region to match Supabase | `vercel.json` pins functions to `sin1` (Singapore); image optimization off in `next.config.ts` |

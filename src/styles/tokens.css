@@ -1,0 +1,120 @@
+/*
+ * Design tokens: the ONLY place for colours, type sizes, radii, shadows, breakpoints,
+ * z-indexes and motion. Source of truth: docs/DESIGN-TOKENS.md (keep both in sync).
+ *
+ * The @theme block IS the Tailwind theme: each variable becomes a utility and a CSS
+ * variable on :root. Tailwind's default colours and type sizes are switched off, so a
+ * component cannot use bg-red-500 or text-[13px] style shortcuts by accident:
+ *   --color-accent    -> bg-accent, text-accent, border-accent
+ *   --color-text-muted -> text-text-muted
+ *   --text-sm         -> text-sm (14/20)
+ *   --radius-md       -> rounded-md
+ *   --shadow-popover  -> shadow-popover
+ * Restyling the site = editing this file.
+ */
+@theme {
+  --color-*: initial;
+  --text-*: initial;
+
+  /* Brand colours (owner) */
+  --color-accent: #82cb27;         /* light green: primary buttons, highlights */
+  --color-primary: #52b209;        /* green: hover/pressed, icons, focus accents */
+  --color-text: #2b2c2e;           /* dark gray: body text, text on green */
+  --color-text-muted: #6c6d71;     /* light gray: secondary text, old prices */
+
+  /* Added (DESIGN-TOKENS.md section 2) */
+  --color-price: #d92d20;
+  --color-bg: #ffffff;
+  --color-bg-subtle: #f6f7f4;
+  --color-border: #e4e6e0;
+  --color-accent-text: #3b7f05;    /* green used as text on white */
+  --color-on-accent: #2b2c2e;      /* text on accent/primary: never white */
+  --color-on-price: #ffffff;
+  --color-on-dark: #ffffff;        /* text on --color-text or --color-text-muted backgrounds */
+  --color-success: #3b7f05;
+  --color-warning: #b54708;
+  --color-danger: #d92d20;
+  --color-overlay: rgba(43, 44, 46, 0.5);
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  /* Fonts (loaded with next/font in src/app/layout.tsx) */
+  --font-sans: var(--font-inter), var(--font-hind-siliguri), ui-sans-serif, system-ui, sans-serif;
+
+  /* Type scale: size / line height (DESIGN-TOKENS.md section 3) */
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 16px;
+  --text-base--line-height: 24px;
+  --text-lg: 18px;
+  --text-lg--line-height: 28px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+  --text-2xl: 24px;
+  --text-2xl--line-height: 32px;
+  --text-3xl: 30px;
+  --text-3xl--line-height: 36px;
+  --text-4xl: 36px;
+  --text-4xl--line-height: 40px;
+
+  /* Breakpoints (DESIGN-TOKENS.md section 4) */
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-full: 9999px;
+
+  /* Shadows */
+  --shadow-card-hover: 0 6px 20px rgba(43, 44, 46, 0.1);
+  --shadow-popover: 0 12px 32px rgba(43, 44, 46, 0.16);
+  --shadow-navbar: 0 1px 0 var(--color-border);
+
+  /* Motion */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Values that are not Tailwind theme keys, or change by screen size. Use as var(--name). */
+:root {
+  --container-max: 1400px;
+  --gutter: 16px;
+  --grid-gap: 12px;
+  --section-gap: 40px;
+
+  --z-navbar: 40;
+  --z-floating: 45;
+  --z-dropdown: 50;
+  --z-backdrop: 60;
+  --z-drawer: 61;
+  --z-toast: 70;
+
+  --duration-fast: 150ms;
+  --duration-base: 250ms;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --gutter: 24px;
+    --grid-gap: 20px;
+    --section-gap: 64px;
+  }
+}
+
+@media (min-width: 1280px) {
+  :root {
+    --gutter: 32px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+  }
+}

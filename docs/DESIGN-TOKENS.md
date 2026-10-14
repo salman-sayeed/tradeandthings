@@ -6,8 +6,10 @@ Last updated: 2026-10-14. Part of the Trade & Things docs. Read `CLAUDE.md` and 
 
 ## 1. How tokens are implemented
 
-- One file: `src/styles/tokens.css`, with CSS variables on `:root`.
-- Tailwind CSS (decided, `SPEC.md` section 1) maps its theme to these variables, so `bg-accent` and `text-muted` read the variables.
+- One file: `src/styles/tokens.css`. Its `@theme` block **is** the Tailwind theme (Tailwind v4): every token becomes a utility and a CSS variable. `--color-accent` gives `bg-accent`, `text-accent`, `border-accent`; `--color-text-muted` gives `text-text-muted`; `--text-sm` gives `text-sm` (14/20); `--radius-md` gives `rounded-md`; `--shadow-popover` gives `shadow-popover`.
+- **Tailwind's default colours and type sizes are switched off** (`--color-*: initial`, `--text-*: initial`), so `bg-red-500` or `text-gray-600` do not exist and cannot slip in. Spacing keeps Tailwind's 4 px scale, which matches section 4.
+- Values that are not Tailwind keys or change by screen size (container width, gutter, grid gap, section gap, z-index, durations) are plain variables on `:root` in the same file, used as `var(--gutter)`.
+- Keep this document and `tokens.css` in sync: change both in the same commit.
 - Light theme only for now. Names are semantic (`--color-text`, not `--color-dark-gray`), so a dark theme can be added later by overriding the same names under `[data-theme="dark"]`.
 
 ## 2. Colors
