@@ -19,6 +19,8 @@ Read this before opening any SQL file. Decisions: `docs/SPEC.md` sections 4, 5, 
 | TypeScript types | `supabase gen types typescript --local > src/lib/database.types.ts` |
 | Deploy to production | `supabase db push` (after review, never from a preview branch) |
 
+Auth settings (local `config.toml`; set the same in the production dashboard): public signup off, passwords 12+, TOTP MFA on, sessions 8 h time-box / 2 h inactivity.
+
 First System Admin (local or production): create the user in Studio > Authentication, then in the SQL editor: `select private.make_staff('email', 'Full Name', 'system_admin');`
 
 ## Map: which file holds what
@@ -38,5 +40,6 @@ Admin functions: `not_authorized`, `invalid_transition`, `reason_required`, `cou
 
 ## Tests
 `tests/database/01_access.test.sql`: shopper, non-staff login, admin without 2FA, admin, System Admin against tables and functions.
+`tests/database/03_staff_login.test.sql`: lockout after 5 failures per email or IP, 15-minute window, server-only access.
 `tests/database/02_orders.test.sql`: quotes, ordering, idempotency, limits, coupons, status changes, returns, units sold, payments, expiry, customer view.
 Concurrency (two buyers, last unit) was checked by hand with two sessions: the second gets `out_of_stock`.

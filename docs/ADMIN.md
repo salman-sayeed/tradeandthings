@@ -7,7 +7,7 @@ Scope: everything under `/admin`. **Phase 1.** No visual layout is needed: admin
 ## 1. Rules for every admin screen
 
 - **Dynamic, uncached and `noindex`.** Never ISR. The `/admin` layout may read the session (it is not a shop layout).
-- **Every check runs on the server, three times:** in `middleware.ts` (redirects to `/admin/login`), again in every admin page and server action (role **and** two-factor level), and in the database (RLS and the `SECURITY DEFINER` functions check the role and the `aal2` claim). Middleware alone is never enough; it can be bypassed.
+- **Every check runs on the server, three times:** in `src/proxy.ts` (Next.js 16's name for middleware; redirects to `/admin/login`), again in every admin page and server action with `requireStaff()` (role **and** two-factor level), and in the database (RLS and the `SECURITY DEFINER` functions check the role and the `aal2` claim). The proxy alone is never enough; it can be bypassed. `npm test` fails if an admin page or action skips `requireStaff()`.
 - **Every write** goes through a server action with Zod validation, writes the audit log (who, what, old and new values, time), and revalidates the affected cache tags (`products`, `categories`, `hero`, `brands`) so the shop updates without a deploy.
 - **Usable on a phone.** Staff confirm orders from their phones. Tables become stacked rows below 768 px. Plain HTML forms and native inputs; no admin UI kit.
 - **Lists are paginated on the server** (25 rows, offset) with search and simple filters in the URL.
@@ -24,27 +24,27 @@ A login page is always reachable, so it is protected by layers. No single layer 
 | --- | --- |
 | No public accounts | Supabase **public signup is off** in Phase 1. Staff accounts are created only by a System Admin (section 4.10). In Phase 2 signup is on for customers, but new accounts always get the Customer role and **a Customer can never pass the admin checks** |
 | Two-factor, always | After the password, the TOTP code (authenticator app). Admin access needs a session at **assurance level 2 (`aal2`)**. A stolen password alone opens nothing |
-| Bot check | Invisible Cloudflare Turnstile on every login attempt, verified on the server |
+| Bot check | Invisible Cloudflare Turnstile on every login attempt, verified on the server. A failed bot check is refused but **not** counted toward the lockout (otherwise anyone knowing a staff email could lock it with 5 junk requests); wrong passwords and wrong codes are counted |
 | Rate limit and lockout | Per IP and per email: 5 failed attempts in 15 minutes locks that email or IP for 15 minutes. Stored in a small Postgres table (no Redis). Also check what the Vercel Firewall on Pro offers for a rate-limit rule on `/admin/login` and use it if it is included |
 | Same answer for every failure | "Incorrect login details". Never say whether the email exists or which step failed |
 | Strong passwords | Staff passwords at least 12 characters. Turn on Supabase leaked-password protection if the current plan includes it |
-| Short sessions | An admin session ends after 8 hours, or 2 hours without activity (checked on the server from the session's sign-in time and a last-activity stamp). Check whether Supabase's own session limits on Pro can do this instead |
+| Short sessions | An admin session ends after 8 hours, or 2 hours without activity. **Decided Oct 14:** Supabase's own session limits (Pro: Authentication > Sessions, time-box 8 h, inactivity 2 h; locally `[auth.sessions]` in `supabase/config.toml`). Supabase checks them only when the session refreshes, so the app also rejects any session whose sign-in time (`amr` claim) is over 8 hours old. Idle time is measured by Supabase from the last refresh, so it can end a little before 2 hours, never after |
 | Not advertised | `/admin/login` is not linked from the shop and sends `noindex`. Do **not** list it in `robots.txt` (that file is public and would point attackers to it). This only cuts noise from scanners; it is not a security layer |
 | Headers | CSP, HSTS and `frame-ancestors 'none'` (no framing, stops clickjacking) on every admin page |
 | Everything logged | Each successful and failed admin login is written to the audit log with time, email and IP. A System Admin can see repeated failures (section 4.11) |
 | Optional IP allowlist | If the shop gets a fixed office IP, a Vercel Firewall rule can limit `/admin` to it. Not used at launch, because staff work on mobile data |
 
-The `service_role` key is never used by the login or by any code reachable from the browser.
+The `service_role` key is never used to sign anyone in or by any code reachable from the browser. The login server action uses it only to call `staff_login_locked` and `record_staff_login`, which are granted to the server alone.
 
 ### Flow
 1. `/admin/login`: email, password (eye button), Turnstile, **Log in**. Accounts without an admin role get the same generic failure message and are signed out.
 2. **First login only:** enrol two-factor. A QR code to scan with Google Authenticator, Microsoft Authenticator or Authy, then enter the first 6-digit code. Nothing else opens until enrolment is done.
-3. **Every later login:** `/admin/login/verify` asks for the current 6-digit code. 5 wrong codes sign the user out.
+3. **Every later login:** `/admin/login/verify` asks for the current 6-digit code. 5 wrong codes sign the user out (each wrong code counts as a failed login, so it also feeds the 15-minute lockout).
 4. After the code, go to the `next` path if present (same-site `/admin...` paths only), otherwise `/admin/orders`.
 5. **Forgot password:** staff do not reset their own password from the login page. A System Admin sends them a reset link (section 4.10). The reset email goes through Brevo (`AUTH.md` section 10).
 6. **Lost phone:** another System Admin resets that person's two-factor. Each developer has their own System Admin account, so there is always a second one. If every System Admin is locked out, recovery is through the Supabase dashboard.
 
-Confirm when building that Supabase TOTP and the `aal2` claim are available on the current plan, and test with a password-only session sent straight to an admin server action (it must be rejected).
+Confirmed Oct 14: TOTP and the `aal2` claim are included in the plan (only phone MFA is a paid add-on: keep it off). Tested with `npm run check:admin-auth`, including a run with the proxy removed to prove each page rejects a password-only session by itself.
 
 ## 3. Who can do what
 

@@ -113,6 +113,8 @@ Defined in `package.json`; do not invent others. Setup for a new machine is in `
 | `npm run dev` | App on http://localhost:3000 (local Supabase must be running) |
 | `npm run build` | Production build; run before calling a task done |
 | `npm run typecheck` | TypeScript check without building |
+| `npm test` | Unit tests (`src/**/*.test.ts`, Node's test runner), including the check that every admin page and action calls `requireStaff()` |
+| `npm run check:admin-auth` | Local only, with `npm run dev` running: real sessions against /admin (no session, password-only, non-staff, 2FA) |
 | `npm run db:start` / `db:stop` | Start or stop local Supabase |
 | `npm run db:reset` | Rebuild the local database from migrations and seed |
 | `npm run db:test` | Database tests (pgTAP) |
