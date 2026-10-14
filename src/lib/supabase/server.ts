@@ -25,7 +25,7 @@ export async function createSessionClient() {
             }
           } catch {
             // Called from a Server Component: cookies are read-only there.
-            // The session refresh is handled by middleware (added with /admin).
+            // The session refresh is handled by src/proxy.ts on /admin.
           }
         },
       },

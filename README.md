@@ -15,11 +15,13 @@ npm run db:reset          # tables, reference data and dev products
 npm run db:types          # generate src/lib/database.types.ts
 cp .env.example .env.local
 supabase status           # copy the API URL, Publishable key and Secret key into .env.local
+                          # Turnstile: use Cloudflare's test keys listed in .env.example
 npm run dev               # http://localhost:3000, check http://localhost:3000/api/health
 ```
 
 The first System Admin: create the user in local Studio (http://localhost:54323) > Authentication, then run in the SQL editor:
 `select private.make_staff('you@example.com', 'Your Name', 'system_admin');`
+Then log in at http://localhost:3000/admin/login and scan the QR code with an authenticator app.
 
 ## Daily work
 One branch per task, small commits, open a pull request, merge when it works (`CLAUDE.md`, Git section).
