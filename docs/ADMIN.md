@@ -24,7 +24,7 @@ A login page is always reachable, so it is protected by layers. No single layer 
 | --- | --- |
 | No public accounts | Supabase **public signup is off** in Phase 1. Staff accounts are created only by a System Admin (section 4.10). In Phase 2 signup is on for customers, but new accounts always get the Customer role and **a Customer can never pass the admin checks** |
 | Two-factor, always | After the password, the TOTP code (authenticator app). Admin access needs a session at **assurance level 2 (`aal2`)**. A stolen password alone opens nothing |
-| Bot check | Invisible Cloudflare Turnstile on every login attempt, verified on the server |
+| Bot check | Invisible Cloudflare Turnstile on every login attempt, verified on the server. A failed bot check is refused but **not** counted toward the lockout (otherwise anyone knowing a staff email could lock it with 5 junk requests); wrong passwords and wrong codes are counted |
 | Rate limit and lockout | Per IP and per email: 5 failed attempts in 15 minutes locks that email or IP for 15 minutes. Stored in a small Postgres table (no Redis). Also check what the Vercel Firewall on Pro offers for a rate-limit rule on `/admin/login` and use it if it is included |
 | Same answer for every failure | "Incorrect login details". Never say whether the email exists or which step failed |
 | Strong passwords | Staff passwords at least 12 characters. Turn on Supabase leaked-password protection if the current plan includes it |

@@ -7,6 +7,7 @@ import { createServiceClient } from "@/lib/supabase/admin";
 import { createSessionClient } from "@/lib/supabase/server";
 import { codeSchema, LOGIN_FAILED, loginSchema, type FormState } from "../schemas";
 import { isActiveAdmin, safeNextPath } from "./access";
+import { runPasswordStep } from "./login-flow";
 import { loadStaff, requirePasswordStep } from "./session";
 import { pickTotpFactor } from "./mfa";
 import { verifyTurnstile } from "./turnstile";
@@ -44,23 +45,22 @@ export async function logIn(_prev: FormState, formData: FormData): Promise<FormS
   const { email, password, turnstileToken, next } = parsed.data;
   const ip = await clientIp();
 
-  if (await isLocked(email, ip)) return fail();
-  if (!(await verifyTurnstile(turnstileToken, ip))) {
-    await recordLogin(email, ip, false);
-    return fail();
-  }
-
   const supabase = await createSessionClient();
-  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error || !data.user) {
-    await recordLogin(email, ip, false);
-    return fail();
-  }
-  if (!isActiveAdmin(await loadStaff(supabase, data.user.id))) {
-    await supabase.auth.signOut({ scope: "local" });
-    await recordLogin(email, ip, false);
-    return fail();
-  }
+
+  const result = await runPasswordStep({
+    isLocked: () => isLocked(email, ip),
+    turnstileOk: () => verifyTurnstile(turnstileToken, ip),
+    signIn: async () => {
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      return error || !data.user ? null : data.user.id;
+    },
+    isActiveAdmin: async (userId) => isActiveAdmin(await loadStaff(supabase, userId)),
+    signOut: async () => {
+      await supabase.auth.signOut({ scope: "local" });
+    },
+    recordFailure: () => recordLogin(email, ip, false),
+  });
+  if (result !== "ok") return fail();
   redirect(verifyPath(next));
 }
 

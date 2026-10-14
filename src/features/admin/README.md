@@ -5,6 +5,7 @@ Components: LoginForm (client) email, password with eye, Turnstile; Turnstile (c
 Server: access.ts -> pure rules: aal2, staff role, 8 h cap, safe `next` path (unit-tested)
 Server: session.ts -> requireStaff(role?) for EVERY admin page and action; requirePasswordStep() for the 2FA step only
 Server: login.ts -> actions logIn, verifyCode, signOut (lockout, Turnstile, audit via record_staff_login)
+Server: login-flow.ts -> pure order of the password step: lock, Turnstile (failure not recorded), password, staff (unit-tested)
 Server: mfa.ts -> which 2FA step to show; enrols a TOTP factor on first login
 Server: turnstile.ts -> Cloudflare siteverify
 Cache tags: none (admin is dynamic and no-store)

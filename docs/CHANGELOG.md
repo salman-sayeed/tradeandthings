@@ -86,3 +86,4 @@ History only. **Do not read this to build anything**: the current decisions are 
 | `middleware.ts` | Named in ADMIN.md | `src/proxy.ts` (Next.js 16 renamed middleware to proxy) |
 | Wrong 2FA codes | 5 sign the user out | Each counts as a failed login, so 5 sign out and lock the email for 15 minutes |
 | Login lockout functions | "service_role never used by the login" | The login action uses the server client only for `staff_login_locked` and `record_staff_login`; sign-in uses the visitor's own session |
+| Failed Turnstile on login | Recorded as a failed login | Refused but not recorded: it would let anyone lock a staff email with junk requests. Wrong passwords and codes still count |
