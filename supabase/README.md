@@ -21,6 +21,10 @@ Read this before opening any SQL file. Decisions: `docs/SPEC.md` sections 4, 5, 
 
 Auth settings (local `config.toml`; set the same in the production dashboard): public signup off, passwords 12+, TOTP MFA on, sessions 8 h time-box / 2 h inactivity.
 
+Product image URL (once per environment; local is set by `seed.sql`): in the SQL editor,
+`update public.settings set value = '"https://<project-ref>.supabase.co/storage/v1/object/public/product-images/"' where key = 'storage.product_images_url';`
+Until it is set, `admin_save_product` refuses to save (`storage_url_not_set`).
+
 First System Admin (local or production): create the user in Studio > Authentication, then in the SQL editor: `select private.make_staff('email', 'Full Name', 'system_admin');`
 
 ## Map: which file holds what
@@ -33,11 +37,11 @@ First System Admin (local or production): create the user in Studio > Authentica
 | `..._checkout` | districts, areas, delivery_zones, zone_mappings, payment_methods, order_channels, coupons, coupon_uses, blocked_contacts | `quote_order` (server): the one price calculation for preview and order; `private.normalize_phone` |
 | `..._orders` | customers, orders, order_items, order_payments, order_status_history | `place_order`, `submit_payment`, `get_customer_order`, `expire_unpaid_orders` (server); `set_order_status`, `review_payment`, `record_payment`, `order_risk` (admin) |
 | `..._reference_data` | rows only | |
-| `..._product_admin` | Storage bucket `product-images` (public read by URL, WebP only, 256 KB; admin aal2 uploads and deletes under `products/<id>/<400\|800\|1200>.webp` or `size-charts/<id>/full.webp`) | `admin_save_product` (admin): the temporary product form's one save, in one transaction (next_style_number, variants, images, filters, opening stock via adjust_stock) |
+| `..._product_admin` | Storage bucket `product-images` (public read by URL, WebP only, 256 KB; admin aal2 uploads and deletes under `products/<id>/<400\|800\|1200>.webp` or `size-charts/<id>/full.webp`) | `admin_save_product` (admin): the temporary product form's one save, in one transaction (next_style_number, variants, images, filters, opening stock via adjust_stock). Image URLs must be files in this bucket under the `storage.product_images_url` setting; slug is the name, plus the product code only when taken |
 
 ## Error codes the app maps to messages
 `place_order`: `idempotency_key_required`, `invalid_phone`, `invalid_name`, `invalid_address`, `blocked`, `rate_limited`, `invalid_payment_method`, `cart_problems` (detail = JSON list), `invalid_area`, `coupon_invalid`, `price_changed` (detail = new total), `out_of_stock`.
-`admin_save_product`: `images_required`, `sizes_required`, `style_not_found`, `product_exists`, `filter_option_invalid`, `consignment_required`.
+`admin_save_product`: `images_required`, `image_url_invalid`, `storage_url_not_set`, `sizes_required`, `style_not_found`, `product_exists`, `filter_option_invalid`, `consignment_required`.
 Admin functions: `not_authorized`, `invalid_transition`, `reason_required`, `courier_required`, `payment_not_pending`, `invalid_amount`.
 
 ## Tests

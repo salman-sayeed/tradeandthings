@@ -109,3 +109,7 @@ insert into public.coupons (code, type, value, max_discount, min_order) values
 
 -- Staff for local testing: create the users in local Studio (Authentication > Add user),
 -- then run:  select private.make_staff('you@example.com', 'Your Name', 'system_admin');
+
+-- Local Storage URL of the product image bucket (production sets its own, supabase/README.md)
+update public.settings set value = '"http://127.0.0.1:54321/storage/v1/object/public/product-images/"'
+where key = 'storage.product_images_url';

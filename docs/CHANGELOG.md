@@ -95,4 +95,5 @@ History only. **Do not read this to build anything**: the current decisions are 
 | Product save | Not decided | One database function, `admin_save_product`, writes the product, variants, images, filters and opening stock in one transaction |
 | Product images bucket | Not decided | `product-images`: public read by URL, WebP only, 256 KB hard cap per file (the screen aims for about 180 KB), upload and delete only by an Admin with 2FA |
 | Product image sources | "Rejects files over the limit" | Also refuses sources smaller than 1200 x 1500 px after a centre crop to 4:5 (never upscaled) |
-
+| Product image URLs | Any URL | Only files in our own `product-images` bucket, checked in Zod and in `admin_save_product`; the database reads the bucket URL from the `storage.product_images_url` setting, set once per environment |
+| Product slug | Name plus product code (first version of the form) | The name alone; the lowercase product code is added only when that slug is taken (`PRODUCT-PAGE.md` section 2) |

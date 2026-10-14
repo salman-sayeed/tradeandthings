@@ -34,6 +34,31 @@ create policy product_images_admin_update on storage.objects for update to authe
 create policy product_images_admin_delete on storage.objects for delete to authenticated
   using (bucket_id = 'product-images' and private.is_admin());
 
+-- Where this environment serves the bucket from (local and production differ), so image URLs can
+-- be checked against it. Set once per environment at setup (supabase/README.md); until then no
+-- product can be saved.
+insert into public.settings (key, value, description, is_public, system_only) values
+  ('storage.product_images_url', 'null',
+   'Public URL prefix of the product-images bucket, ending in /product-images/ (set once per environment)', false, true)
+on conflict (key) do nothing;
+
+-- True when p_url is a file in our own bucket: this environment's prefix, a path the upload
+-- screen makes, the expected file (400, 800, 1200 or full), and the file exists.
+create or replace function private.own_image_url(p_url text, p_file text)
+returns boolean language plpgsql stable security definer set search_path = '' as $$
+declare
+  v_prefix text := private.setting('storage.product_images_url') #>> '{}';
+  v_path   text;
+begin
+  if v_prefix is null then raise exception 'storage_url_not_set: set storage.product_images_url'; end if;
+  if p_url is null or left(p_url, length(v_prefix)) <> v_prefix then return false; end if;
+  v_path := substr(p_url, length(v_prefix) + 1);
+  return private.product_image_path_ok(v_path)
+     and v_path like '%/' || p_file || '.webp'
+     and exists (select 1 from storage.objects where bucket_id = 'product-images' and name = v_path);
+end $$;
+grant execute on function private.own_image_url(text, text) to authenticated, service_role;
+
 -- The form previews the next style number; next_style_number still hands it out on save.
 create policy style_counters_admin_read on public.style_counters for select to authenticated
   using (private.is_admin());
@@ -65,6 +90,8 @@ declare
   v_pos         int := 0;
   v_name        text := trim(p ->> 'name');
   v_prev        text;
+  v_slug        text;
+  v_suffixed    boolean := false;
 begin
   perform private.require_admin();
 
@@ -74,6 +101,19 @@ begin
   if not exists (select 1 from jsonb_array_elements(coalesce(p -> 'sizes', '[]')) s
                  where coalesce((s ->> 'active')::boolean, true)) then
     raise exception 'sizes_required: choose at least one size';
+  end if;
+
+  -- Images only from our own bucket, never another host; the three sizes of one image share a folder.
+  for v_img in select * from jsonb_array_elements(p -> 'images') loop
+    if not (private.own_image_url(v_img ->> 'url_400', '400') and private.own_image_url(v_img ->> 'url_800', '800')
+            and private.own_image_url(v_img ->> 'url_1200', '1200'))
+       or regexp_replace(v_img ->> 'url_400', '/[^/]+$', '') <> regexp_replace(v_img ->> 'url_800', '/[^/]+$', '')
+       or regexp_replace(v_img ->> 'url_400', '/[^/]+$', '') <> regexp_replace(v_img ->> 'url_1200', '/[^/]+$', '') then
+      raise exception 'image_url_invalid: images must be uploaded to the product-images bucket';
+    end if;
+  end loop;
+  if nullif(p ->> 'size_chart_url', '') is not null and not private.own_image_url(p ->> 'size_chart_url', 'full') then
+    raise exception 'image_url_invalid: the size chart must be uploaded to the product-images bucket';
   end if;
 
   if v_id is null then
@@ -95,14 +135,29 @@ begin
       raise exception 'product_exists: % already exists', v_code;
     end if;
 
-    -- Price and old price go in with the insert, so creating a product writes no price history.
-    insert into public.products (category_id, colour_code, size_set, style_number, name, slug, price, old_price)
-    values (v_leaf.id, p ->> 'colour_code', p ->> 'size_set', v_style, v_name,
-            -- Slug never changes after creation; the product code makes it unique.
-            concat_ws('-', nullif(trim(both '-' from lower(regexp_replace(v_name, '[^A-Za-z0-9]+', '-', 'g'))), ''),
-                      lower(v_code)),
-            (p ->> 'price')::int, (p ->> 'old_price')::int)
-    returning id into v_id;
+    -- Slug (PRODUCT-PAGE.md section 2): the name; the lowercase product code is added only when
+    -- that is taken (or the name has no letters or digits). It never changes after creation.
+    v_slug := nullif(trim(both '-' from lower(regexp_replace(v_name, '[^A-Za-z0-9]+', '-', 'g'))), '');
+    if v_slug is null or exists (select 1 from public.products where slug = v_slug) then
+      v_slug := concat_ws('-', v_slug, lower(v_code));
+      v_suffixed := true;
+    end if;
+
+    loop
+      begin
+        -- Price and old price go in with the insert, so creating a product writes no price history.
+        insert into public.products (category_id, colour_code, size_set, style_number, name, slug, price, old_price)
+        values (v_leaf.id, p ->> 'colour_code', p ->> 'size_set', v_style, v_name, v_slug,
+                (p ->> 'price')::int, (p ->> 'old_price')::int)
+        returning id into v_id;
+        exit;
+      exception when unique_violation then
+        -- Another admin took the same name slug a moment ago: add the product code once.
+        if v_suffixed then raise; end if;
+        v_slug := concat_ws('-', v_slug, lower(v_code));
+        v_suffixed := true;
+      end;
+    end loop;
   else
     perform 1 from public.products where id = v_id for update;
     if not found then raise exception 'product_not_found'; end if;

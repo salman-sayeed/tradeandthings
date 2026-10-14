@@ -1,20 +1,31 @@
 import { z } from "zod";
+import { publicEnv } from "@/lib/env";
+import { imageUrlPrefix, isOwnImageUrl, sameUpload, type ImageFile } from "./image-url";
 
 // Shared by the product form (client) and its server actions (docs/ADMIN.md 4.2).
 
 export const MAX_IMAGES = 5;
-export const IMAGE_BUCKET = "product-images";
+export { IMAGE_BUCKET } from "./image-url";
 
 const id = z.number().int().positive();
 const optionalText = (max: number) => z.string().trim().max(max);
 
-export const imageSchema = z.object({
-  url400: z.url().max(500),
-  url800: z.url().max(500),
-  url1200: z.url().max(500),
-  // Tiny WebP made at upload (SPEC section 12); a few hundred bytes.
-  blurDataUrl: z.string().startsWith("data:image/").max(3000).nullable(),
-});
+export const IMAGE_URL_PREFIX = imageUrlPrefix(publicEnv.NEXT_PUBLIC_SUPABASE_URL);
+const UPLOAD_ONLY = "Images must be uploaded with this form.";
+
+/** A file in our own bucket only, never another host (admin_save_product checks this too). */
+const ownImageUrl = (file: ImageFile) =>
+  z.url().max(500).refine((url) => isOwnImageUrl(url, IMAGE_URL_PREFIX, file), UPLOAD_ONLY);
+
+export const imageSchema = z
+  .object({
+    url400: ownImageUrl("400"),
+    url800: ownImageUrl("800"),
+    url1200: ownImageUrl("1200"),
+    // Tiny WebP made at upload (SPEC section 12); a few hundred bytes.
+    blurDataUrl: z.string().startsWith("data:image/").max(3000).nullable(),
+  })
+  .refine((i) => sameUpload(i.url400, i.url800, i.url1200), UPLOAD_ONLY);
 export type ProductImage = z.infer<typeof imageSchema>;
 
 export const sizeSchema = z.object({
@@ -38,7 +49,7 @@ export const productInputSchema = z
     oldPrice: z.number().int().positive().nullable(),
     description: optionalText(5000),
     specs: z.array(z.object({ label: z.string().trim().min(1).max(60), value: z.string().trim().min(1).max(300) })).max(30),
-    sizeChartUrl: z.url().max(500).nullable(),
+    sizeChartUrl: ownImageUrl("full").nullable(),
     seoTitle: optionalText(70),
     seoDescription: optionalText(300),
     filterOptionIds: z.array(id).max(50),

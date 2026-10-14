@@ -4,23 +4,23 @@ import { randomUUID } from "node:crypto";
 import { revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { publicEnv } from "@/lib/env";
 import { createSessionClient } from "@/lib/supabase/server";
 import { requireStaff } from "../../server/session";
-import { IMAGE_BUCKET, productInputSchema, type ProductInput, type SaveResult } from "../schemas";
+import { storagePathOf } from "../image-url";
+import { IMAGE_BUCKET, IMAGE_URL_PREFIX, productInputSchema, type ProductInput, type SaveResult } from "../schemas";
 
 // Writes for the temporary product form (docs/ADMIN.md 4.2). Every action checks the staff
 // session itself; the database checks role and 2FA again (RLS, admin_save_product).
 // Audit: the products table has an audit trigger; price changes go to price_history.
 
-const PUBLIC_PREFIX = `${publicEnv.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${IMAGE_BUCKET}/`;
-
 /** Storage path of one of our image URLs, or null for anything else. */
-const storagePath = (url: string) => (url.startsWith(PUBLIC_PREFIX) ? url.slice(PUBLIC_PREFIX.length) : null);
+const storagePath = (url: string) => storagePathOf(url, IMAGE_URL_PREFIX);
 
 // Database error codes (supabase/README.md) -> what staff read.
 const SAVE_ERRORS: Record<string, string> = {
   images_required: "Add 1 to 5 images.",
+  image_url_invalid: "Images must be uploaded with this form.",
+  storage_url_not_set: "Image storage is not set up for this site yet (setting storage.product_images_url).",
   sizes_required: "Choose at least one size.",
   style_not_found: "That style does not exist in this subcategory.",
   product_exists: "This style already exists in this colour. Edit that product instead.",
@@ -49,11 +49,8 @@ export async function saveProduct(input: ProductInput): Promise<SaveResult> {
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Check the fields and try again." };
   const p = parsed.data;
 
-  // Images must be files the upload step put in our bucket.
+  // The schema accepts only files in our own bucket; the database checks again.
   const imageUrls = p.images.flatMap((i) => [i.url400, i.url800, i.url1200]);
-  if (imageUrls.some((u) => !storagePath(u)) || (p.sizeChartUrl && !storagePath(p.sizeChartUrl))) {
-    return { error: "Images must be uploaded with this form." };
-  }
 
   const supabase = await createSessionClient();
 
