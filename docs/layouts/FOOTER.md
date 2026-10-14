@@ -1,6 +1,6 @@
 # Footer
 
-Last updated: 2026-10-10. Read `CLAUDE.md`, `docs/SPEC.md` and `docs/DESIGN-TOKENS.md` first. Source: the owner's footer notes, updated for the decisions in the spec (Career and Support Center dropped, Cosmetics added to Shop By).
+Last updated: 2026-10-14. Read `CLAUDE.md`, `docs/SPEC.md` and `docs/DESIGN-TOKENS.md` first. Source: the owner's footer notes, updated for the decisions in the spec (Career and Support Center dropped, Cosmetics added to Shop By).
 
 ## 1. Component tree
 
@@ -53,7 +53,7 @@ Top to bottom:
 4. Call icon and phone number (`tel:` link).
 5. Mail icon and email address (`mailto:` link).
 6. Circle social icons in this order: **Facebook, Instagram, YouTube, X (Twitter), TikTok.**
-   - Resting: `--color-bg` circle with dark icon. **Hover and focus: circle turns `--color-accent`**, icon `--color-on-accent`.
+   - Resting: `--color-bg` (white) circle with dark icon, so it stands out on the `--color-bg-subtle` footer (same rule in `DESIGN-TOKENS.md`). **Hover and focus: circle turns `--color-accent`**, icon `--color-on-accent`.
    - Open in a new tab with `rel="noopener noreferrer"`. Each has an `aria-label` ("Trade & Things on Facebook").
    - A network with no URL in the config is not rendered.
 

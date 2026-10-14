@@ -1,0 +1,54 @@
+# Changelog of decisions
+
+History only. **Do not read this to build anything**: the current decisions are in `docs/SPEC.md` and the layout files. Add a dated section here whenever a decision changes, in the same commit as the doc change. Newest first is not required; dates are in the headings.
+
+## 2026-10-10: changes since the Oct 8 Google Doc
+
+| Topic | Oct 8 | Now |
+| --- | --- | --- |
+| Roles | System Admin, Admin, Mod, Customer | **System Admin, Admin, Customer.** Mod dropped for launch; role column stays extensible |
+| System Admin accounts | One hard-coded account | One account per developer |
+| Revalidate | "short" | 120 to 300 s baseline plus on-demand; popup reads live stock |
+| Color variants | Open | Each color is its own product. Style code (first 3 SKU segments) groups colours of one design; no `color_group` column, no colour switcher at launch |
+| Variants | Open | Every product has at least one variant; size sets (LETTER, WAIST, SHOE in EU, FREE); size chart per subcategory |
+| Wishlist | Possible | Dropped |
+| Career, Support Center pages | In footer | Dropped |
+| Hero | Not specified | 3 to 4 slides, autoplay required by the client, can be set to fixed |
+| Category tree | Not specified | Defined in section 7 |
+| Phone number | Guests give a phone number | Same for guests; **also required and unique for registered accounts** |
+| Pages and priorities | Not specified | Section 13 |
+| Timeline | 17 days | Day-by-day plan in section 17 |
+| Docs | One Google Doc | Markdown files in the repo |
+| Stack | "Assumed, confirm" | Next.js, React, TypeScript, Tailwind, Supabase confirmed. No separate backend server |
+| Icons | Not specified | `lucide-react` plus `react-icons/fa6` for socials |
+| Git workflow | Not specified | Private repo, branch per task, Vercel previews, no API-billed GitHub tools |
+| Product image ratio | 1:1, 1200 x 1200 px | **4:5, 1200 x 1500 px** for every product (human models need it); up to 5 images per product |
+| Size chart | Image, location open | Separate from the gallery: one per subcategory, optional per-product override |
+| Sub-sub categories | Third level assumed | Filter options (filters are data); tree stays at two levels |
+| "Upcoming" stock status | In the owner's filter notes | Dropped. Stock filter is In stock / Out of stock only |
+| Listing pagination | Cursor | Load more button, 12 per click, offset pagination |
+| Listing hover image | Not specified | Listing cards show image 2 on hover, loaded on first hover only |
+| Who creates products | Admins and mods | **The ERP creates items; the website reads them.** The admin product form is a temporary, minimal stopgap |
+| SKU | "Format decided in the product layout" | Defined in `docs/SKU.md` (`CC-SSS-NNN-COL-SIZE`), enforced by the database |
+| Pack-size options (40ml, 1kg) | In the product page notes | Dropped |
+| "Other colours" row, admin "Create order" screen, Duplicate product button | Suggested | Not used |
+| Product page | Not specified | Defined in `docs/layouts/PRODUCT-PAGE.md`: 4 buttons including Order on WhatsApp and Call for order |
+
+## 2026-10-14: audit changes
+
+| Topic | Before | Now |
+| --- | --- | --- |
+| Phases | Phase 1 included logged-in checkout and accounts | **Phase 1 is guest-only plus the staff admin area.** Customer accounts, `/account`, Google login and saved addresses are Phase 2. Marked in `AUTH.md`, `CHECKOUT.md`, `NAVBAR.md`, `TRACK-ORDER.md` |
+| Staff login | Admins used the customer `/login` | Separate `/admin/login` with mandatory 2FA, public signup off, Turnstile, lockout, short sessions (`ADMIN.md` section 2). Staff are refused at `/login` |
+| Admin rules | Spread over five files | Collected in the new `docs/ADMIN.md` |
+| Timeline | Backend Oct 11 to 14, freeze Oct 18 | Rewritten from Oct 14: database now, feature freeze end of Oct 19 (section 17) |
+| Cut list | Started with Google login and account history | Those are Phase 2 now; new cut list in section 17 |
+| Returns | Stock restored automatically | Admin marks each returned line Restock or Damaged (default Damaged) |
+| Units sold | Decreased on any cancel or return | Decreased only if the order had reached Confirmed |
+| Unpaid bKash and bank orders | Held stock until an Admin cancelled | Auto-cancelled after 24 hours if no TrxID was sent; deadline shown to the customer |
+| Turnstile | Tested in QA | Tested in the Facebook and Instagram in-app browsers as soon as Place Order works; fallback is an open question |
+| Floating cart | Count and total in one line, count only in another | Count only |
+| "Only N left" in the cart | Shown at any limit, including the 10 cap | Shown at 5 or fewer in stock; the cap shows "Maximum 10 per order" |
+| Footer social icons | Two different resting colours | White circle on the subtle footer background |
+| Tokens | No token for text on dark buttons | `--color-on-dark` added |
+| Route folders | Mixed | `(shop)`, `(auth)`, `admin`, `api` (`CLAUDE.md`) |
