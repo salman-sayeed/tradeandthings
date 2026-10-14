@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { SignOutButton } from "@/features/admin/components/SignOutButton";
 import { signOut } from "@/features/admin/server/login";
 import { requireStaff } from "@/features/admin/server/session";
@@ -14,6 +15,7 @@ export default async function AdminOrdersPage() {
         <SignOutButton action={signOut} />
       </div>
       <p className="text-sm text-text-muted">Signed in as {staff.fullName}</p>
+      <Link href="/admin/products" className="text-sm text-accent-text underline">Products</Link>
     </div>
   );
 }
