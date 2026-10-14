@@ -33,13 +33,16 @@ First System Admin (local or production): create the user in Studio > Authentica
 | `..._checkout` | districts, areas, delivery_zones, zone_mappings, payment_methods, order_channels, coupons, coupon_uses, blocked_contacts | `quote_order` (server): the one price calculation for preview and order; `private.normalize_phone` |
 | `..._orders` | customers, orders, order_items, order_payments, order_status_history | `place_order`, `submit_payment`, `get_customer_order`, `expire_unpaid_orders` (server); `set_order_status`, `review_payment`, `record_payment`, `order_risk` (admin) |
 | `..._reference_data` | rows only | |
+| `..._product_admin` | Storage bucket `product-images` (public read by URL, WebP only, 256 KB; admin aal2 uploads and deletes under `products/<id>/<400\|800\|1200>.webp` or `size-charts/<id>/full.webp`) | `admin_save_product` (admin): the temporary product form's one save, in one transaction (next_style_number, variants, images, filters, opening stock via adjust_stock) |
 
 ## Error codes the app maps to messages
 `place_order`: `idempotency_key_required`, `invalid_phone`, `invalid_name`, `invalid_address`, `blocked`, `rate_limited`, `invalid_payment_method`, `cart_problems` (detail = JSON list), `invalid_area`, `coupon_invalid`, `price_changed` (detail = new total), `out_of_stock`.
+`admin_save_product`: `images_required`, `sizes_required`, `style_not_found`, `product_exists`, `filter_option_invalid`, `consignment_required`.
 Admin functions: `not_authorized`, `invalid_transition`, `reason_required`, `courier_required`, `payment_not_pending`, `invalid_amount`.
 
 ## Tests
 `tests/database/01_access.test.sql`: shopper, non-staff login, admin without 2FA, admin, System Admin against tables and functions.
 `tests/database/03_staff_login.test.sql`: lockout after 5 failures per email or IP, 15-minute window, server-only access.
 `tests/database/02_orders.test.sql`: quotes, ordering, idempotency, limits, coupons, status changes, returns, units sold, payments, expiry, customer view.
+`tests/database/04_product_admin.test.sql`: image bucket rules (who uploads and deletes, limits) and `admin_save_product`.
 Concurrency (two buyers, last unit) was checked by hand with two sessions: the second gets `out_of_stock`.
