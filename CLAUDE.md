@@ -5,14 +5,14 @@ E-commerce site for a lifestyle brand in Bangladesh. **Launch: October 25, 2026.
 ## Read order (do this at the start of every session)
 1. This file.
 2. `docs/SPEC.md`, the source of truth for decisions. Section 18 lists open questions: **ask, never assume.**
-3. Only the file for the thing you are building: `docs/layouts/NAVBAR.md`, `FOOTER.md`, `LANDING.md`, `CATEGORY-LISTING.md`, `PRODUCT-CARD.md`, `PRODUCT-PAGE.md`, `CART.md`, `CHECKOUT.md`, `TRACK-ORDER.md`, `AUTH.md`; `docs/DESIGN-TOKENS.md` for any visual work; `docs/SKU.md` for anything touching products, variants, stock or orders.
+3. Only the file for the thing you are building: `docs/layouts/NAVBAR.md`, `FOOTER.md`, `LANDING.md`, `CATEGORY-LISTING.md`, `PRODUCT-CARD.md`, `PRODUCT-PAGE.md`, `CART.md`, `CHECKOUT.md`, `TRACK-ORDER.md`, `AUTH.md` (Phase 2); `docs/ADMIN.md` for anything under `/admin`; `docs/DESIGN-TOKENS.md` for any visual work; `docs/SKU.md` for anything touching products, variants, stock or orders.
 
 If a request conflicts with the docs, say so before writing code.
 
 ## Hard rules
 1. **Budget:** only Vercel Pro and Supabase Pro are paid. Never add a paid service, a plan upgrade or a usage-billed feature (image optimization, image transformations, SMS, Redis, monitoring) without raising the cost first.
 2. **Layouts are the source of truth for UI.** Do not build a page or section whose layout file does not exist yet.
-3. **Stay in phase 1 scope** (`docs/SPEC.md` section 17). Out-of-scope items need a new decision.
+3. **Stay in Phase 1 scope** (`docs/SPEC.md` section 17). Phase 1 is a guest-only store plus the staff admin area: **no customer accounts**. Never build anything marked **Phase 2** in the docs (customer login, register, Google login, `/account`, saved addresses, logged-in checkout). Out-of-scope items need a new decision.
 4. **Logic and looks stay separate.** Data fetching, validation and server actions live in `server/` files. Components receive plain typed props. The prop types are the contract a styling AI works against.
 5. **No hard-coded colors, fonts or spacing.** Use tokens (`docs/DESIGN-TOKENS.md`).
 6. **Never read cookies, headers or the session in layouts or in ISR pages.** It turns every page dynamic and removes the caching the site depends on. Anything that depends on the user (cart count, account menu, live stock) is a small client component that loads after the page.
@@ -38,6 +38,10 @@ If a request conflicts with the docs, say so before writing code.
 ```
 src/
   app/                    routes only, thin. page.tsx lists sections, nothing else
+    (shop)/               storefront pages with navbar and footer: /, categories, product, search, checkout, order, track-order, content pages
+    (auth)/               customer login and register pages (Phase 2)
+    admin/                staff area with its own layout, including /admin/login
+    api/                  route handlers
   features/<name>/        home, catalog, cart, checkout, orders, auth, account, admin
     components/           presentational components, typed props
     server/               queries, actions, validation (no JSX)

@@ -1,13 +1,13 @@
 # Design Tokens
 
-Last updated: 2026-10-10. Part of the Trade & Things docs. Read `CLAUDE.md` and `docs/SPEC.md` first.
+Last updated: 2026-10-14. Part of the Trade & Things docs. Read `CLAUDE.md` and `docs/SPEC.md` first.
 
 **Rule: no hard-coded colors, fonts, sizes or spacing in components.** Every visual value comes from a token. Restyling the site means editing the tokens file, not hunting through components. The brand colors may change later, so nothing may depend on their exact hex values.
 
 ## 1. How tokens are implemented
 
 - One file: `src/styles/tokens.css`, with CSS variables on `:root`.
-- Tailwind CSS (proposed, free) maps its theme to these variables, so `bg-accent` and `text-muted` read the variables.
+- Tailwind CSS (decided, `SPEC.md` section 1) maps its theme to these variables, so `bg-accent` and `text-muted` read the variables.
 - Light theme only for now. Names are semantic (`--color-text`, not `--color-dark-gray`), so a dark theme can be added later by overriding the same names under `[data-theme="dark"]`.
 
 ## 2. Colors
@@ -32,6 +32,7 @@ Added by us (confirmed by the owner: red and dark text on green; the rest are pr
 | `--color-accent-text` | `#3b7f05` | Green used as **text** or a thin icon on white (links, "See all") |
 | `--color-on-accent` | `#2b2c2e` | Text and icons placed on `--color-accent` or `--color-primary` |
 | `--color-on-price` | `#ffffff` | Text on the red badge |
+| `--color-on-dark` | `#ffffff` | Text and icons on a dark background: the dark Buy now button (`--color-text` background, 13.98:1) and the out-of-stock label (`--color-text-muted` background, 5.17:1) |
 | `--color-success` | `#3b7f05` | Success messages |
 | `--color-warning` | `#b54708` | Low stock, notices |
 | `--color-danger` | `#d92d20` | Errors, destructive buttons (same as price red) |
@@ -68,7 +69,7 @@ Rules that follow:
 | Primary button | bg `--color-accent`, text `--color-on-accent` | bg `--color-primary` | 2 px outline `--color-text`, 2 px offset |
 | Secondary button | transparent, 1 px `--color-text` border | bg `--color-bg-subtle` | same as above |
 | Add-to-cart circle | border `--color-border`, icon `--color-text` | bg `--color-accent`, icon `--color-on-accent` | same as above |
-| Social icons (footer) | circle `--color-bg-subtle`, icon `--color-text` | circle `--color-accent`, icon `--color-on-accent` | same as above |
+| Social icons (footer) | circle `--color-bg` (white, so it shows on the `--color-bg-subtle` footer), icon `--color-text` | circle `--color-accent`, icon `--color-on-accent` | same as above |
 | Links in text | `--color-accent-text`, underlined | `--color-primary` | same as above |
 
 ## 3. Typography
@@ -101,7 +102,7 @@ Rules that follow:
 | Token | Value |
 | --- | --- |
 | Breakpoint `sm` | 640 px |
-| Breakpoint `md` | 768 px (product grids switch from 2 to 4 columns) |
+| Breakpoint `md` | 768 px (product grids switch from 2 columns to 4 on home, 3 on listing and search) |
 | Breakpoint `lg` | 1024 px (desktop navbar and footer layout start here) |
 | Breakpoint `xl` | 1280 px |
 | `--container-max` | 1400 px, centered |

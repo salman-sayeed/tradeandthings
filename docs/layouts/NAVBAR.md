@@ -1,8 +1,10 @@
 # Navbar and Floating Elements
 
-Last updated: 2026-10-10. Read `CLAUDE.md`, `docs/SPEC.md` and `docs/DESIGN-TOKENS.md` first. The owner's original layout notes are the source; decisions made in discussion are merged in. Items not yet confirmed by the owner are in section 12.
+Last updated: 2026-10-14. Read `CLAUDE.md`, `docs/SPEC.md` and `docs/DESIGN-TOKENS.md` first. The owner's original layout notes are the source; decisions made in discussion are merged in. Items not yet confirmed by the owner are in section 12.
 
 Scope: desktop navbar, mobile header and menu drawer, floating cart, scroll-to-top.
+
+> **Phase 1 has no customer accounts** (`SPEC.md` section 17). The Account / Sign in button, `AccountAction`, `DrawerProfileCard` and the logged-in states are **Phase 2**: do not build them yet. Everything else here is Phase 1.
 
 ## 1. Component tree
 
@@ -21,11 +23,11 @@ features/layout/
       MobileHeader.tsx         menu button, centered logo, search and cart icons
       MobileSearchBar.tsx      opens under the header
       MobileDrawer.tsx         client. Slide-in menu
-      DrawerProfileCard.tsx    client. Guest or logged-in card
+      DrawerProfileCard.tsx    client. Guest or logged-in card. Phase 2
       DrawerCategories.tsx     accordion from the category tree
       DrawerQuickLinks.tsx
     CartBadge.tsx              client. Reads the cart store
-    AccountAction.tsx          client. Reads the session
+    AccountAction.tsx          client. Reads the session. Phase 2
     FloatingCart.tsx           client
     ScrollToTop.tsx            client
   server/
@@ -40,7 +42,7 @@ features/layout/
 | Category tree (name, slug, parent, sort order, group label) | Database | Same query feeds navbar, footer, drawer. Cached, revalidated by tag `categories` |
 | Contact links (phone, WhatsApp) | `config/site.ts` | Single source, also used by footer and Contact page |
 | Cart item count | Client cart store (localStorage) | Not available on the server |
-| Session (name, phone) | Supabase client session, in the browser | Not available on the server |
+| Session (name, phone) | Supabase client session, in the browser | Not available on the server. Phase 2 |
 
 If the category query fails, render the last cached tree. If there is none, render only Home and the main bar. Never throw.
 
@@ -66,7 +68,7 @@ Two rows, about 112 px total (main bar about 72 px, category bar about 40 px). C
 | --- | --- | --- | --- |
 | Track Order | Track Order | `/track-order` | |
 | Cart | Cart | opens cart drawer | **Only this button has a badge:** a small circle on the icon's corner showing the number of items in the cart. Hidden when 0. Shows `99+` above 99 |
-| Account | Account (logged in) or Sign in (guest) | `/account` or `/login` | Decided on the client after load. Reserve the label space so nothing jumps |
+| Account (**Phase 2**) | Account (logged in) or Sign in (guest) | `/account` or `/login` | Not shown in Phase 1. Decided on the client after load. Reserve the label space so nothing jumps |
 | More | More | opens menu | See below |
 
 Wishlist is **dropped**. Do not add it.
@@ -133,7 +135,7 @@ Slides in from the left, width 85% of the screen up to 360 px, with a dark backd
 
 Top to bottom:
 
-1. **Profile card.** A fixed circular profile icon (users cannot upload a picture).
+1. **Profile card (Phase 2).** A fixed circular profile icon (users cannot upload a picture). In Phase 1 the drawer starts with Categories.
    - **Logged in:** Name, and below it the phone number. Tapping the card goes to `/account`.
    - **Not logged in:** "Hello There" and below it a **Sign in** link to `/login`.
 2. **Categories.** Home, then each top-level category in order. Men, Women and Footwear expand as an accordion to show subcategories (Footwear in its two groups). Others are plain links.
@@ -142,7 +144,7 @@ Top to bottom:
 ## 6. Floating elements (all pages)
 
 ### Floating cart
-- A floating bag icon with the **item count below it and the total amount below that**, fixed on the **right side, vertically centered**.
+- A floating bag icon with the **item count below it**, fixed on the **right side, vertically centered**. No total amount (see below).
 - **Desktop only (from 1024 px).** On mobile the header already has a cart icon, and a floating one would cover content (assumption 6).
 - Hidden on `/checkout`. Hidden when the cart is empty.
 - Click opens the cart drawer (`docs/layouts/CART.md`). There is no `/cart` page.
@@ -159,8 +161,8 @@ Top to bottom:
 | --- | --- |
 | Cart empty | No badge, floating cart hidden |
 | Cart not loaded yet | Badge area reserved (fixed size) so nothing shifts |
-| Logged out | Account button says "Sign in"; drawer shows "Hello There" |
-| Logged in | Account button says "Account"; drawer shows name and phone |
+| Logged out (Phase 2) | Account button says "Sign in"; drawer shows "Hello There" |
+| Logged in (Phase 2) | Account button says "Account"; drawer shows name and phone |
 | Category data unavailable | See section 2 |
 | Dropdown open | Backdrop is not needed; page below stays interactive |
 
@@ -184,14 +186,14 @@ Top to bottom:
 - [ ] Moving the pointer diagonally from "Men" into its panel does not close it.
 - [ ] Badge shows the right count after adding, removing and reloading, with no layout jump.
 - [ ] Search with empty input does nothing; with text goes to `/search?q=`.
-- [ ] Mobile drawer shows the correct card for guest and logged-in, and closes on navigation.
+- [ ] Mobile drawer closes on navigation. (Phase 2: it shows the correct card for guest and logged-in.)
 - [ ] No cookies or session read on the server for the navbar (check that the home page is still statically cached).
 - [ ] Floating cart is hidden on mobile, on `/checkout` and when empty.
 - [ ] Lighthouse mobile score on home is 90 or higher with the navbar in place.
 
 ## 11. Out of scope
 
-Wishlist, search suggestions while typing, cart side drawer, announcement bar and trust strip (proposed to the owner, not approved).
+Wishlist, search suggestions while typing, announcement bar and trust strip (proposed to the owner, not approved). (The cart **is** a side drawer: `CART.md`.)
 
 ## 12. Assumptions to confirm
 
@@ -201,4 +203,4 @@ Wishlist, search suggestions while typing, cart side drawer, announcement bar an
 4. The Women dropdown also has a "Women's Footwear" link (mirrors the approved Men link).
 5. Both navbar rows stay fixed while scrolling (alternative: hide the category bar on scroll down).
 6. The floating cart is desktop only.
-7. The Account button label is "Account" or "Sign in".
+7. The Account button label is "Account" or "Sign in" (Phase 2).

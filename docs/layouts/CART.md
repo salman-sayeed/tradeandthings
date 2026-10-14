@@ -1,6 +1,6 @@
 # Cart drawer layout
 
-Last updated: 2026-10-11. Read `CLAUDE.md`, `docs/SPEC.md` (section 8) and `docs/DESIGN-TOKENS.md` first. The owner's layout notes are the source; decisions made in discussion are merged in.
+Last updated: 2026-10-14. Read `CLAUDE.md`, `docs/SPEC.md` (section 8) and `docs/DESIGN-TOKENS.md` first. The owner's layout notes are the source; decisions made in discussion are merged in.
 
 Scope: the cart drawer, the add-to-cart confirmation toast, and the cart store. **There is no `/cart` page.** The cart is a right-side drawer only.
 
@@ -66,7 +66,8 @@ Opened by: navbar cart icon, mobile header cart icon, floating cart, and the **V
 - Product name (links to `/product/[slug]`), two lines maximum.
 - Size label (`Size: M`). Not shown for one-size items (`OS`).
 - `৳unit × qty = ৳line total`, with `formatPrice`. If the item has a previous price, the current price is the unit price; the old price is not shown here.
-- Quantity stepper: `−` `qty` `+`. Minimum 1 (use × to remove). Maximum is the lower of live stock and 10. At the limit, `+` is disabled and "Only N left" shows under the stepper.
+- Quantity stepper: `−` `qty` `+`. Minimum 1 (use × to remove). Maximum is the lower of live stock and `MAX_QTY_PER_LINE` (10), the same constants as the product page. At the maximum, `+` is disabled.
+- Under the stepper, **"Only N left"** shows only when live stock is at or below `LOW_STOCK_THRESHOLD` (5). When `+` stops because of the 10 cap (stock is higher), show **"Maximum 10 per order"** instead. Never show "Only 10 left" when more are in stock.
 - Remove button `×` (lucide `X`), `aria-label="Remove <name>"`.
 
 **Footer (`CartFooter`):**
@@ -127,7 +128,7 @@ Adding an item **does not open the drawer.** It shows a toast:
 - [ ] Empty state matches section 4; no Checkout button.
 - [ ] Price and stock shown are fetched fresh on every open (no cached response).
 - [ ] An out-of-stock line blocks Checkout.
-- [ ] `+` stops at min(stock, 10) and shows "Only N left".
+- [ ] `+` stops at min(stock, 10). "Only N left" shows only at 5 or fewer in stock; at the 10 cap it shows "Maximum 10 per order".
 - [ ] Remove shows Undo for 5 seconds.
 - [ ] Toast appears on add, auto-dismisses, "View cart" opens the drawer.
 - [ ] Two tabs stay in sync.

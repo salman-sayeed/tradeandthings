@@ -2,7 +2,9 @@
 
 Last updated: 2026-10-14. Read `CLAUDE.md`, `docs/SPEC.md` (sections 5, 6 and 11), `docs/layouts/CHECKOUT.md` and `docs/DESIGN-TOKENS.md` first. The owner's layout notes are the source; decisions made in discussion are merged in. Items not yet confirmed are in section 11.
 
-Scope: Login, Register, Forgot password, Reset password, the "add your phone" step after Google signup, admin two-factor, and the System Admin "release phone" tool. All use **Supabase Auth**; nothing is built by hand.
+> **Phase 2. Do not build this file in Phase 1**, except **section 10 (email setup)**, which order emails and staff password resets need at launch. Staff login and two-factor are Phase 1 and live in **`docs/ADMIN.md` section 2**. The layout below is final and waits for Phase 2.
+
+Scope: customer Login, Register, Forgot password, Reset password, the "add your phone" step after Google signup, and the System Admin "release phone" tool. All use **Supabase Auth**; nothing is built by hand.
 
 ## 1. Decisions in one place
 
@@ -16,7 +18,7 @@ Scope: Login, Register, Forgot password, Reset password, the "add your phone" st
 | Login identifier | Email **or** phone number |
 | Emails sent | Password reset only (plus order emails, `CHECKOUT.md` section 9) |
 | Email service | **Brevo free plan** (300 emails/day), sender `no-reply@tradeandthings.com`. A shop-only Gmail with an app password is the temporary backup. Switching is only a Supabase SMTP setting. Upgrading Brevo later is allowed but is not needed now |
-| Admin 2FA | Authenticator-app code (TOTP), required for System Admin and Admin |
+| Admin login and 2FA | Separate staff login at `/admin/login` with a required authenticator-app code (`ADMIN.md` section 2). Staff never sign in through `/login` |
 | Phone squatting | Handled by the System Admin "release phone" tool at launch (section 9) |
 
 ## 2. Code structure
@@ -27,7 +29,7 @@ src/features/auth/
     AuthCard.tsx          presentational: icon, title, subtitle, children (the main card)
     AuthFormCard.tsx      the mini card with a title around the form
     LoginForm.tsx  RegisterForm.tsx  ForgotPasswordForm.tsx  ResetPasswordForm.tsx
-    CompletePhoneForm.tsx  TwoFactorForm.tsx
+    CompletePhoneForm.tsx
     PasswordInput.tsx     input with lock icon and show/hide eye
     GoogleButton.tsx      round Google icon button
     AuthDivider.tsx       "or login with" / "or register with"
@@ -44,8 +46,8 @@ src/app/(auth)/register/page.tsx         /register
 src/app/(auth)/forgot-password/page.tsx
 src/app/(auth)/reset-password/page.tsx
 src/app/(auth)/complete-profile/page.tsx
-src/app/(auth)/login/verify/page.tsx     admin 2FA code step
 src/app/auth/callback/route.ts           Google and reset-link return
+(staff login and 2FA: src/app/admin/login/..., see docs/ADMIN.md)
 ```
 
 All auth pages are **dynamic and `noindex`**. They share one look (`AuthCard`). Components get typed props; all calls to Supabase live in `server/`.
@@ -92,7 +94,7 @@ Below the mini card: "or login with", the round Google button, then "Don't have 
 - **Remember me** on: long session (Supabase default). Off: the session cookie ends when the browser closes.
 - After login, go to the `next` address if present, otherwise `/account`. **Only same-site paths** are accepted as `next` (must start with `/` and not `//`), to block open-redirect tricks. The cart is in the browser, so it survives login.
 - A logged-in visitor who opens `/login` or `/register` is sent to `/account`.
-- Admin and System Admin accounts continue to the 2FA step (section 8).
+- Admin and System Admin accounts are **refused** here with the same generic message; staff log in at `/admin/login` (`ADMIN.md` section 2).
 - Rate limit by IP and by identifier. After 3 failed attempts in a short time, require the Turnstile challenge.
 
 ## 5. Register, Forgot password, Reset password
@@ -147,14 +149,9 @@ Without email verification, an attacker could register a victim's email with a p
 - If Google returns an email that already has a password account, sign the user out of that attempt and show: "This email is registered. Please log in with your email and password."
 - **To verify when building:** check Supabase's current identity-linking behavior (dashboard setting and `auth.identities`). If it cannot be switched off, enforce the rule in `/auth/callback` by checking whether the user has more than one identity or whether a password account existed first. Test it with two accounts before launch.
 
-## 8. Admin two-factor (free)
+## 8. Admin two-factor
 
-- Uses Supabase's built-in TOTP (authenticator app). No SMS, no cost. Confirm it is available on the current Supabase plan when building.
-- **First admin login:** after the password, the admin must enroll: a QR code to scan with Google Authenticator, Microsoft Authenticator or Authy, then enter the first 6-digit code. Admin screens stay locked until enrolled.
-- **Every later login:** password, then `/login/verify` asks for the current 6-digit code.
-- **Enforcement is server-side:** every `/admin` route, admin server action and admin database policy requires the session to be fully verified (assurance level 2). A password-only session is rejected, even if the request is sent directly.
-- **Lost phone:** another System Admin resets that admin's 2FA. Each developer has their own System Admin account, so there is always a second one. Two System Admins each enroll their own device. If every System Admin is locked out, recovery goes through the Supabase dashboard.
-- Role changes and 2FA resets are written to the audit log.
+**Moved to `docs/ADMIN.md` section 2** (Phase 1). Staff log in at `/admin/login`, never through this page.
 
 ## 9. System Admin: release phone number tool
 
@@ -186,14 +183,14 @@ Phone is unique but not verified, so a number can be claimed by the wrong person
 - [ ] Forgot password never reveals whether an email exists; the email arrives from `no-reply@tradeandthings.com`; an expired link shows the expired state.
 - [ ] A new Google user is forced to add a phone; checkout also blocks without one.
 - [ ] A Google sign-in with the email of an existing password account is refused, with the message in section 7.
-- [ ] An admin cannot reach `/admin` with a password alone; enrollment, code entry and 2FA reset work.
+- [ ] An admin or System Admin account is refused at `/login` with the generic message (staff use `/admin/login`).
 - [ ] Release phone clears the number, forces re-entry and writes the audit log.
 - [ ] Password length 8 and 32 pass; 7 and 33 fail, on the client and the server.
 - [ ] Mobile single column, no horizontal scroll.
 
 **Open items and assumptions:**
 - [ ] Brevo domain verification and SMTP activation (owner, do early).
-- [ ] Confirm the Supabase identity-linking rule in section 7 and that TOTP is included on the current plan.
+- [ ] Confirm the Supabase identity-linking rule in section 7.
 - Assumption: "Remember me" is on by default.
 - Assumption: no password strength meter at launch, only the length hint.
 - Assumption: the registered user can order before ever using Account; account pages are only for history and saved addresses.

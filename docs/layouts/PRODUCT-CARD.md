@@ -1,6 +1,6 @@
 # Product Card and Size/Options Popup
 
-Last updated: 2026-10-10. Read `CLAUDE.md`, `docs/SPEC.md` and `docs/DESIGN-TOKENS.md` first. Source: the owner's product card notes and the popup layout agreed in discussion.
+Last updated: 2026-10-14. Read `CLAUDE.md`, `docs/SPEC.md` and `docs/DESIGN-TOKENS.md` first. Source: the owner's product card notes and the popup layout agreed in discussion.
 
 Used by: home sections, category pages, search results, related products. The product detail page reuses the **selector** (section 6) inline.
 
@@ -103,7 +103,7 @@ The card is a white box (`--color-bg`) with `--radius-md` and a 1 px `--color-bo
 | Default | As above |
 | Discounted | Eyebrow label and old price shown |
 | No discount | No label, no old price |
-| Out of stock | An "Out of stock" label replaces the discount label (background `--color-text-muted`, white text, 5.17:1). Photo slightly faded. Both buttons disabled. The card still links to the product page |
+| Out of stock | An "Out of stock" label replaces the discount label (background `--color-text-muted`, `--color-on-dark` text, 5.17:1). Photo slightly faded. Both buttons disabled. The card still links to the product page |
 | Has options | Same buttons. Clicking either opens the popup (section 4) |
 | Loading (client lists) | `ProductCardSkeleton`, same dimensions, `--color-bg-subtle` blocks |
 | Image missing | Neutral gray 4:5 box with the brand logo, never a broken image icon |

@@ -1,6 +1,6 @@
 # Checkout layout
 
-Last updated: 2026-10-11. Read `CLAUDE.md`, `docs/SPEC.md` (sections 8, 9, 10), `docs/layouts/CART.md` and `docs/DESIGN-TOKENS.md` first. The owner's layout notes are the source; decisions made in discussion are merged in. Items not yet confirmed are in section 11.
+Last updated: 2026-10-14. Read `CLAUDE.md`, `docs/SPEC.md` (sections 8, 9, 10), `docs/layouts/CART.md` and `docs/DESIGN-TOKENS.md` first. The owner's layout notes are the source; decisions made in discussion are merged in. Items not yet confirmed are in section 11.
 
 Scope: the `/checkout` page, delivery charge, coupons, manual payment choice, and the Place Order action with its anti-fraud checks. What the customer sees after ordering is in `docs/layouts/TRACK-ORDER.md`.
 
@@ -10,9 +10,9 @@ Scope: the `/checkout` page, delivery charge, coupons, manual payment choice, an
 src/features/checkout/
   components/
     CheckoutPage.tsx         client: two columns, holds form state
-    LoginPrompt.tsx          "Have an account? Login or Register" (guests only)
+    LoginPrompt.tsx          Phase 2. "Have an account? Login or Register" (guests only)
     OrderReview.tsx          lines with qty stepper and remove
-    SavedAddressPicker.tsx   logged-in users only
+    SavedAddressPicker.tsx   Phase 2. Logged-in users only
     ShippingForm.tsx         fields in section 4
     PaymentMethods.tsx       radio list from section 6
     CouponBox.tsx
@@ -27,11 +27,12 @@ src/features/checkout/
     coupons.ts
   schemas.ts                 Zod: shipping form, place-order input (shared client and server)
   README.md
-src/app/checkout/page.tsx    thin, dynamic, noindex
+src/app/(shop)/checkout/page.tsx    thin, dynamic, noindex
 src/app/api/checkout/quote/route.ts   POST, never cached
 ```
 
 - The page is **dynamic and `noindex`**. It may read the session (it is not an ISR page and not in a layout).
+- **Phase 1 is guest-only** (`SPEC.md` section 17): build no login prompt, no saved-address picker and no profile prefill. Those parts are marked **Phase 2** below.
 - Components get plain typed props. All money maths lives in `server/quote.ts`: **one function** used for the on-screen preview and for placing the order, so the two can never disagree.
 
 ## 2. Page layout
@@ -40,7 +41,7 @@ src/app/api/checkout/quote/route.ts   POST, never cached
 Home > Checkout
 Checkout
 
-[ Have an account? Please login or register.   [Login] [Register] ]   guests only
+[ Have an account? Please login or register.   [Login] [Register] ]   guests only, Phase 2
 
 ┌───────────────────────────────┬────────────────────────────┐
 │ Order review                  │ Payment method             │
@@ -49,7 +50,7 @@ Checkout
 │  ...                          │  ( ) Bank transfer         │
 │                               │                            │
 │ Shipping address              │ Coupon                     │
-│  [saved address picker]       │  [ Enter coupon ] [Apply]  │
+│  [saved address picker] (P2)  │  [ Enter coupon ] [Apply]  │
 │  Full name *                  │                            │
 │  Phone *                      │ Summary                    │
 │  Email (optional)             │  Subtotal                  │
@@ -63,7 +64,7 @@ Checkout
 ```
 
 - Left column about 60 percent, right about 40 percent; the right column is sticky on desktop (from 1024 px).
-- **Mobile:** one column in this order: login prompt, order review, shipping address, payment method, coupon, summary, terms, Place Order. A **sticky bottom bar** shows the total and the Place Order button.
+- **Mobile:** one column in this order: login prompt (Phase 2), order review, shipping address, payment method, coupon, summary, terms, Place Order. A **sticky bottom bar** shows the total and the Place Order button.
 - Empty cart: show the cart empty state with a "Continue shopping" link (no form).
 
 ## 3. Order review
@@ -88,7 +89,7 @@ Checkout
 
 - **District and Area/Thana come from database tables** (`districts`, `areas`), seeded once from an open dataset of Bangladesh districts and upazilas/thanas. Check the dataset's license and that Dhaka's thanas are included before seeding. Dhaka localities that are not thanas (for example Lalmatia) go in the free-text Address.
 - The delivery charge depends on this choice (section 5). Until both are chosen the summary shows "Calculated after you choose your area".
-- **Logged-in users:** name, phone and email are prefilled from the profile. `SavedAddressPicker` appears above the form and fills it when one is chosen. Saved addresses are managed in Account.
+- **Logged-in users (Phase 2):** name, phone and email are prefilled from the profile. `SavedAddressPicker` appears above the form and fills it when one is chosen. Saved addresses are managed in Account.
 - **Guests:** the last used details are prefilled from the browser (localStorage). A guest gives only a phone number as identity (SPEC section 8).
 - All fields validated in the browser and again on the server with the same Zod schema.
 
@@ -163,7 +164,7 @@ One summary for every method: **Subtotal, Delivery charge, Coupon discount (only
 3. Check blocklist, then rate limits.
 4. Recompute prices, delivery and coupon from the database (never trust the browser).
 5. Call one Postgres function, `place_order(...)`, that in a **single transaction**: checks and decrements stock atomically, creates the order and its items (copying name, size, SKU and price onto the items), generates the order number, writes the first status-history row and the coupon use, and returns the order number.
-6. Send the order confirmation email only if the customer gave an email (free SMTP, `SPEC.md` section 4 tools list).
+6. Send the order confirmation email only if the customer gave an email (Brevo SMTP, `SPEC.md` section 16).
 
 **Order number:** `TT-` plus 12 digits, e.g. `TT-482916037524`.
 - Generated inside `place_order` with a cryptographically secure random source (not `Math.random`), never sequential.
@@ -174,7 +175,7 @@ One summary for every method: **Subtotal, Delivery charge, Coupon discount (only
 
 | Layer | Rule |
 | --- | --- |
-| Turnstile | Invisible challenge on Place Order, verified server-side |
+| Turnstile | Invisible challenge on Place Order, verified server-side. Test it in the Facebook and Instagram in-app browsers as soon as Place Order works (`SPEC.md` sections 3 and 18) |
 | Honeypot | Hidden form field that humans never fill. Filled means reject silently |
 | Minimum fill time | Submissions faster than 3 seconds after the form loaded are rejected |
 | Validation | Strict Zod rules (section 4). Server recalculates everything |
@@ -182,7 +183,7 @@ One summary for every method: **Subtotal, Delivery charge, Coupon discount (only
 | Blocklist | `blocked_contacts` table (phone or IP). Checked first. Admins add from the order screen with one click |
 | Pending Confirmation | Every order starts unconfirmed; an Admin phones to confirm before packing |
 | Repeat offenders | The admin order screen shows "N other orders from this phone or IP in 24 h" and "N cancelled or returned before" |
-| Stock | Cancelling a fake order restores stock automatically (SPEC section 10) |
+| Stock | Cancelling a fake order restores stock automatically (SPEC section 10). Unpaid bKash and bank orders expire after 24 hours (`ADMIN.md` section 6) |
 
 - IP address and phone are stored as indexed columns on the order. The checks are single indexed lookups, **run only when an order is placed**, never on page views, so customers feel no delay.
 - **No device fingerprinting and no device-ID cookie** (decided). Do not add fingerprinting libraries.
@@ -196,7 +197,7 @@ One summary for every method: **Subtotal, Delivery charge, Coupon discount (only
 
 ## 10. Acceptance checks
 
-- [ ] Guests see the login prompt; logged-in users see the saved-address picker and prefilled fields.
+- [ ] Phase 1: no login prompt, no saved-address picker; guest details are prefilled from the browser. (Phase 2: guests see the login prompt; logged-in users see the picker and prefilled fields.)
 - [ ] District filters Area/Thana; delivery charge appears only after both are chosen.
 - [ ] The charge shown equals the server's charge; changing zone data changes it without a deploy.
 - [ ] Phone formats `01…`, `8801…`, `+8801…` all normalise; invalid numbers are rejected on the client and the server.
@@ -217,5 +218,5 @@ One summary for every method: **Subtotal, Delivery charge, Coupon discount (only
 - Assumption: coupons apply to the subtotal after sale prices, one per order.
 - Assumption: no advance payment plans at launch (section 6).
 - Assumption: rate limit starts at 3 orders per phone and 5 per IP per day.
-- Assumption: unpaid bKash or bank orders are not cancelled automatically; an Admin cancels them by hand (stock is held until then).
+- Decided Oct 14: unpaid bKash or bank orders (no TrxID sent) are cancelled automatically after 24 hours, a setting, restoring stock and the coupon use (`SPEC.md` section 10, `ADMIN.md` section 6).
 - Assumption: the terms checkbox is one shared box for every method.

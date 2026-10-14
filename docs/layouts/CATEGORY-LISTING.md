@@ -1,6 +1,6 @@
 # Category and Subcategory Listing
 
-Last updated: 2026-10-10. Routes: `/men`, `/men/polo-tshirt`, `/footwear`, `/footwear/men-formal-shoes`, `/jewellery` and so on. One template serves every category and subcategory. Read `CLAUDE.md`, `docs/SPEC.md` and `docs/DESIGN-TOKENS.md` first. The card and size popup are in `PRODUCT-CARD.md`. Source: the owner's layout notes plus decisions from discussion.
+Last updated: 2026-10-14. Routes: `/men`, `/men/polo-tshirt`, `/footwear`, `/footwear/men-formal-shoes`, `/jewellery` and so on. One template serves every category and subcategory. Read `CLAUDE.md`, `docs/SPEC.md` and `docs/DESIGN-TOKENS.md` first. The card and size popup are in `PRODUCT-CARD.md`. Source: the owner's layout notes plus decisions from discussion.
 
 The search results page (`/search?q=`) reuses this layout (section 12).
 
@@ -137,7 +137,7 @@ Sub-sub categories such as **Classic Polo, Striped Polo** are **filter options**
 | Most popular | By units sold, ties broken by newest. With no orders yet it behaves like Newest |
 
 - **Out-of-stock products always come last**, whatever the sort, so shoppers from ads land on products they can buy.
-- "Units sold" is a counter on the product, increased when an order is **Confirmed** (not when it is only placed, because of fake COD orders) and decreased on cancel or return.
+- "Units sold" is a counter on the product, increased when an order is **Confirmed** (not when it is only placed, because of fake COD orders). It is decreased on cancel or return **only if that order had reached Confirmed**, so cancelling an unconfirmed order never lowers it. The order keeps a `counted_in_sales` flag so the counter is changed at most once each way (`TRACK-ORDER.md` section 7).
 - The `<select>` is native on every device (fast, accessible). Styling is tokens only.
 
 ### Search in this category

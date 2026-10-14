@@ -1,6 +1,6 @@
 # Order page and track order layout
 
-Last updated: 2026-10-11. Read `CLAUDE.md`, `docs/SPEC.md` (sections 8 to 11), `docs/layouts/CHECKOUT.md` and `docs/DESIGN-TOKENS.md` first. The owner's layout notes are the source; decisions made in discussion are merged in. Items not yet confirmed are in section 10.
+Last updated: 2026-10-14. Read `CLAUDE.md`, `docs/SPEC.md` (sections 8 to 11), `docs/layouts/CHECKOUT.md` and `docs/DESIGN-TOKENS.md` first. The owner's layout notes are the source; decisions made in discussion are merged in. Items not yet confirmed are in section 10.
 
 Scope: the single **order page** `/order/[number]` (it is both the confirmation after checkout and the tracking page) and the **lookup page** `/track-order`. There is no separate confirmation page and no confirmation popup.
 
@@ -24,8 +24,8 @@ src/features/orders/
     recentOrders.ts          client helper: localStorage list
   schemas.ts
   README.md
-src/app/track-order/page.tsx
-src/app/order/[number]/page.tsx     thin, dynamic, noindex
+src/app/(shop)/track-order/page.tsx
+src/app/(shop)/order/[number]/page.tsx     thin, dynamic, noindex
 src/app/api/orders/lookup/route.ts  POST, never cached, rate limited
 ```
 
@@ -39,7 +39,7 @@ Both pages are **dynamic, uncached and `noindex`**. They never read cookies in a
 - **Right after checkout:** the browser has just received `{number, phone}`, so `/order/[number]` opens straight away with the "Order placed" banner. No phone prompt.
 - **Returning to `/order/[number]`:** if the browser's list of recent orders holds that number, it opens directly. Otherwise the page asks for the phone number (same form, number prefilled).
 - **Recent orders list:** localStorage, up to 10 entries of `{number, phone, placedAt}`, dropped after 90 days. This is convenience only; the order itself lives in the database. The track page shows "Your recent orders" from it, if any.
-- **Logged-in users:** their orders are listed in Account (`/account`) and open without a phone prompt, because the order belongs to their account. Guest orders are **never** attached to an account by matching the phone (SPEC section 8).
+- **Logged-in users (Phase 2):** their orders are listed in Account (`/account`) and open without a phone prompt, because the order belongs to their account. Guest orders are **never** shown in or attached to an account by matching the phone (SPEC section 8). In Phase 1 every order is a guest order.
 - **Abuse protection:** `/api/orders/lookup` is rate limited per IP (for example 10 tries per 10 minutes) and answers every failure with the same message, "We could not find an order with this number and phone", so nobody can learn which numbers exist.
 - Order numbers are `TT-` plus 12 random digits, unique and unguessable (CHECKOUT.md section 9).
 
@@ -54,20 +54,20 @@ Track your order
 
 ┌─────────────────────────────────┬──────────────────────────────┐
 │ Order timeline      [ status ]  │ Order summary                │
-│ ┌─────────────────────────────┐ │  Subtotal              ৳1,700│
-│ │ ✕ Cancelled                 │ │  Delivery fee           +৳70 │
-│ │ This order has been cancelled│ │  Coupon discount         −৳0 │
-│ └─────────────────────────────┘ │  Grand total           ৳1,770│
+│ ┌─────────────────────────────┐ │  Subtotal              ৳2,400│
+│ │ ✕ Cancelled                 │ │  Delivery fee           +৳100│
+│ │ This order has been cancelled│ │  Coupon discount        −৳200│
+│ └─────────────────────────────┘ │  Grand total           ৳2,300│
 │ ● 1 Order placed   12 Oct, 4:10 │  Total paid               ৳0 │
-│ ○ 2 Confirmed                   │  Amount due            ৳1,770│
+│ ○ 2 Confirmed                   │  Amount due            ৳2,300│
 │ ○ 3 Packed                      │  Payment status       Unpaid │
 │ ○ 4 Shipped                     │                              │
 │ ○ 5 Delivered                   │ [ Payment instructions ]     │
 │                                 │  (bKash / bank only)         │
-│ Products              3 items   │                              │
+│ Products              1 item    │                              │
 │  [img] Name  Size M             │ Shipping details             │
 │  ৳1,200 × 2          ৳2,400     │  Customer   Salman Sayeed    │
-│  ...                            │  Phone      01*****995       │
+│                                 │  Phone      01*****995       │
 │                                 │  Address    E Block, ...     │
 │                                 │  District / Area             │
 │                                 │  Payment method   COD        │
@@ -99,7 +99,7 @@ Five steps, the owner's decision. Names and the database status they come from:
 
 Shown on the order page while payment status is Unpaid or Awaiting verification, and only when the method is not COD.
 
-1. **Instructions:** the amount to send (the total), where to send it (bKash number, or bank name, account name, account number, branch), and the **order number to use as the reference**. These details come from settings editable by System Admin.
+1. **Instructions:** the amount to send (the total), where to send it (bKash number, or bank name, account name, account number, branch), and the **order number to use as the reference**. These details come from settings editable by System Admin. While the status is Unpaid, also show the deadline: "Please send the payment by <date, time>. Unpaid orders are cancelled after 24 hours." (the expiry setting, `ADMIN.md` section 6).
 2. **Form:** sender number (bKash) or bank reference, and the **TrxID** or transfer reference. Validated with Zod; one submission per order, editable until verified.
 3. Submitting sets the payment status to **Awaiting verification** and tells the customer "We will verify your payment and confirm your order."
 4. An Admin checks the money by hand and sets **Paid**. If wrong, the Admin sets it back to Unpaid with a note and the customer sees "We could not verify this payment. Please check and send again."
@@ -116,7 +116,9 @@ Payment status values: **Unpaid, Awaiting verification, Paid, Refunded.** (Parti
 
 ## 7. Who changes the status (admin now, ERP later)
 
-- Statuses are changed only through one database function: **`set_order_status(order, new_status, note, courier_info?)`**. It checks that the move is allowed, writes a row in `order_status_history` (status, time, who, note), restores stock on Cancelled or Returned, and writes the audit log.
+- Statuses are changed only through one database function: **`set_order_status(order, new_status, note, courier_info?, return_lines?)`**. It checks that the move is allowed, writes a row in `order_status_history` (status, time, who, note), restores stock on **Cancelled**, and writes the audit log.
+- **Returned:** stock is **not** restored automatically. `return_lines` lists each returned line as `restock` or `damaged` (default `damaged`). Restock adds a `return` stock movement; damaged adds a `damaged` movement that does not increase sellable stock (`SPEC.md` section 10, `ADMIN.md` section 4.1).
+- **Units sold** (`CATEGORY-LISTING.md` section 5): increased when an order reaches Confirmed; decreased on Cancelled or Returned **only if that order had reached Confirmed**.
 - **Phase 1:** Admins use one-click status buttons on the admin order screen. Nobody edits order tables by hand.
 - **When the ERP exists:** it calls the **same function** with its limited database role. It does not write the order tables directly, so the history, stock restoration and audit rules always apply. One owner of order status at a time (SPEC section 11).
 - Allowed moves: `pending_confirmation → confirmed → packed → shipped → delivered`; `cancelled` from any status before `delivered`; `returned` only after `shipped`. Anything else is rejected.
@@ -131,14 +133,15 @@ Payment status values: **Unpaid, Awaiting verification, Paid, Refunded.** (Parti
 - [ ] Old orders keep their original names and prices after the product is edited.
 - [ ] The phone is masked in the page and in the API response.
 - [ ] Payment form submits once and changes the status to Awaiting verification; Paid hides the panel.
-- [ ] An Admin status change adds one history row and a cancel restores stock.
+- [ ] An Admin status change adds one history row and a cancel restores stock. A return restocks only the lines marked Restock.
+- [ ] An unpaid bKash order shows its payment deadline and is cancelled automatically when it passes.
 - [ ] Lookup is rate limited and cannot be used to list orders.
 - [ ] The pages are not indexed and not cached.
 - [ ] Mobile single column, no horizontal scroll.
 
-## 9. Account page (short note)
+## 9. Account page (Phase 2)
 
-`/account` has an orders list that links here. Its full layout is a separate discussion.
+`/account` (Phase 2) has an orders list that links here. Its full layout is needed before Phase 2 starts.
 
 ## 10. Open items and assumptions
 

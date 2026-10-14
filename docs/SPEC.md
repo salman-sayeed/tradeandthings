@@ -1,8 +1,10 @@
 # Trade & Things: Project Spec and Decisions
 
-Last updated: 2026-10-10. This file replaces the Google Doc "Trade & Things: Project Spec and Decisions" (Oct 8). Where the two differ, this file wins. Appendix A lists what changed.
+Last updated: 2026-10-14. This file replaces the Google Doc "Trade & Things: Project Spec and Decisions" (Oct 8). Where the two differ, this file wins. Appendix A lists what changed since that doc; Appendix B lists the Oct 14 audit changes.
 
-**Read order for any AI or developer:** `CLAUDE.md`, then this file, then the layout file for the thing you are building.
+**Read order for any AI or developer:** `CLAUDE.md`, then this file, then the layout file for the thing you are building (`docs/ADMIN.md` for anything under `/admin`).
+
+**Two phases (decided Oct 14).** **Phase 1** (launch, Oct 25) is a guest-only store plus the staff admin area: there are **no customer accounts**. **Phase 2** (after launch) adds customer accounts. Anything marked **Phase 2** in these docs must not be built yet. Scope lists are in section 17.
 
 **How to read this file:** everything here is decided unless it appears in section 18 (Open questions) or is marked *proposed*. Do not assume an answer to an open question. Ask the owner.
 
@@ -44,7 +46,7 @@ Trade & Things is a medium-large e-commerce website for a lifestyle brand in Ban
 | Lighthouse mobile score | 90 or higher on home, category and product pages |
 
 - **Devices:** fully responsive on mobile, tablet, laptop and desktop (breakpoints in `docs/DESIGN-TOKENS.md`).
-- **Real-world test:** also check pages inside the Facebook and Instagram in-app browser, where much of the ad traffic will land.
+- **Real-world test:** also check pages inside the Facebook and Instagram in-app browser, where much of the ad traffic will land. **Test checkout with Turnstile there as soon as Place Order first works** (section 17), not in QA week: if the invisible check fails in those browsers, ad visitors cannot order.
 - **No layout jumps:** reserve space for every image (width and height or aspect ratio) and for every client-loaded element (cart badge).
 - **Third-party scripts:** load Meta Pixel and Google Analytics with `next/script` after the page is interactive.
 - **Load test:** run k6 against the real site before launch and before the first ad campaign.
@@ -79,7 +81,7 @@ Three roles at launch. The role column stays extensible (a Mod role later is a d
 | --- | --- | --- |
 | System Admin | Developers (2 to 3). **One account per developer, never shared**, so the audit log shows who changed what | Everything an Admin can, plus: add or remove admins, change roles, view and edit customer information, system settings. Seeded at setup, cannot be removed or demoted (enforced in the database) |
 | Admin | Management and staff. ERP users will map to this role | Products, variants, stock, orders, hero banners, brand logos, category settings. Analytics dashboard in phase 2 |
-| Customer | Shoppers | Browse, cart, checkout as guest or logged in, view own orders and details |
+| Customer | Shoppers | **Phase 1:** no account; browse, cart, guest checkout, track an order by number + phone. **Phase 2:** register, log in, view own orders and details |
 
 - **No credentials in code.** The first System Admin is created by a seed step.
 - **Password resets:** a System Admin triggers a reset link for an Admin. Nobody sets or sees another person's password.
@@ -87,11 +89,14 @@ Three roles at launch. The role column stays extensible (a Mod role later is a d
 - **Audit log:** record who changed prices, order status, stock and deletions, with time and old and new values.
 - **Soft delete:** products are marked removed, never erased.
 - **Pricing:** Admins set prices for now. When the ERP arrives, prices have one owner (section 11).
-- **Admin screens are plain and functional** (no layouts needed from the owner): orders, stock adjustment, categories, hero banners, brand logos, users, and a **temporary, minimal product entry form** (the ERP will create products later, section 11).
+- **Admin screens are plain and functional** (no layouts needed from the owner): orders, stock adjustment, categories, hero banners, brand logos, users, and a **temporary, minimal product entry form** (the ERP will create products later, section 11). Every screen, its permissions and the staff login at `/admin/login` are listed in **`docs/ADMIN.md`**.
 
 ## 6. Authentication and security
 
 **Use Supabase Auth. Do not build auth by hand.** It covers signup, login, forgot password and Google login at no extra cost and without Firebase. Custom SMTP plugs into it for the emails.
+
+- **Phase 1: staff only.** Supabase Auth is used only for System Admin and Admin accounts, through a separate login at `/admin/login` with mandatory two-factor (`docs/ADMIN.md` section 2). **Public signup is switched off** in the Supabase dashboard, so nobody can create an account with the public key. There is no customer login, register or account page.
+- **Phase 2: customer accounts.** The customer rules below (phone, Google, verification, squatting) apply when accounts are added (`docs/layouts/AUTH.md`). Signup is switched on then, and admin accounts still cannot sign in through the customer `/login`.
 
 - **Validation:** Zod schemas shared by client and server for login, signup, forgot password, reset password and checkout.
 - **Phone number is required and unique** for registered accounts. Normalize input so `01XXXXXXXXX`, `8801XXXXXXXXX` and `+8801XXXXXXXXX` are the same number. Store the 11-digit local form. Valid pattern: `01[3-9]` followed by 8 digits. Guest orders may repeat a phone number. Details are decided in the auth layout.
@@ -145,7 +150,7 @@ A product belongs to **exactly one category**. Two levels only. Order below is t
 
 ## 8. Cart and guest checkout
 
-Customers can add to cart and check out without an account. The only identity a guest gives on checkout is a **phone number** (email optional, never verified).
+Customers can add to cart and check out without an account. The only identity a guest gives on checkout is a **phone number** (email optional, never verified). **In Phase 1 every order is a guest order.**
 
 - **Cart is a right-side drawer, not a page** (`docs/layouts/CART.md`). There is no `/cart` route.
 - **Cart storage:** browser localStorage only, holding `{variantId, qty}`. Same for guests and registered users: no account cart, no merge on login. Name, image, price and stock are fetched fresh (uncached) when the drawer opens. No stock reservation until the order is placed.
@@ -182,7 +187,9 @@ Admins manage orders. Status flow:
 An order can also end as **Cancelled** (before delivery) or **Returned** (after handover).
 
 - **Tracking page (phase 1):** customer enters order number plus phone number. The order page `/order/TT-<12 random digits>` is also the confirmation page. Numbers are random, unique (database constraint with retry) and not guessable. Status changes only through the `set_order_status` database function, used by admins now and by the ERP later (`docs/layouts/TRACK-ORDER.md` section 7).
-- **Stock is restored automatically on cancel or return.** COD returns are common.
+- **Cancel restores stock automatically** (the goods never left the shop).
+- **Return does not restore stock automatically.** Returned goods are often damaged or opened. When an Admin marks an order Returned, they mark **each returned line** as **Restock** (back to sellable stock) or **Damaged** (written off as a `damaged` stock movement). Damaged is the default. COD returns are common.
+- **Unpaid bKash and bank orders expire.** An order paid by bKash or bank that is still **Unpaid** (no TrxID sent) after **24 hours** (a setting) is cancelled automatically by a scheduled job, which restores its stock and gives back its coupon use. Orders in **Awaiting verification** are never auto-cancelled. The order page tells the customer the deadline (`docs/layouts/TRACK-ORDER.md` section 5). The job is a Vercel cron calling a secured route (`docs/ADMIN.md` section 6); confirm cron is included in Vercel Pro before relying on it.
 - **Couriers:** Pathao, Redx, Steadfast. API access is generally free for merchants with an account; delivery and COD charges still apply. Verify each courier's current terms.
 - **Courier integration is phase 2.** Start with one courier (Steadfast or Pathao) behind an adapter interface. Create the parcel from the admin panel, store the consignment ID, update status from webhooks or a Vercel cron poll.
 - **Order emails** only for customers who gave an email. Guests are reached by phone.
@@ -193,7 +200,7 @@ Until the ERP is built, **inventory is managed on the website**. Later the ERP w
 
 - **The ERP creates items.** Product entry in the website admin is a **temporary stopgap**: keep it minimal (one simple form with image upload, no wizards, no bulk tools). The website only reads products the ERP writes. SKUs follow `docs/SKU.md`.
 - **WhatsApp and phone orders are manual until the ERP.** They do not reduce website stock by themselves. Staff correct stock with the admin stock adjustment screen.
-- **Stock is a movement log:** a stock table keyed by variant recording stock in, sale, adjustment, return. Not one editable number on the product.
+- **Stock is a movement log:** a stock table keyed by variant recording stock in, sale, adjustment, cancel (restored), return (restocked) and damaged. Not one editable number on the product.
 - **One owner at a time:** pick a cutover date after which only one system (website or ERP) edits stock and prices.
 - **Atomic decrement:** reduce stock inside one Postgres transaction or RPC, never read-then-write in app code.
 - **ERP database access:** the ERP uses a limited database role and calls the same stock function the website uses. It does not use the `service_role` key.
@@ -231,14 +238,15 @@ Category pages are **one template** fed by the category tree. Content pages are 
 | 4 | Cart drawer (no page) | none (opens over any page) | **Done** (`CART.md`) | |
 | 5 | Checkout (fields, delivery charge, coupons, manual payment) | `/checkout` | **Done** (`CHECKOUT.md`) | |
 | 6 | Order page: confirmation and tracking in one | `/order/[number]` | **Done** (`TRACK-ORDER.md`) | |
-| 7 | Sign in, Register, Forgot password, Reset password (one shared look) | `/login`, `/register`, `/forgot-password`, `/reset-password`, `/complete-profile` | **Done** (`AUTH.md`) | |
+| 7 | Sign in, Register, Forgot password, Reset password (one shared look) | `/login`, `/register`, `/forgot-password`, `/reset-password`, `/complete-profile` | **Done** (`AUTH.md`). **Phase 2** | |
 | 8 | Track order lookup (number + phone) | `/track-order` | **Done** (`TRACK-ORDER.md`) | |
-| 9 | My account (details, order list) | `/account` | Short description | Oct 15 |
+| 9 | My account (details, order list) | `/account` | **Phase 2.** Layout needed before Phase 2 starts | After launch |
+| 9a | Staff login and two-factor | `/admin/login`, `/admin/login/verify` | **Done** (`ADMIN.md`). Plain functional UI | |
 | 10 | Content template: About, Terms, Privacy, Return & Refund, Payment & Shipping, FAQ | `/about`, `/terms`, `/privacy`, `/return-refund`, `/payment-shipping`, `/faq` | AI proposes one simple layout | Any time |
 | 11 | Contact Us: phone, WhatsApp, address, email. **No contact form** (needs email sending, attracts spam) | `/contact` | AI proposes | Any time |
 | 12 | Search results (reuses the listing) | `/search?q=` | None | |
 | 13 | 404 and error pages | none | None | |
-| 14 | Admin screens | `/admin/...` | None, plain functional UI | |
+| 14 | Admin screens | `/admin/...` | None, plain functional UI. Screen list in `ADMIN.md` | |
 
 **Dropped:** Career, Support Center (merged into Contact and FAQ), Wishlist, and a separate page per category.
 
@@ -269,23 +277,27 @@ Colors, font, spacing and image sizes are in `docs/DESIGN-TOKENS.md`. In short:
 
 ## 17. Phases and timeline
 
-Today is Oct 10, so there are 15 days. The product data and hero banners are owned by the owner and designers and are due by **Oct 20** (section 18).
+Rewritten Oct 14 (the first plan assumed the backend was built Oct 11 to 14; no code existed on Oct 14). Every Phase 1 layout is final, so **database design starts now** and does not wait for a layout freeze. The product data and hero banners are owned by the owner and designers and are due by **Oct 20** (section 18).
 
-| Dates | Phase | Output |
+| Dates | Step | Output |
 | --- | --- | --- |
-| Oct 10 to 11 | **Setup** | These docs, repo, Supabase in Singapore, Vercel with matching region, tokens |
-| Oct 11 to 14 | **Backend core** | Database schema (designed after the layouts are final) and RLS, auth with unique phone, roles, category tree, products, variants, stock function, image upload, temporary minimal admin product entry |
-| Oct 14 to 18 | **Storefront, bare UI** | Navbar, footer, home sections, listing, product page, popup, cart, checkout, orders, tracking, account, admin orders and banners |
-| Oct 18 | **Feature freeze** | Everything works with plain styling |
-| Oct 19 to 22 | **Styling and content** | Another AI or the designers style the bare UI. Meanwhile: content pages, SEO, Meta Pixel, Sentry, security and RLS tests |
+| Oct 14 | **Setup** | Docs fixed and committed. Next.js app, Tailwind, tokens. Supabase project in Singapore, Vercel function region to match, local Supabase (CLI + Docker), Vercel spend management on |
+| Oct 14 to 15 | **Database** | One migration set: categories and filter groups, products, variants, SKU checks, stock movements and the stock function, images, orders, order items, status history, `place_order`, `set_order_status`, delivery zones, coupons, payment methods, settings, blocklist, audit log, roles. RLS on every table. Development seed data |
+| Oct 15 to 16 | **Admin core** | `/admin/login` with 2FA and hardening (`ADMIN.md`), roles, temporary product form with image upload, categories and filter options, stock adjustment |
+| Oct 16 to 18 | **Storefront, bare UI** | Navbar, footer, home sections, listing and search, product page, size popup, cart drawer |
+| Oct 18 to 19 | **Ordering** | Checkout, `place_order`, anti-fraud, order page and tracking, payment panel. **Same day: test Turnstile in the Facebook and Instagram in-app browsers** (section 3). Admin orders, zones, coupons, banners, unpaid-order expiry job |
+| Oct 19 (end of day) | **Feature freeze** | Everything works with plain styling |
+| Oct 19 to 22 | **Styling and content** | Another AI or the designers style the bare UI. Meanwhile: content and contact pages, SEO, Meta Pixel, GA, Sentry, security and RLS tests, owner enters products |
 | Oct 23 to 24 | **QA** | Real phone tests, Lighthouse, k6 load test, bug fixes, backup restore test |
 | Oct 25 | **Launch** | Soft launch with low volume. Ads start a few days later |
 
-**Phase 1 (by Oct 25):** storefront, categories, variants and size popup, search, filters, guest and logged-in checkout, COD and manual payments, order management, tracking page, admin product management, on-site inventory, roles, basic security, Meta Pixel, SEO basics.
+This plan has no slack. Check progress against it every evening and cut early (list below) rather than late.
 
-**Phase 2 (after launch):** analytics dashboard, courier API, Meta Conversions API, reviews.
+**Phase 1 (by Oct 25):** storefront, categories, variants and size popup, search, filters, **guest checkout only**, COD and manual payments, order page and tracking, admin area with staff login and 2FA, order management, temporary admin product entry, on-site inventory, roles (System Admin, Admin), basic security, Meta Pixel, Google Analytics, SEO basics, content and contact pages.
 
-**If time runs short, cut in this order:** (1) Google login (email and phone signup first), (2) account order-history details, (3) per-product size chart overrides, (4) admin screen for brand logos (use a config file).
+**Phase 2 (after launch):** customer accounts (register, login, Google login, forgot and reset password, `/complete-profile`, the "release phone" tool, `/account` with order list and saved addresses, logged-in checkout with prefill), analytics dashboard, courier API, Meta Conversions API, reviews.
+
+**If time runs short, cut in this order:** (1) per-product size chart overrides, (2) admin screen for brand logos (use a config file), (3) admin screen for home category cards (seed them), (4) coupon admin screen (create coupons with a seed or SQL migration), (5) filter groups (Style, Origin) on subcategory pages.
 
 - Do not start paid ads on launch day. Run a few days of low-volume real orders and fix what breaks.
 - Ad peaks: 11.11 (Nov 11), Black Friday (Nov 27), winter and year-end sales, Eid-ul-Fitr 2027 (around March), Pohela Boishakh (Apr 14). The actual ad start date is unknown.
@@ -295,7 +307,9 @@ Today is Oct 10, so there are 15 days. The product data and hero banners are own
 
 Not decided. Ask the owner or wait for the layout.
 
-**Layouts still needed:** account page (`/account`).
+**Layouts still needed:** none for Phase 1. The account page (`/account`) is needed before Phase 2 starts. Content template and Contact page are proposed by the AI (section 13).
+
+- [ ] **If Turnstile fails in the Facebook or Instagram in-app browser** (test in section 17): recommended fallback is to accept the order without the token, mark it "Unverified" for the confirmation call, and keep every other check. The alternative is blocking those orders. Decide when the test result is known
 
 - [ ] **Delivery charges:** placeholders Inside Dhaka city ৳100, Outside Dhaka city ৳180; confirm real values and which thanas are "city" (`CHECKOUT.md` section 5)
 - [ ] **bKash number and bank account details:** placeholders in `CHECKOUT.md` section 6; replace before launch
@@ -358,3 +372,22 @@ Not decided. Ask the owner or wait for the layout.
 | Pack-size options (40ml, 1kg) | In the product page notes | Dropped |
 | "Other colours" row, admin "Create order" screen, Duplicate product button | Suggested | Not used |
 | Product page | Not specified | Defined in `docs/layouts/PRODUCT-PAGE.md`: 4 buttons including Order on WhatsApp and Call for order |
+
+## Appendix B: Oct 14 audit changes
+
+| Topic | Before | Now |
+| --- | --- | --- |
+| Phases | Phase 1 included logged-in checkout and accounts | **Phase 1 is guest-only plus the staff admin area.** Customer accounts, `/account`, Google login and saved addresses are Phase 2. Marked in `AUTH.md`, `CHECKOUT.md`, `NAVBAR.md`, `TRACK-ORDER.md` |
+| Staff login | Admins used the customer `/login` | Separate `/admin/login` with mandatory 2FA, public signup off, Turnstile, lockout, short sessions (`ADMIN.md` section 2). Staff are refused at `/login` |
+| Admin rules | Spread over five files | Collected in the new `docs/ADMIN.md` |
+| Timeline | Backend Oct 11 to 14, freeze Oct 18 | Rewritten from Oct 14: database now, feature freeze end of Oct 19 (section 17) |
+| Cut list | Started with Google login and account history | Those are Phase 2 now; new cut list in section 17 |
+| Returns | Stock restored automatically | Admin marks each returned line Restock or Damaged (default Damaged) |
+| Units sold | Decreased on any cancel or return | Decreased only if the order had reached Confirmed |
+| Unpaid bKash and bank orders | Held stock until an Admin cancelled | Auto-cancelled after 24 hours if no TrxID was sent; deadline shown to the customer |
+| Turnstile | Tested in QA | Tested in the Facebook and Instagram in-app browsers as soon as Place Order works; fallback is an open question |
+| Floating cart | Count and total in one line, count only in another | Count only |
+| "Only N left" in the cart | Shown at any limit, including the 10 cap | Shown at 5 or fewer in stock; the cap shows "Maximum 10 per order" |
+| Footer social icons | Two different resting colours | White circle on the subtle footer background |
+| Tokens | No token for text on dark buttons | `--color-on-dark` added |
+| Route folders | Mixed | `(shop)`, `(auth)`, `admin`, `api` (`CLAUDE.md`) |

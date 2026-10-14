@@ -1,6 +1,6 @@
 # Product Page
 
-Last updated: 2026-10-10. Route `/product/[slug]`. Read `CLAUDE.md`, `docs/SPEC.md`, `docs/DESIGN-TOKENS.md` and `docs/SKU.md` first. The size selector and size chart are shared with the popup in `PRODUCT-CARD.md`. Source: the owner's layout notes plus decisions from discussion.
+Last updated: 2026-10-14. Route `/product/[slug]`. Read `CLAUDE.md`, `docs/SPEC.md`, `docs/DESIGN-TOKENS.md` and `docs/SKU.md` first. The size selector and size chart are shared with the popup in `PRODUCT-CARD.md`. Source: the owner's layout notes plus decisions from discussion.
 
 ## 1. Component tree
 
@@ -127,7 +127,7 @@ Top to bottom:
 | 1 | **Add to cart** (bag icon) | **Buy now** (cart icon) |
 | 2 | **Order on WhatsApp** (WhatsApp icon) | **Call for order** (phone icon) |
 
-Styles (tokens): Add to cart is the primary button (green, dark text). Buy now is a dark button (`--color-text` background, white text, 13.98:1). WhatsApp and Call are outline buttons. Icons use `currentColor`. Do not put white text on green or on WhatsApp's own green (fails contrast).
+Styles (tokens): Add to cart is the primary button (green, dark text). Buy now is a dark button (`--color-text` background, `--color-on-dark` text, 13.98:1). WhatsApp and Call are outline buttons. Icons use `currentColor`. Do not put white text on green or on WhatsApp's own green (fails contrast).
 
 - **Add to cart:** adds the selected variant with the chosen quantity, updates the navbar badge, shows the toast "Added to cart" with a **View cart** button that opens the cart drawer (`docs/layouts/CART.md`). Stays on the page.
 - **Buy now:** goes to `/checkout` with only this item and quantity. The existing cart is untouched.
