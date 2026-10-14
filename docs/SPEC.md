@@ -19,7 +19,7 @@ Trade & Things is a medium-large e-commerce website for a lifestyle brand in Ban
 - **Stack (decided Oct 10):** Next.js (App Router), React and TypeScript on Vercel; Tailwind CSS; Supabase (Postgres, Auth, Storage). **No separate backend server** (NestJS and similar need paid hosting). Backend logic is Next.js server actions and route handlers plus Postgres functions (RPC).
 - **Icons:** `lucide-react` for interface icons, `react-icons/fa6` for the 5 social icons (`docs/DESIGN-TOKENS.md`).
 - **Tooling:** VS Code with Claude Code, private GitHub repo, Vercel Git integration (branch previews). Rules in `CLAUDE.md`.
-- **Later:** a separate ERP will write products, stock and prices into the same database (section 11).
+- **Later:** a separate ERP app will use the same database (one Supabase project) for products, stock, prices and internal records (section 11).
 - **UI source of truth:** the layout files in `docs/layouts/`. If a layout does not exist yet, do not build that UI.
 
 ## 2. Budget and platform constraints
@@ -28,11 +28,13 @@ Trade & Things is a medium-large e-commerce website for a lifestyle brand in Ban
 
 - **Not allowed:** SMS OTP or SMS sending, paid monitoring, Redis, a second Supabase project, a Supabase compute upgrade, paid image transformations, payment gateway fees, a separate backend host, and API-billed tools such as the Claude GitHub Action or `@claude` GitHub app (check Anthropic's docs before enabling anything like it).
 - **Image costs:** do not use Vercel image optimization or Supabase image transformations; both bill by usage beyond what is included (section 12).
-- **Spend caps:** turn on Vercel Spend Management with a hard limit and keep the Supabase spend cap on, so a traffic spike cannot create a surprise bill.
+- **Hard limits (decided Oct 14): the monthly bill must never exceed the plan prices.** A traffic spike may slow or pause the site; it may never create a bill.
+  - **Supabase:** keep the **Spend Cap on**. It stops usage (egress, storage, database size, auth users) at the plan quota instead of billing. It does **not** cover compute or add-ons, so: **one project only**, on the smallest compute size (paid for by the plan's monthly compute credit), and **never enable** a compute upgrade, a second project, branching, read replicas, point-in-time recovery, a custom domain, an IPv4 address, log drains or phone MFA.
+  - **Vercel:** turn on **Spend Management** with the On-Demand Budget at **$0** (no usage beyond the Pro monthly credit) and **Pause Production Deployments** on. Visitors then see a 503 page instead of a bill. The check runs every few minutes, so a few minutes of overage are possible. Seats and add-ons are billed separately: keep **one seat** and add no add-ons.
+  - Before ads start: confirm current quotas against the catalog size and expected traffic, and watch usage weekly (section 17).
 - **Free tools allowed:** Sentry free tier, Brevo or Resend free SMTP, Cloudflare Turnstile, Google Analytics, Meta Pixel, k6, Supabase CLI and Docker for local development.
 - **Provided by Vercel, not built by us:** auto scaling, load balancing, CDN caching.
 - **Check before relying on any limit:** quotas change. Verify current Vercel and Supabase limits (bandwidth, storage, egress, function usage, ISR reads and writes) against the catalog size.
-- **Pending decision:** hard cap (site may slow or pause mid-campaign) or soft cap (may produce a bill). Choose before ads start and get it in writing.
 
 ## 3. Performance targets and devices
 
@@ -71,7 +73,8 @@ Trade & Things is a medium-large e-commerce website for a lifestyle brand in Ban
 - **Rule: never read cookies, headers or the session in layouts or ISR pages.** It makes the page dynamic. Cart count, account menu and live stock are client components that load after the page.
 - **Database:** indexes for every filter and sort, offset pagination (fine at a few hundred products per category; switch to cursor only if it proves slow), select only needed columns, connect through the Supabase pooler (serverless functions).
 - **Components:** every page is a list of section components that can be added, removed or reordered by editing one file. Server Components by default; Client Components only where interaction needs them. Errors in one section must not blank the page (section-level error boundary).
-- **The database is the shared contract:** the ERP writes to the same tables, so keep the schema clean and documented, and every change a migration file. The database is designed after the layouts are final (section 17).
+- **The database is the shared contract:** the ERP writes to the same tables, so keep the schema clean and documented, and every change a migration file.
+- **Database tooling (decided Oct 14): plain SQL migrations with the Supabase CLI. No ORM** (no TypeORM, Prisma or Drizzle). An ORM needs its own server connection, works around RLS and adds a layer agents must learn. All SQL lives in the repo: `supabase/migrations/` (timestamped, applied in order, never edited after merge), `supabase/seed.sql` (development data only). `supabase db reset` rebuilds a local database from nothing; the same files deploy to production. TypeScript types are generated from the schema (`supabase gen types`) into `src/lib/database.types.ts`, never written by hand. Schema changes are never made in the Supabase dashboard.
 
 ## 5. Roles and permissions
 
@@ -204,6 +207,18 @@ Until the ERP is built, **inventory is managed on the website**. Later the ERP w
 - **One owner at a time:** pick a cutover date after which only one system (website or ERP) edits stock and prices.
 - **Atomic decrement:** reduce stock inside one Postgres transaction or RPC, never read-then-write in app code.
 - **ERP database access:** the ERP uses a limited database role and calls the same stock function the website uses. It does not use the `service_role` key.
+
+### One database for the website and the ERP (decided Oct 14)
+- **One Supabase project, one database.** The website and the future ERP are two apps on the same database. They never sync with each other: they read and write the same tables through the same database functions (`place_order`, `set_order_status`, the stock function). A second project would cost extra compute (not covered by the spend cap) and would force stock to be copied between databases, which oversells.
+- **Schemas keep it tidy:** `public` holds the shop (catalog, stock, orders, delivery, coupons, settings). `erp` (added with the ERP) holds internal data: landing costs, price tiers, clients, accounts, expenses, employees, payroll, attendance. `erp` is never exposed to the website's public key.
+- **ERP-ready rules for the Phase 1 schema:**
+  - **Every order has a `channel`** (`website`, `facebook`, `instagram`, `tiktok`, `whatsapp`, `phone`, `wholesale`). Phase 1 creates only `website` orders; the ERP adds the others through `place_order`, so all channels share one stock.
+  - **Payments are rows, not columns:** `order_payments` holds one row per payment (method, amount, TrxID or reference, status, verified by). The website uses one row; wholesale clients paying in parts get several. The order keeps `paid_amount` and `due_amount` as totals.
+  - **Customers are created from orders:** `place_order` finds or creates a staff-only `customers` row by normalised phone and links the order. Shoppers never see it; staff see repeat buyers and past cancellations. It is not an account and grants no access (section 8).
+  - **Stock arrives in consignments:** a `consignments` table (number, date, origin, note). A "stock in" movement records its consignment. The SKU does not change per consignment (`docs/SKU.md` section 4).
+  - **Cost and price tiers are never on public rows.** RLS limits rows, not columns, and shoppers can read product rows. Landing cost per consignment and the distributor, wholesale and affiliate price tiers wait for the ERP in the `erp` schema. Phase 1 stores retail price only.
+  - **Roles grow by data:** the ERP's Mod role is a new value, not a rewrite (section 5).
+  - **Lookup lists are tables:** payment methods, origins and order channels are rows, so the ERP adds values without code changes.
 - **Price history:** log every price change with who, when, old and new price.
 - **Soft delete:** removed products stay in the database.
 
@@ -282,7 +297,7 @@ Rewritten Oct 14 (the first plan assumed the backend was built Oct 11 to 14; no 
 | Dates | Step | Output |
 | --- | --- | --- |
 | Oct 14 | **Setup** | Docs fixed and committed. Next.js app, Tailwind, tokens. Supabase project in Singapore, Vercel function region to match, local Supabase (CLI + Docker), Vercel spend management on |
-| Oct 14 to 15 | **Database** | One migration set: categories and filter groups, products, variants, SKU checks, stock movements and the stock function, images, orders, order items, status history, `place_order`, `set_order_status`, delivery zones, coupons, payment methods, settings, blocklist, audit log, roles. RLS on every table. Development seed data |
+| Oct 14 to 15 | **Database** | One migration set: categories and filter groups, products, variants, SKU checks, consignments, stock movements and the stock function, images, customers, orders (with channel), order items, order payments, status history, `place_order`, `set_order_status`, delivery zones, coupons, payment methods, settings, blocklist, audit log, roles. RLS on every table. Development seed data |
 | Oct 15 to 16 | **Admin core** | `/admin/login` with 2FA and hardening (`ADMIN.md`), roles, temporary product form with image upload, categories and filter options, stock adjustment |
 | Oct 16 to 18 | **Storefront, bare UI** | Navbar, footer, home sections, listing and search, product page, size popup, cart drawer |
 | Oct 18 to 19 | **Ordering** | Checkout, `place_order`, anti-fraud, order page and tracking, payment panel. **Same day: test Turnstile in the Facebook and Instagram in-app browsers** (section 3). Admin orders, zones, coupons, banners, unpaid-order expiry job |
@@ -319,7 +334,6 @@ Not decided. Ask the owner or wait for the layout.
 - [ ] **Product data and photos** for launch: who enters them and how many are ready (due Oct 20; entered by Admins)
 - [ ] **Hero banners** from designers (sizes in `docs/DESIGN-TOKENS.md` section 5)
 - [ ] **Real contact details:** address, phone, email, WhatsApp number, social links, logo files
-- [ ] **Hard or soft spend cap** on Vercel and Supabase
 - [ ] **Paid ad start date**
 - [ ] **Brevo setup:** verify `tradeandthings.com` (DNS at Name.com) and get SMTP activated (`AUTH.md` section 10)
 - [ ] **Courier to integrate first** in phase 2
