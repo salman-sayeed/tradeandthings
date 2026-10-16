@@ -121,7 +121,7 @@ Checkout
 | Card / online gateway | none | **No** | Needs a gateway with fees and an API. Out of scope |
 
 - Methods live in a small `payment_methods` list (code, label, enabled, instructions). Adding Nagad later means one row and its instructions.
-- bKash number and bank account details are stored in settings editable by System Admin, not hard-coded. **Placeholders for now:** bKash `01XXXXXXXXX` (Personal/Merchant, account name `Trade & Things`); bank `Bank Name`, account name `Trade & Things`, account number `0000000000`, branch `Branch Name`. Replace before launch.
+- bKash number and bank account details are stored in each method's instructions, edited by Admins in `/admin/payments`, not hard-coded. **Placeholders for now:** bKash `01XXXXXXXXX` (Personal/Merchant, account name `Trade & Things`); bank `Bank Name`, account name `Trade & Things`, account number `0000000000`, branch `Branch Name`. Replace before launch.
 - **No advance payment plans (50 percent, 75 percent) at launch.** For bKash and bank the customer pays the full amount; COD pays on delivery. The order stores `paid_amount` and `due_amount`, so partial plans can be added later without changing the order model.
 
 ## 7. Coupons

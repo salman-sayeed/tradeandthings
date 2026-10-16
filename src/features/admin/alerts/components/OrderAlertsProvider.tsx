@@ -64,10 +64,9 @@ export function OrderAlertsProvider({ getCount, children }: Props) {
       if (document.title !== next) document.title = next;
     };
     apply();
-    const titleEl = document.querySelector("title");
-    if (!titleEl) return;
+    // Next.js may swap the <title> element itself on navigation, so watch the whole <head>.
     const observer = new MutationObserver(apply);
-    observer.observe(titleEl, { childList: true });
+    observer.observe(document.head, { childList: true, subtree: true, characterData: true });
     return () => observer.disconnect();
   }, [count]);
 

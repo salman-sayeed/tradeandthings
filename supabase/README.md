@@ -21,6 +21,8 @@ Read this before opening any SQL file. Decisions: `docs/SPEC.md` sections 4, 5, 
 
 Auth settings (local `config.toml`; set the same in the production dashboard): public signup off, passwords 12+, TOTP MFA on, no session time-box or inactivity limit (decided Oct 16: staff stay signed in; a System Admin can log out one or all, `docs/ADMIN.md` section 4.12).
 
+Staff emails (once per environment; local reads `config.toml`): in the dashboard under Authentication > Emails, set the **Invite user** and **Reset password** templates to the subjects in `config.toml` and the bodies in `templates/invite.html` and `templates/recovery.html`. Their links go to `/admin/login/set-password` with the token hash; the default templates would not work with it.
+
 Product image URL (once per environment; local is set by `seed.sql`): in the SQL editor,
 `update public.settings set value = '"https://<project-ref>.supabase.co/storage/v1/object/public/product-images/"' where key = 'storage.product_images_url';`
 Until it is set, `admin_save_product` refuses to save (`storage_url_not_set`).

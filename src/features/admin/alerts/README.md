@@ -1,6 +1,6 @@
 # admin/alerts
 Implements: docs/ADMIN.md 4.2 (new-order alerts)
-Components: OrderAlerts (client) 30-second unconfirmed count: badge on the Orders link, "(N)" in the tab title, chime when it rises; AlertSwitch (client) "Turn on order alerts" per device, test alert, turn off
+Components: OrderAlertsProvider (client, wraps the panel) one 30-second unconfirmed count: "(N)" in the tab title, chime when it rises; OrderBadge (client) the count on the Orders link and the phone menu button; AlertSwitch (client) "Turn on order alerts" per device, test alert, turn off
 Server: push.ts -> notifyNewOrder(orderNumber) for checkout (call inside next/server after()), sendTestAlert; actions.ts -> getUnconfirmedCount, savePushSubscription, removePushSubscription, isPushSubscriptionSaved, sendTestPush
 Other: payload.ts (pure, unit-tested) notification text and dead-device rule; sound.ts Web Audio chime; public/admin-sw.js service worker; public/admin.webmanifest (iPhone Home Screen)
 Env: NEXT_PUBLIC_VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT (optional; without them the switch says "not set up")
