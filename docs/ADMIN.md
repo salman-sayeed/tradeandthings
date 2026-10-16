@@ -75,6 +75,7 @@ Two free alerts when a website order is placed. No SMS, no paid service.
 - **Browser notifications (Web Push):** each staff member taps **"Turn on order alerts"** once on each device. The browser asks permission; the device is saved. When an order is placed, every saved device gets a notification ("New order TT-482916037524 · ৳2,300 · Dhaka"); tapping it opens that order. Works on Android Chrome and desktop browsers even when the tab is closed. **iPhone:** only after the admin site is added to the Home Screen (iOS 16.4 or later), so the admin area has a small web app manifest.
 - How: a service worker for `/admin`, VAPID keys (`NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`), a `push_subscriptions` table (staff member, device endpoint and keys, created, last success). The website sends the pushes **after** `place_order` returns, without slowing checkout. Dead subscriptions (the push service answers 404 or 410) are deleted. Each person can turn alerts off per device.
 - The notification shows **no phone number or address**, only order number, total and district.
+- Built in `src/features/admin/alerts/`: checkout calls `after(() => notifyNewOrder(orderNumber))` once `place_order` succeeds. A **Send a test alert** button checks a device.
 - Browsers only play sound after the person has tapped something on the page; the "Turn on order alerts" tap covers that.
 
 ### 4.3 Orders (`/admin/orders`)
@@ -124,6 +125,7 @@ Name, slug (checked against the reserved list, `SPEC.md` section 7), parent, sor
 
 ### 4.11 Courier checks (built when the merchant accounts exist)
 - **Courier history:** the delivered and cancelled counts and success rate the courier holds for a phone number, shown in the order and customer screens. Steadfast first, through the merchant account (free), then Pathao and RedX.
+- **Now:** each courier's merchant panel link plus a **Copy phone** button (`src/features/admin/orders/couriers.ts`); no courier publishes a per-phone check URL we could confirm. Add `checkUrl` once one is confirmed.
 - One adapter file per courier in `src/features/admin/couriers/`, the same interface for all, credentials only in server environment variables. Results are cached per phone for 24 hours (a small table), so opening an order twice does not call the courier twice. A courier error shows "Not available" and never blocks the order screen.
 - Before building: confirm with each courier which endpoint and terms apply to the merchant account. Until then the order screen shows **one-click links** that open each courier's own check page for the number.
 - **(after launch)** Send to courier: create the parcel from the order screen, save the consignment ID, update status from the courier (`SPEC.md` section 10, phase 2).

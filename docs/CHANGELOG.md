@@ -115,3 +115,9 @@ History only. **Do not read this to build anything**: the current decisions are 
 - Session limits removed (`config.toml`, `access.ts`). Forced logout: `log_out_staff(user_id)` and `log_out_all_staff()` (System Admin) delete the Supabase sessions and set `staff.sessions_revoked_at`; the database (`private.has_role`) and `requireStaff()` refuse tokens issued at or before it. "Log out all" spares the System Admin who presses it.
 - Login lands on the `/admin` dashboard (placeholder until 4.1 is built).
 - `npm run dev:admin` resets a local System Admin from `.env.local`; `check:admin-auth` deletes its own `login_attempts`.
+
+## 2026-10-16: admin stock and orders built
+- Stock screen (`/admin/stock`): search, low-stock list, per-size movements, Adjust (Stock in, Recount, WhatsApp sale, Phone sale, Damaged) through `adjust_stock`, consignments page.
+- Orders area: dashboard counts, orders list and detail with every action through the database functions, customers (view `customer_stats`, total spent = delivered orders), blocklist.
+- Order alerts: 30-second panel count with badge, tab title and chime; Web Push with VAPID keys (`push_subscriptions`, `web-push` library, server only, free). Checkout must call `notifyNewOrder` inside `after()`.
+- Courier checks: panel links and Copy phone only; no per-phone check URL could be confirmed for Steadfast, Pathao or RedX.
