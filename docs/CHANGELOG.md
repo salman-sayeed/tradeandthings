@@ -109,3 +109,9 @@ History only. **Do not read this to build anything**: the current decisions are 
 | Product form | Temporary, minimal stopgap | The full product and stock manager until the ERP exists |
 | New screens | None | Dashboard, new-order alerts (panel sound + browser push), customers with cancel/return rate, low stock, courier checks (Steadfast merchant account first; built when accounts exist) |
 | Delivery zones | Two zones | Unchanged; city thanas ticked in the admin and matched to the courier's Inside Dhaka list |
+
+## 2026-10-16: admin scope applied (migration `20261016000100_admin_scope`)
+- Payment methods and every setting are Admin-editable; `settings.system_only` is dropped.
+- Session limits removed (`config.toml`, `access.ts`). Forced logout: `log_out_staff(user_id)` and `log_out_all_staff()` (System Admin) delete the Supabase sessions and set `staff.sessions_revoked_at`; the database (`private.has_role`) and `requireStaff()` refuse tokens issued at or before it. "Log out all" spares the System Admin who presses it.
+- Login lands on the `/admin` dashboard (placeholder until 4.1 is built).
+- `npm run dev:admin` resets a local System Admin from `.env.local`; `check:admin-auth` deletes its own `login_attempts`.

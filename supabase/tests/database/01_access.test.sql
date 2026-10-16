@@ -5,7 +5,7 @@ create extension if not exists pgtap with schema extensions;
 -- Migrations revoke EXECUTE by default; let the test roles use pgTAP (rolled back at the end).
 grant execute on all functions in schema extensions to anon, authenticated;
 set search_path = public, extensions;
-select plan(27);
+select plan(30);
 
 -- Test people: a System Admin, an Admin, and the Admin again with a password-only session.
 insert into auth.users (id, email) values
@@ -71,8 +71,13 @@ select lives_ok($$
           'Admin Test Polo - Black', 'admin-test-polo-black', 999) $$, 'admin creates a product through the normal form path');
 select is((select product_code from products where slug = 'admin-test-polo-black'), 'MN-PLO-121-BLK',
   'the product code is built by the database from the category, style and colour');
-update payment_methods set instructions = 'hacked' where code = 'bkash';
-select isnt((select instructions from payment_methods where code = 'bkash'), 'hacked', 'admin cannot change payment details (System Admin only)');
+update payment_methods set instructions = 'Send Money to 01700000000' where code = 'bkash';
+select is((select instructions from payment_methods where code = 'bkash'), 'Send Money to 01700000000', 'admin changes payment details');
+update settings set value = '7' where key = 'checkout.max_qty_per_line';
+select is((select value from settings where key = 'checkout.max_qty_per_line'), '7'::jsonb, 'admin changes order limits and other settings');
+update staff set full_name = 'Renamed' where email = 'sys@test.local';
+select is((select full_name from staff where email = 'sys@test.local'), 'Sys Admin', 'admin cannot change staff (System Admin only)');
+select throws_ok($$ select public.log_out_all_staff() $$, '42501', null, 'admin cannot log out staff');
 reset role;
 
 -- ---------------- System Admin ----------------

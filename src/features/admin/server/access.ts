@@ -6,37 +6,33 @@ export type StaffRole = "admin" | "system_admin";
 /** The parts of the Supabase access token this file reads. */
 export type SessionClaims = {
   aal?: string;
-  amr?: { method: string; timestamp: number }[];
+  iat?: number; // seconds since epoch the token was issued
 };
 
-export type StaffRecord = { active: boolean; roles: string[] };
+/** `sessionsRevokedAt`: seconds since epoch of the last forced logout (staff.sessions_revoked_at). */
+export type StaffRecord = { active: boolean; roles: string[]; sessionsRevokedAt?: number | null };
 
 export type AccessResult =
   | "ok"
   | "login" // no session
-  | "expired" // signed in more than 8 hours ago: sign out
+  | "revoked" // token issued before a System Admin logged this person out: sign out
   | "verify" // password only (aal1): needs the authenticator code
   | "not_staff" // no active staff row with an admin role: sign out
   | "forbidden"; // staff, but the page needs System Admin
 
-/** An admin session ends 8 hours after sign-in, however active (ADMIN.md section 2). */
-export const MAX_SESSION_SECONDS = 8 * 60 * 60;
+// Sessions have no time limit (decided Oct 16, ADMIN.md section 2). A System Admin ends them
+// with log_out_staff / log_out_all_staff, which set sessions_revoked_at.
 
 const ADMIN_ROLES: readonly string[] = ["admin", "system_admin"];
 
-/** Seconds since epoch of the first sign-in step of this session, from the `amr` claim. */
-export function signedInAt(claims: SessionClaims): number | null {
-  const times = (claims.amr ?? []).map((entry) => entry.timestamp).filter(Number.isFinite);
-  return times.length ? Math.min(...times) : null;
-}
-
-/** Session checks shared by pages, server actions and the verify step. */
-export function checkSession(claims: SessionClaims | null, nowSeconds: number): "ok" | "login" | "expired" {
-  if (!claims) return "login";
-  const start = signedInAt(claims);
-  // No sign-in time means a token we did not expect: treat it as expired.
-  if (start === null || nowSeconds - start > MAX_SESSION_SECONDS) return "expired";
-  return "ok";
+/**
+ * True when this token predates the person's last forced logout. A token without `iat` is not
+ * one we expect, so it counts as revoked once any logout happened. Same rule as private.has_role.
+ */
+export function isRevoked(claims: SessionClaims, staff: StaffRecord | null): boolean {
+  const revokedAt = staff?.sessionsRevokedAt;
+  if (revokedAt == null) return false;
+  return !(typeof claims.iat === "number" && claims.iat > revokedAt);
 }
 
 export function isActiveAdmin(staff: StaffRecord | null): boolean {
@@ -51,21 +47,20 @@ export function decideAccess(input: {
   claims: SessionClaims | null;
   staff: StaffRecord | null;
   required: "any" | "system_admin";
-  nowSeconds: number;
 }): AccessResult {
-  const session = checkSession(input.claims, input.nowSeconds);
-  if (session !== "ok") return session;
-  if (input.claims?.aal !== "aal2") return "verify";
+  if (!input.claims) return "login";
+  if (input.claims.aal !== "aal2") return "verify";
   if (!isActiveAdmin(input.staff)) return "not_staff";
+  if (isRevoked(input.claims, input.staff)) return "revoked";
   if (input.required === "system_admin" && !input.staff?.roles.includes("system_admin")) return "forbidden";
   return "ok";
 }
 
-export const DEFAULT_ADMIN_PATH = "/admin/orders";
+export const DEFAULT_ADMIN_PATH = "/admin";
 
 /**
  * The `next` path after login: same-site /admin pages only (never the login pages, never
- * another host such as //evil.example or /\evil.example), otherwise /admin/orders.
+ * another host such as //evil.example or /\evil.example), otherwise the dashboard /admin.
  */
 export function safeNextPath(next: unknown): string {
   if (typeof next !== "string" || next.length > 512) return DEFAULT_ADMIN_PATH;

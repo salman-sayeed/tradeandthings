@@ -5,7 +5,7 @@ import { requireStaff } from "@/features/admin/server/session";
 
 export const metadata = { title: "Orders" };
 
-// The orders screen (docs/ADMIN.md section 4.1) is built in its own task; this is the post-login landing.
+// The orders screen (docs/ADMIN.md section 4.3) is built in its own task.
 export default async function AdminOrdersPage() {
   const staff = await requireStaff();
   return (
@@ -15,7 +15,7 @@ export default async function AdminOrdersPage() {
         <SignOutButton action={signOut} />
       </div>
       <p className="text-sm text-text-muted">Signed in as {staff.fullName}</p>
-      <Link href="/admin/products" className="text-sm text-accent-text underline">Products</Link>
+      <Link href="/admin" className="text-sm text-accent-text underline">Dashboard</Link>
     </div>
   );
 }

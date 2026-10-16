@@ -111,6 +111,7 @@ Defined in `package.json`; do not invent others. Setup for a new machine is in `
 | Command | What it does |
 | --- | --- |
 | `npm run dev` | App on http://localhost:3000 (local Supabase must be running) |
+| `npm run dev:admin` | Local only: (re)create the System Admin from `LOCAL_ADMIN_EMAIL` / `LOCAL_ADMIN_PASSWORD` in `.env.local` (new password, 2FA removed, lockout cleared) |
 | `npm run build` | Production build; run before calling a task done |
 | `npm run typecheck` | TypeScript check without building |
 | `npm test` | Unit tests (`src/**/*.test.ts`, Node's test runner), including the check that every admin page and action calls `requireStaff()` |

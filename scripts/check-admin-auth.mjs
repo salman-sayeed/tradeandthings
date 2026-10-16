@@ -3,7 +3,8 @@
 //   npm run check:admin-auth                 (proxy on: the normal app)
 //   npm run check:admin-auth -- --no-proxy   (after temporarily moving src/proxy.ts away: proves
 //                                             each page rejects a password-only session by itself)
-// Creates two throwaway users (deleted at the end). Never prints keys or passwords.
+// Creates two throwaway users and deletes them at the end, with any login_attempts rows for
+// their emails (so a failed check never leaves the local lockout armed). Never prints keys or passwords.
 import { createHmac, randomBytes } from "node:crypto";
 import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
@@ -78,6 +79,7 @@ async function cleanup(users) {
       await service.from("staff").delete().eq("user_id", u.id);
     }
     await service.auth.admin.deleteUser(u.id);
+    await service.from("login_attempts").delete().eq("email", u.email.toLowerCase());
   }
 }
 
@@ -109,9 +111,20 @@ try {
   check(!verified.error, "TOTP enrolment verifies (aal2)");
   const ok = await get("/admin/orders", s.cookie());
   check(ok.status === 200 && ok.body.includes("Signed in as"), `aal2 admin opens /admin/orders (${ok.status})`);
+  const home = await get("/admin", s.cookie());
+  check(home.status === 200 && home.body.includes("Dashboard"), `aal2 admin lands on the /admin dashboard (${home.status})`);
   check((await get("/admin/login/verify", s.cookie())).status === 307, "aal2 on the verify page goes on to the admin");
 
-  // 4. A non-staff account with two-factor still gets nothing.
+  // 4. Forced logout (System Admin action; the service key may call it too): the old token stops working.
+  const loggedOut = await service.rpc("log_out_staff", { p_user_id: admin.id });
+  check(!loggedOut.error, "log_out_staff ends the admin's sessions");
+  const after = await get("/admin/orders", s.cookie());
+  check(after.status === 307 && after.location.includes("/admin/login") && !after.location.includes("verify"),
+    `token issued before the logout -> signed out to /admin/login (${after.status})`);
+  const stale = await s.client.from("stock_movements").select("id").limit(1);
+  check(!stale.error && stale.data.length === 0, "token issued before the logout reads nothing in the database");
+
+  // 5. A non-staff account with two-factor still gets nothing.
   const o = sessionClient();
   await o.client.auth.signInWithPassword({ email: outsider.email, password: outsider.password });
   const oe = await o.client.auth.mfa.enroll({ factorType: "totp" });
@@ -120,7 +133,7 @@ try {
   check(out.status === 307 && out.location.includes("/admin/login") && !out.location.includes("verify"),
     "non-staff aal2 session -> signed out to /admin/login");
 
-  // 5. Public signup is off.
+  // 6. Public signup is off.
   const pub = createClient(SUPABASE_URL, PUBLIC_KEY, { auth: { persistSession: false } });
   const signup = await pub.auth.signUp({ email: `check-signup-${randomBytes(4).toString("hex")}@test.local`, password: randomBytes(18).toString("base64url") });
   check(!!signup.error, "public signup with the publishable key fails");

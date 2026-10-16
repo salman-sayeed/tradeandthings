@@ -645,14 +645,14 @@ isOneToOne: false
                   ]
                 },"settings": {
                   Row: {
-                    "description": string | null,"is_public": boolean,"key": string,"system_only": boolean,"updated_at": string,"updated_by": string | null,"value": NonNullable<Json>
+                    "description": string | null,"is_public": boolean,"key": string,"updated_at": string,"updated_by": string | null,"value": NonNullable<Json>
                   }
                   ComputedFields: never
                   Insert: {
-                    "description"?: string | null,"is_public"?: boolean,"key": string,"system_only"?: boolean,"updated_at"?: string,"updated_by"?: string | null,"value": NonNullable<Json>
+                    "description"?: string | null,"is_public"?: boolean,"key": string,"updated_at"?: string,"updated_by"?: string | null,"value": NonNullable<Json>
                   }
                   Update: {
-                    "description"?: string | null,"is_public"?: boolean,"key"?: string,"system_only"?: boolean,"updated_at"?: string,"updated_by"?: string | null,"value"?: NonNullable<Json>
+                    "description"?: string | null,"is_public"?: boolean,"key"?: string,"updated_at"?: string,"updated_by"?: string | null,"value"?: NonNullable<Json>
                   }
                   Relationships: [
                     
@@ -693,14 +693,14 @@ isOneToOne: false
                   ]
                 },"staff": {
                   Row: {
-                    "active": boolean,"created_at": string,"email": string,"full_name": string,"last_seen_at": string | null,"updated_at": string,"user_id": string
+                    "active": boolean,"created_at": string,"email": string,"full_name": string,"last_seen_at": string | null,"sessions_revoked_at": string | null,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "active"?: boolean,"created_at"?: string,"email": string,"full_name": string,"last_seen_at"?: string | null,"updated_at"?: string,"user_id": string
+                    "active"?: boolean,"created_at"?: string,"email": string,"full_name": string,"last_seen_at"?: string | null,"sessions_revoked_at"?: string | null,"updated_at"?: string,"user_id": string
                   }
                   Update: {
-                    "active"?: boolean,"created_at"?: string,"email"?: string,"full_name"?: string,"last_seen_at"?: string | null,"updated_at"?: string,"user_id"?: string
+                    "active"?: boolean,"created_at"?: string,"email"?: string,"full_name"?: string,"last_seen_at"?: string | null,"sessions_revoked_at"?: string | null,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     
@@ -863,6 +863,12 @@ isOneToOne: false
 { Args: { "p_product_id": number }; Returns: {
               "price": number,"size_label": string,"stock_qty": number,"variant_id": number
             }[]
+                           },
+"log_out_all_staff":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"log_out_staff":
+{ Args: { "p_user_id": string }; Returns: undefined
                            },
 "next_style_number":
 { Args: { "p_category_id": number }; Returns: number
