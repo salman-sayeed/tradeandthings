@@ -1,0 +1,114 @@
+"use server";
+
+import { createSessionClient } from "@/lib/supabase/server";
+import type { FormResult } from "../../components/useActionForm";
+import { firstIssue } from "../../form-fields";
+import { dbErrorMessage, refreshAfterSave, removeReplacedImages } from "../../server/save";
+import { requireStaff } from "../../server/session";
+import { brandSchema, deleteSchema, heroSettingsSchema, heroSlideSchema, homeCardSchema } from "../schemas";
+
+// Writes for /admin/home (docs/ADMIN.md 4.9). hero_slides, home_category_cards, brands and
+// settings have audit triggers. Tags: hero (slides and autoplay), categories (home cards are
+// read with the category tree), brands (+ products, which show the brand name).
+
+const fields = (formData: FormData) => Object.fromEntries(formData);
+const ERRORS: Record<string, string> = { duplicate: "That name is already used.", in_use: "Products still use this brand. Switch it off instead." };
+
+export async function saveHeroSettings(_prev: FormResult, formData: FormData): Promise<FormResult> {
+  await requireStaff();
+  const parsed = heroSettingsSchema.safeParse(fields(formData));
+  if (!parsed.success) return { error: firstIssue(parsed.error) };
+  const supabase = await createSessionClient();
+  const results = await Promise.all([
+    supabase.from("settings").update({ value: parsed.data.autoplay }).eq("key", "hero.autoplay"),
+    supabase.from("settings").update({ value: parsed.data.intervalSeconds }).eq("key", "hero.interval_seconds"),
+  ]);
+  const error = results.find((r) => r.error)?.error ?? null;
+  if (error) return { error: dbErrorMessage(error, {}, "Could not save the slider settings.") };
+  refreshAfterSave(["hero"]);
+  return { error: null, done: "Saved." };
+}
+
+export async function saveHeroSlide(_prev: FormResult, formData: FormData): Promise<FormResult> {
+  await requireStaff();
+  const parsed = heroSlideSchema.safeParse(fields(formData));
+  if (!parsed.success) return { error: firstIssue(parsed.error) };
+  const { id, ...s } = parsed.data;
+  const row = {
+    desktop_image_url: s.desktopImageUrl, mobile_image_url: s.mobileImageUrl, alt: s.alt,
+    link_url: s.linkUrl, sort_order: s.sortOrder, active: s.active,
+  };
+  const supabase = await createSessionClient();
+  const old = id ? (await supabase.from("hero_slides").select("desktop_image_url, mobile_image_url").eq("id", id).maybeSingle()).data : null;
+  const { error } = id ? await supabase.from("hero_slides").update(row).eq("id", id) : await supabase.from("hero_slides").insert(row);
+  if (error) return { error: dbErrorMessage(error, ERRORS, "Could not save the slide.") };
+  await removeReplacedImages([old?.desktop_image_url, old?.mobile_image_url], [s.desktopImageUrl, s.mobileImageUrl]);
+  refreshAfterSave(["hero"]);
+  return { error: null, done: id ? "Saved." : "Slide added." };
+}
+
+export async function deleteHeroSlide(_prev: FormResult, formData: FormData): Promise<FormResult> {
+  await requireStaff();
+  const parsed = deleteSchema.safeParse(fields(formData));
+  if (!parsed.success) return { error: "Unknown slide." };
+  const supabase = await createSessionClient();
+  const { data: old, error } = await supabase.from("hero_slides").delete().eq("id", parsed.data.id).select("desktop_image_url, mobile_image_url").maybeSingle();
+  if (error) return { error: dbErrorMessage(error, ERRORS, "Could not delete the slide.") };
+  await removeReplacedImages([old?.desktop_image_url, old?.mobile_image_url], []);
+  refreshAfterSave(["hero"]);
+  return { error: null, done: "Deleted." };
+}
+
+export async function saveHomeCard(_prev: FormResult, formData: FormData): Promise<FormResult> {
+  await requireStaff();
+  const parsed = homeCardSchema.safeParse(fields(formData));
+  if (!parsed.success) return { error: firstIssue(parsed.error) };
+  const { id, ...c } = parsed.data;
+  const row = { label: c.label, image_url: c.imageUrl, category_id: c.categoryId, sort_order: c.sortOrder, active: c.active };
+  const supabase = await createSessionClient();
+  const old = id ? (await supabase.from("home_category_cards").select("image_url").eq("id", id).maybeSingle()).data : null;
+  const { error } = id ? await supabase.from("home_category_cards").update(row).eq("id", id) : await supabase.from("home_category_cards").insert(row);
+  if (error) return { error: dbErrorMessage(error, ERRORS, "Could not save the card.") };
+  await removeReplacedImages([old?.image_url], [c.imageUrl]);
+  refreshAfterSave(["categories"]);
+  return { error: null, done: id ? "Saved." : "Card added." };
+}
+
+export async function deleteHomeCard(_prev: FormResult, formData: FormData): Promise<FormResult> {
+  await requireStaff();
+  const parsed = deleteSchema.safeParse(fields(formData));
+  if (!parsed.success) return { error: "Unknown card." };
+  const supabase = await createSessionClient();
+  const { data: old, error } = await supabase.from("home_category_cards").delete().eq("id", parsed.data.id).select("image_url").maybeSingle();
+  if (error) return { error: dbErrorMessage(error, ERRORS, "Could not delete the card.") };
+  await removeReplacedImages([old?.image_url], []);
+  refreshAfterSave(["categories"]);
+  return { error: null, done: "Deleted." };
+}
+
+export async function saveBrand(_prev: FormResult, formData: FormData): Promise<FormResult> {
+  await requireStaff();
+  const parsed = brandSchema.safeParse(fields(formData));
+  if (!parsed.success) return { error: firstIssue(parsed.error) };
+  const { id, ...b } = parsed.data;
+  const row = { name: b.name, logo_url: b.logoUrl, sort_order: b.sortOrder, active: b.active };
+  const supabase = await createSessionClient();
+  const old = id ? (await supabase.from("brands").select("logo_url").eq("id", id).maybeSingle()).data : null;
+  const { error } = id ? await supabase.from("brands").update(row).eq("id", id) : await supabase.from("brands").insert(row);
+  if (error) return { error: dbErrorMessage(error, ERRORS, "Could not save the brand.") };
+  await removeReplacedImages([old?.logo_url], [b.logoUrl]);
+  refreshAfterSave(["brands", "products"]);
+  return { error: null, done: id ? "Saved." : `Added ${b.name}.` };
+}
+
+export async function deleteBrand(_prev: FormResult, formData: FormData): Promise<FormResult> {
+  await requireStaff();
+  const parsed = deleteSchema.safeParse(fields(formData));
+  if (!parsed.success) return { error: "Unknown brand." };
+  const supabase = await createSessionClient();
+  const { data: old, error } = await supabase.from("brands").delete().eq("id", parsed.data.id).select("logo_url").maybeSingle();
+  if (error) return { error: dbErrorMessage(error, ERRORS, "Could not delete the brand.") };
+  await removeReplacedImages([old?.logo_url], []);
+  refreshAfterSave(["brands", "products"]);
+  return { error: null, done: "Deleted." };
+}
