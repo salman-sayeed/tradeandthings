@@ -7,6 +7,7 @@
   },
   "scripts": {
     "dev": "next dev",
+    "dev:admin": "node --env-file=.env.local scripts/dev-admin.mjs",
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",

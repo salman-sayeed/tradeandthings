@@ -129,7 +129,7 @@ Name, slug (checked against the reserved list, `SPEC.md` section 7), parent, sor
 - **(after launch)** Send to courier: create the parcel from the order screen, save the consignment ID, update status from the courier (`SPEC.md` section 10, phase 2).
 
 ### 4.12 Staff (`/admin/users`), System Admin
-Staff list with role, active and 2FA status. **Add admin** (email, name) sends an invite link. Deactivate (ends their access on their next click), **send password reset link**, **reset 2FA**, **log out** one person, and **Log out all admins**. A System Admin cannot be deactivated or demoted.
+Staff list with role, active and 2FA status. **Add admin** (email, name) sends an invite link. Deactivate (ends their access on their next click), **send password reset link**, **reset 2FA**, **log out** one person, and **Log out all admins** (every staff member except the System Admin who presses it). A System Admin cannot be deactivated or demoted.
 
 ### 4.13 Audit log (`/admin/audit`), System Admin
 Read only. Filter by person, action type and date. Includes logins and failed logins.
