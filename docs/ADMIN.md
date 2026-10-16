@@ -105,7 +105,7 @@ The product manager until the ERP exists (`SPEC.md` section 11). List with searc
 - **(after launch)** Duplicate as a new colour of the same style; bulk price edit; spreadsheet import and export; cleanup of images uploaded but never saved.
 
 ### 4.7 Stock (`/admin/stock`)
-Search a variant by SKU or product name. Current stock and recent movements (type, change, reason, consignment, who, when). **Adjust:** + or − with a required reason (WhatsApp sale, phone sale, recount, damaged, stock in), only through `adjust_stock`. Stock in needs a consignment: pick one or create one (number, date, origin). **Low stock** list: variants at or below the threshold setting.
+Routes: `/admin/stock` (search, `?view=low`), `/admin/stock/[variant]`, `/admin/stock/consignments`. Search a variant by SKU or product name. Current stock and recent movements (type, change, reason, consignment, who, when). **Adjust:** + or − with a required reason (WhatsApp sale, phone sale, recount, damaged, stock in), only through `adjust_stock`. Stock in needs a consignment: pick one or create one (number, date, origin). **Low stock** list: variants at or below the threshold setting.
 
 ### 4.8 Categories (`/admin/categories`)
 Name, slug (checked against the reserved list, `SPEC.md` section 7), parent, sort order, `group_label`, intro text (max 240 characters), SEO title, size chart image. Under each subcategory: **filter groups and options** (`CATEGORY-LISTING.md` section 11). Category and subcategory codes for SKUs are shown read-only once used.

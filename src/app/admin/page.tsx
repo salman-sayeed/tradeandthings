@@ -19,6 +19,7 @@ export default async function AdminDashboardPage() {
       <nav className="flex gap-4 text-sm">
         <Link href="/admin/orders" className="text-accent-text underline">Orders</Link>
         <Link href="/admin/products" className="text-accent-text underline">Products</Link>
+        <Link href="/admin/stock" className="text-accent-text underline">Stock</Link>
       </nav>
     </div>
   );
