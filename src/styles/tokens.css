@@ -86,6 +86,7 @@
   --gutter: 16px;
   --grid-gap: 12px;
   --section-gap: 40px;
+  --navbar-h: 56px;          /* fixed header height: pages pad their top by this */
 
   --z-navbar: 40;
   --z-floating: 45;
@@ -103,6 +104,12 @@
     --gutter: 24px;
     --grid-gap: 20px;
     --section-gap: 64px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --navbar-h: 112px;       /* main bar 72 + category bar 40 */
   }
 }
 

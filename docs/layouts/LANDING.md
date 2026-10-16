@@ -25,7 +25,7 @@ features/home/
     NewArrivals.tsx            server
     BrandScroll.tsx            server (CSS animation, no JS)
     CategoryProductSection.tsx server. Reused for Men and Women (props: slug, title)
-    SectionBoundary.tsx        error boundary: a failing section renders nothing and reports to Sentry
+    SectionBoundary.tsx        error boundary: a failing section renders nothing and logs the error (no paid error monitoring at launch)
     SectionHeader.tsx          title + optional "See all" link
   server/
     getHeroSlides.ts, getHomeCategories.ts, getNewArrivals.ts, getBrands.ts, getCategoryProducts.ts

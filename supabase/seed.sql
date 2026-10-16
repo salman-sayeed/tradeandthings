@@ -20,7 +20,10 @@ select a.district_id, a.id, (select id from public.delivery_zones where name = '
 from public.areas a join public.districts d on d.id = a.district_id
 where d.name = 'Dhaka' and a.name in ('Dhanmondi','Mohammadpur','Gulshan','Mirpur','Uttara');
 
-insert into public.brands (name, sort_order) values ('Aarong Test', 1), ('Yellow Test', 2), ('Bata Test', 3);
+-- Six logos so the home brand row animates (it stays static below 5)
+insert into public.brands (name, sort_order, logo_url)
+select n, i, 'https://placehold.co/300x120/webp?text=' || replace(n, ' ', '+')
+from unnest(array['Aarong Test','Yellow Test','Bata Test','Apex Test','Lotto Test','Sailor Test']) with ordinality as t(n, i);
 
 insert into public.consignments (number, received_on, origin_id, note)
 values ('DEV-001', current_date - 10, (select id from public.origins where name = 'India - Kolkata'), 'Development stock');

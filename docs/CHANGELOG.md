@@ -2,6 +2,15 @@
 
 History only. **Do not read this to build anything**: the current decisions are in `docs/SPEC.md` and the layout files. Add a dated section here whenever a decision changes, in the same commit as the doc change. Newest first is not required; dates are in the headings.
 
+## 2026-10-16: storefront shell and home page build
+
+| Topic | Before | Now |
+| --- | --- | --- |
+| Buy Now handoff | Not specified | `/checkout?buy=<variantId>`, quantity 1; the cart is untouched (PRODUCT-CARD.md 4, CHECKOUT.md) |
+| Size popup when live stock fails | Show sizes from cached data | Show "Could not load sizes" with a retry: card props have no size list (PRODUCT-CARD.md 5) |
+| Home SectionBoundary | Reports to Sentry | Logs the error; Sentry is not set up (paid monitoring needs a cost decision first) |
+| Navbar height | Implicit | `--navbar-h` token (56 px, 112 px from 1024 px): pages pad by it, the home hero pulls up under the navbar (DESIGN-TOKENS.md 4) |
+
 ## 2026-10-10: changes since the Oct 8 Google Doc
 
 | Topic | Oct 8 | Now |
