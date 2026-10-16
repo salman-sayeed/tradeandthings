@@ -5,7 +5,7 @@ Last updated: 2026-10-10. **Format v1.** This is the single reference for every 
 ## 1. Who creates SKUs
 
 - **The ERP creates items** and writes them to the database. **The website only reads them.**
-- Until the ERP exists, a **temporary, minimal admin form** creates products. It builds the SKU from the picks below and follows exactly the same rules. When the ERP takes over, the same rules apply and the admin form is switched off (one owner at a time, `SPEC.md` section 11).
+- Until the ERP exists, the **admin product form** (`ADMIN.md` section 4.6) creates products. It builds the SKU from the picks below and follows exactly the same rules. When the ERP takes over, the same rules apply and the admin form is switched off (one owner at a time, `SPEC.md` section 11).
 - Because the ERP writes straight to the database, **the database enforces the format and uniqueness** (section 7). A malformed SKU is rejected no matter who writes it.
 - The inventory and database design may refine details of this format. If so, the change is documented here and applied as a migration. **SKUs that already exist in orders never change.**
 
@@ -159,9 +159,9 @@ Shops in Bangladesh mix EU, UK, US and JP sizes, so the system picks **one**: **
 - Reference tables hold the category and subcategory codes, the colours, and the size sets with their labels. This file is the human copy of those tables.
 - The ERP uses a limited database role. It cannot disable these checks.
 
-## 8. Temporary admin entry (until the ERP exists)
+## 8. Admin entry (until the ERP exists)
 
-Keep it minimal. It is a stopgap, so no wizards.
+One plain form, no wizards (`ADMIN.md` section 4.6).
 - Fields: category, subcategory, colour, size set, which sizes exist and their stock, style (**New style** by default, or pick an existing style number in that subcategory to add another colour of the same design).
 - The next style number comes from a counter updated inside a database transaction, so two admins can never get the same number.
 - The form shows the SKUs it will create before saving.

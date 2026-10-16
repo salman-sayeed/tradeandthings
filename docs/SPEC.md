@@ -92,7 +92,7 @@ Three roles at launch. Staff logins are shared by the website and the future ERP
 - **Audit log:** record who changed prices, order status, stock and deletions, with time and old and new values.
 - **Soft delete:** products are marked removed, never erased.
 - **Pricing:** Admins set prices for now. When the ERP arrives, prices have one owner (section 11).
-- **Admin screens are plain and functional** (no layouts needed from the owner): orders, stock adjustment, categories, hero banners, brand logos, users, and a **temporary, minimal product entry form** (the ERP will create products later, section 11). Every screen, its permissions and the staff login at `/admin/login` are listed in **`docs/ADMIN.md`**.
+- **Admin screens are plain and functional** (no layouts needed from the owner): dashboard with new-order alerts, orders, customers, products, stock, categories, home content, delivery, coupons, payments, settings, staff (decided Oct 16: the full management panel until the ERP exists, section 11). Every screen, its permissions and the staff login at `/admin/login` are listed in **`docs/ADMIN.md`**.
 
 ## 6. Authentication and security
 
@@ -201,7 +201,7 @@ An order can also end as **Cancelled** (before delivery) or **Returned** (after 
 
 Until the ERP is built, **inventory is managed on the website**. Later the ERP writes products and stock to the database, and a System Admin can enable or disable on-site inventory editing.
 
-- **The ERP creates items.** Product entry in the website admin is a **temporary stopgap**: keep it minimal (one simple form with image upload, no wizards, no bulk tools). The website only reads products the ERP writes. SKUs follow `docs/SKU.md`.
+- **Until the ERP exists, the website admin manages products and stock** (decided Oct 16; `docs/ADMIN.md` sections 4.6 and 4.7). When the ERP arrives it uses the same tables and functions, and one system at a time edits products, stock and prices (below). SKUs follow `docs/SKU.md`.
 - **WhatsApp and phone orders are manual until the ERP.** They do not reduce website stock by themselves. Staff correct stock with the admin stock adjustment screen.
 - **Stock is a movement log:** a stock table keyed by variant recording stock in, sale, adjustment, cancel (restored), return (restocked) and damaged. Not one editable number on the product.
 - **One owner at a time:** pick a cutover date after which only one system (website or ERP) edits stock and prices.

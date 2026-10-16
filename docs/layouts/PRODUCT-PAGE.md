@@ -31,7 +31,7 @@ app/(shop)/product/[slug]/not-found.tsx   "no longer available" page
 
 ## 2. Data the page reads (the contract for the ERP)
 
-The ERP writes these into the database later. Until then the temporary admin form fills them. Required fields are marked.
+The ERP writes these into the database later. Until then the admin product form fills them. Required fields are marked.
 
 | Field | Required | Notes |
 | --- | --- | --- |
