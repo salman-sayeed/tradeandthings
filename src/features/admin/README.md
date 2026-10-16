@@ -1,7 +1,7 @@
 # admin
 Implements: docs/ADMIN.md (section 2: staff login and protection; 4.2 products in `products/`, see its README)
-Routes: /admin (dashboard, landing after login; counts not built yet), /admin/login, /admin/login/verify (2FA enrol + code), /admin/orders (screen not built yet), /admin/products (see products/README.md), /admin/stock (see stock/README.md)
-Components: PageHeader, Pager (server) shared by admin screens; useActionForm (client hook: keeps input when a save fails); classes.ts shared form classes; LoginForm (client) email, password with eye, Turnstile; Turnstile (client) explicit widget; CodeForm (client) 6-digit code; EnrolInstructions (server) QR + key; SignOutButton (server)
+Routes: (panel) group with AdminNav: /admin (dashboard/), /admin/orders (orders/), /admin/customers (customers/), /admin/blocklist (blocklist/), /admin/products (products/), /admin/stock (stock/); outside it /admin/login, /admin/login/verify. Alerts: alerts/
+Components: AdminNav (server, with the live Orders badge), PageHeader, Pager (server); NoteForm, CopyButton (client); FormMessage shared by admin screens; useActionForm (client hook: keeps input when a save fails); classes.ts shared form classes; LoginForm (client) email, password with eye, Turnstile; Turnstile (client) explicit widget; CodeForm (client) 6-digit code; EnrolInstructions (server) QR + key; SignOutButton (server)
 Server: access.ts -> pure rules: aal2, staff role, token issued after the last forced logout (no time limit), safe `next` path (unit-tested)
 Server: session.ts -> requireStaff(role?) for EVERY admin page and action; requirePasswordStep() for the 2FA step only
 Server: login.ts -> actions logIn, verifyCode, signOut (lockout, Turnstile, audit via record_staff_login)

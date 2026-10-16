@@ -1,0 +1,9 @@
+{
+  "name": "Trade & Things Admin",
+  "short_name": "T&T Admin",
+  "start_url": "/admin",
+  "scope": "/admin",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff"
+}

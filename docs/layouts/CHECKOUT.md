@@ -165,6 +165,7 @@ One summary for every method: **Subtotal, Delivery charge, Coupon discount (only
 4. The on-screen preview (`server/quote.ts`) calls the same `quote_order` function, so preview and order can never disagree.
 5. Map the function's error code to a message (list in `supabase/README.md`).
 6. Send the order confirmation email only if the customer gave an email (Brevo SMTP, `SPEC.md` section 16).
+7. Staff alert: `after(() => notifyNewOrder(orderNumber))` from `src/features/admin/alerts/server/push.ts` (`ADMIN.md` section 4.2). `after()` runs once the response is sent, so checkout never waits for the push; a duplicate (idempotent) result sends nothing.
 
 **Order number:** `TT-` plus 12 digits, e.g. `TT-482916037524`.
 - Generated inside `place_order` with a cryptographically secure random source (not `Math.random`), never sequential.

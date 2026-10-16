@@ -5,6 +5,8 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Admin",
   robots: { index: false, follow: false },
+  // Lets staff add the admin to the Home Screen; iPhones only show order alerts from there (4.2).
+  manifest: "/admin.webmanifest",
 };
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {

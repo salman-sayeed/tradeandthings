@@ -193,3 +193,18 @@ export async function listConsignments(page: number): Promise<{ rows: Consignmen
     })),
   };
 }
+
+/** How many sizes are low (dashboard count). Same rule as listLowStock. */
+export async function countLowStock(): Promise<number> {
+  const threshold = await lowStockThreshold();
+  const supabase = await createSessionClient();
+  const { count, error } = await supabase
+    .from("variants")
+    .select("id, products!inner(id)", { count: "exact", head: true })
+    .eq("active", true)
+    .lte("stock_qty", threshold)
+    .eq("products.active", true)
+    .is("products.deleted_at", null);
+  if (error) throw new Error(`countLowStock: ${error.message}`);
+  return count ?? 0;
+}

@@ -461,6 +461,12 @@ isOneToOne: false
       foreignKeyName: "orders_customer_id_fkey"
       columns: ["customer_id"]
 isOneToOne: false
+      referencedRelation: "customer_stats"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "orders_customer_id_fkey"
+      columns: ["customer_id"]
+isOneToOne: false
       referencedRelation: "customers"
       referencedColumns: ["id"]
     },{
@@ -613,6 +619,26 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "size_sets"
       referencedColumns: ["code"]
+    }
+                  ]
+                },"push_subscriptions": {
+                  Row: {
+                    "auth": string,"created_at": string,"endpoint": string,"id": number,"last_success_at": string | null,"p256dh": string,"user_agent": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "auth": string,"created_at"?: string,"endpoint": string,"id"?: never,"last_success_at"?: string | null,"p256dh": string,"user_agent"?: string | null,"user_id": string
+                  }
+                  Update: {
+                    "auth"?: string,"created_at"?: string,"endpoint"?: string,"id"?: never,"last_success_at"?: string | null,"p256dh"?: string,"user_agent"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "push_subscriptions_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "staff"
+      referencedColumns: ["user_id"]
     }
                   ]
                 },"reserved_slugs": {
@@ -844,7 +870,15 @@ isOneToOne: false
                 }
           }
           Views: {
-            [_ in never]: never
+            "customer_stats": {
+                  Row: {
+                    "blocked": boolean | null,"cancelled": number | null,"delivered": number | null,"email": string | null,"first_order_at": string | null,"full_name": string | null,"id": number | null,"last_order_at": string | null,"note": string | null,"orders": number | null,"phone": string | null,"returned": number | null,"total_spent": number | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    
+                  ]
+                }
           }
           Functions: {
             "adjust_stock":
@@ -890,6 +924,9 @@ isOneToOne: false
                            },
 "review_payment":
 { Args: { "p_approve": boolean,"p_note"?: string,"p_payment_id": number }; Returns: undefined
+                           },
+"save_push_subscription":
+{ Args: { "p_auth": string,"p_endpoint": string,"p_p256dh": string,"p_user_agent"?: string }; Returns: undefined
                            },
 "set_order_status":
 { Args: { "p_courier"?: Json,"p_note"?: string,"p_order_id": number,"p_return_lines"?: Json,"p_status": string }; Returns: undefined

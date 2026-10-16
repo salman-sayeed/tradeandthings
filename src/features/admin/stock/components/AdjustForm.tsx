@@ -18,7 +18,7 @@ type Props = {
 export function AdjustForm({ variantId, options, today, action }: Props) {
   const [kind, setKind] = useState<AdjustKind>("stock_in");
   const [consignment, setConsignment] = useState("");
-  const { state, pending, formRef, onSubmit } = useActionForm(action, { error: null }, () => setConsignment(""));
+  const { state, pending, formRef, onSubmit } = useActionForm(action, { error: null }, { onSaved: () => setConsignment("") });
   const rule = ADJUST_KINDS[kind];
 
   return (

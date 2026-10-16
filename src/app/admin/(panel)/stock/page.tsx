@@ -22,7 +22,7 @@ export default async function AdminStockPage({ searchParams }: Props) {
 
   return (
     <div className="flex flex-col gap-4">
-      <PageHeader title="Stock" back={{ href: "/admin", label: "Dashboard" }} />
+      <PageHeader title="Stock" />
       <StockSearch query={query} />
       {low ? <p className="text-sm text-text-muted">{total} size(s) at or below {threshold} in stock</p> : null}
       {!low && query.q ? <p className="text-sm text-text-muted">{total} size(s)</p> : null}
