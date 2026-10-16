@@ -1,0 +1,155 @@
+"use client";
+
+import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { HeroData } from "../types";
+
+const DRAG_THRESHOLD_PX = 5;
+
+/**
+ * Hero carousel: native scroll-snap (touch swipes natively), mouse drag, arrows on pointer
+ * devices, dots, and optional autoplay that pauses on hover, touch, focus, hidden tab and the
+ * pause button, and never runs with reduced motion (LANDING.md section 2).
+ */
+export function HeroCarousel({ slides, autoplay, intervalSeconds }: HeroData) {
+  const scroller = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ x: number; left: number; moved: boolean } | null>(null);
+  const [active, setActive] = useState(0);
+  const [loadedUpTo, setLoadedUpTo] = useState(1); // current + next slide load eagerly
+  const [playing, setPlaying] = useState(autoplay);
+  const [held, setHeld] = useState(false); // hover, touch or focus
+  const [hidden, setHidden] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const multiple = slides.length > 1;
+
+  const goTo = useCallback((index: number, smooth = true) => {
+    const el = scroller.current;
+    if (!el) return;
+    const target = (index + slides.length) % slides.length; // loops both ways
+    el.scrollTo({ left: target * el.clientWidth, behavior: smooth && !reducedMotion ? "smooth" : "auto" });
+  }, [slides.length, reducedMotion]);
+
+  useEffect(() => {
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReducedMotion(query.matches);
+    update();
+    query.addEventListener("change", update);
+    const onVisibility = () => setHidden(document.hidden);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      query.removeEventListener("change", update);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!multiple || !autoplay || !playing || held || hidden || reducedMotion) return;
+    const timer = setInterval(() => goTo(active + 1), intervalSeconds * 1000);
+    return () => clearInterval(timer);
+  }, [multiple, autoplay, playing, held, hidden, reducedMotion, active, intervalSeconds, goTo]);
+
+  if (slides.length === 0) return null;
+
+  return (
+    <div
+      className="relative"
+      onPointerEnter={(e) => e.pointerType === "mouse" && setHeld(true)}
+      onPointerLeave={(e) => e.pointerType === "mouse" && setHeld(false)}
+      onTouchStart={() => setHeld(true)}
+      onTouchEnd={() => setHeld(false)}
+      onFocus={() => setHeld(true)}
+      onBlur={() => setHeld(false)}
+    >
+      <div
+        ref={scroller}
+        className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto data-[dragging]:snap-none"
+        onScroll={(e) => {
+          const el = e.currentTarget;
+          const index = Math.round(el.scrollLeft / el.clientWidth);
+          setActive(index);
+          setLoadedUpTo((n) => Math.max(n, index + 1));
+        }}
+        onPointerDown={(e) => {
+          if (e.pointerType !== "mouse" || !multiple) return;
+          drag.current = { x: e.clientX, left: e.currentTarget.scrollLeft, moved: false };
+        }}
+        onPointerMove={(e) => {
+          const d = drag.current;
+          if (!d) return;
+          const dx = e.clientX - d.x;
+          if (Math.abs(dx) > DRAG_THRESHOLD_PX && !d.moved) {
+            d.moved = true;
+            e.currentTarget.dataset.dragging = "";
+            e.currentTarget.setPointerCapture(e.pointerId);
+          }
+          if (d.moved) e.currentTarget.scrollLeft = d.left - dx;
+        }}
+        onPointerUp={(e) => {
+          const d = drag.current;
+          if (!d) return;
+          delete e.currentTarget.dataset.dragging;
+          if (d.moved) goTo(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth));
+          setTimeout(() => (drag.current = null)); // after the click event below
+        }}
+        onClickCapture={(e) => {
+          if (drag.current?.moved) e.preventDefault(); // a drag is not a click on the slide link
+        }}
+        onDragStart={(e) => e.preventDefault()}
+      >
+        {slides.map((slide, i) => {
+          const image = (
+            <picture>
+              <source media="(min-width: 768px)" srcSet={slide.desktopSrc} />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={slide.mobileSrc}
+                alt={slide.alt}
+                width={900}
+                height={1125}
+                loading={i <= loadedUpTo ? "eager" : "lazy"}
+                fetchPriority={i === 0 ? "high" : "low"}
+                decoding={i === 0 ? "sync" : "async"}
+                draggable={false}
+                className="size-full object-cover"
+              />
+            </picture>
+          );
+          return (
+            <div
+              key={slide.id}
+              role="group"
+              aria-roledescription="slide"
+              aria-label={`${i + 1} of ${slides.length}`}
+              className="aspect-[4/5] w-full shrink-0 snap-start bg-bg-subtle md:aspect-[12/5] md:max-h-[85vh]"
+            >
+              {slide.href ? <a href={slide.href} className="block size-full">{image}</a> : image}
+            </div>
+          );
+        })}
+      </div>
+
+      {multiple ? (
+        <>
+          <button type="button" onClick={() => goTo(active - 1)} aria-label="Previous slide" className="absolute left-[var(--gutter)] top-1/2 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full bg-bg/90 [@media(hover:hover)]:flex">
+            <ChevronLeft aria-hidden size={24} />
+          </button>
+          <button type="button" onClick={() => goTo(active + 1)} aria-label="Next slide" className="absolute right-[var(--gutter)] top-1/2 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full bg-bg/90 [@media(hover:hover)]:flex">
+            <ChevronRight aria-hidden size={24} />
+          </button>
+          <div className="absolute inset-x-0 bottom-2 flex items-center justify-center">
+            {slides.map((slide, i) => (
+              <button key={slide.id} type="button" onClick={() => goTo(i)} aria-label={`Go to slide ${i + 1}`} aria-current={i === active} className="flex size-8 items-center justify-center">
+                <span className={`block size-2.5 rounded-full border border-text ${i === active ? "bg-text" : "bg-bg"}`} />
+              </button>
+            ))}
+          </div>
+          {autoplay && !reducedMotion ? (
+            <button type="button" onClick={() => setPlaying((p) => !p)} aria-label={playing ? "Pause slideshow" : "Play slideshow"} className="absolute bottom-2 right-[var(--gutter)] flex size-8 items-center justify-center rounded-full bg-bg/90">
+              {playing ? <Pause aria-hidden size={14} /> : <Play aria-hidden size={14} />}
+            </button>
+          ) : null}
+        </>
+      ) : null}
+    </div>
+  );
+}

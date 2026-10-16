@@ -1,0 +1,5 @@
+# catalog
+Implements: docs/layouts/PRODUCT-CARD.md (card, size popup); listing pages come later
+Components: ProductGrid (server, variant compact|listing, mobileLimit), ProductCard (server, presentational, props in types.ts), CardImage (client: compact zoom, listing hover image loaded on first hover), Price, DiscountBadge, ProductCardSkeleton, CardActions (client: Buy now / add to cart, lazy-loads the popup), options/OptionsPopup (client: bottom sheet < 768 px, modal above), options/VariantSelector (radio group, reused on the product page), options/SizeChartThumb (lightbox), options/useVariantSelection (live stock on open)
+Server: productCards.ts -> select string + row-to-ProductCardData mapping; getVariantStock (server action) -> live sizes, stock and size chart, never cached
+Gotchas: ProductCard knows nothing about the database; change looks freely, keep ProductCardData. Buy now goes to /checkout?buy=<variantId> and never touches the cart. Prices use lib/format-price.ts, discount % lib/discount.ts.

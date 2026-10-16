@@ -126,7 +126,7 @@ Used on `CATEGORY-LISTING.md` pages. Same structure, same props, same buttons as
 | One variant (`hasOptions` false: jewellery, cosmetics, gadgets, bags, free-size items) | Go straight to `/checkout` with only this item | Add 1 to the cart, update the badge, show a short confirmation (toast) |
 | More than one variant | Open the popup. After a size is chosen, go to checkout with only this item | Open the popup. After a size is chosen, add to the cart |
 
-- **Buy Now never touches the cart.** It starts checkout with only that item; the existing cart stays as it was.
+- **Buy Now never touches the cart.** It starts checkout with only that item; the existing cart stays as it was. Handoff: `/checkout?buy=<variantId>` (quantity 1); checkout reads the item from the URL and validates it on the server.
 - **Add to Cart** stays on the page and shows a toast ("Added to cart" with a **View cart** button that opens the cart drawer). The drawer does not open by itself. See `docs/layouts/CART.md` section 7.
 - If the same variant is already in the cart, increase its quantity.
 - Quantity is changed in the cart, not in the popup (assumption 3).
@@ -169,7 +169,7 @@ Top to bottom:
 - **Size chart source:** the product's own size chart if it has one, otherwise the subcategory's. If neither exists, hide the size chart and let the product image take the full row.
 - **Live stock:** when the popup opens, fetch current stock for this product from the server (`getVariantStock`, never cached). Show the size buttons in a loading state (skeleton buttons) until it returns. Cached pages can be minutes old, so this is what prevents selecting a sold-out size.
 - If every size sold out while the popup was open, show "Sold out" and disable both buttons.
-- If the live stock call fails, show the buttons from cached data and let checkout do the final check (it always re-checks on the server).
+- If the live stock call fails, show "Could not load sizes. Try again" with a retry button. (The card props carry no size list, so there is no cached list to fall back on.) Checkout always re-checks on the server.
 - Price shown in the popup (optional, small, under the title): current price, with a variant price override if one exists.
 - Closing: close button, Esc, backdrop tap, swipe down on mobile. Focus is trapped while open and returns to the button that opened it. Page scroll is locked while open.
 - Size sets (`docs/SKU.md` section 5.4): `LETTER` (XS to 3XL), `WAIST` (26 to 42), `SHOE` (EU 35 to 47), `FREE` (`OS`). **`FREE` products have one variant and do not open the popup.**

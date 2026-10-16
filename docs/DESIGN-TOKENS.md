@@ -110,6 +110,7 @@ Rules that follow:
 | `--container-max` | 1400 px, centered |
 | `--gutter` | 16 px below `md`, 24 px from `md`, 32 px from `xl` |
 | `--grid-gap` | 12 px below `md`, 20 px from `md` |
+| `--navbar-h` | 56 px below `lg`, 112 px from `lg`. The fixed header's height: the shop layout pads its top by it; the home hero pulls itself up by it to sit under the transparent navbar |
 
 Spacing scale (4 px base): 4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80. Section vertical spacing: 40 px on mobile, 64 px on desktop.
 

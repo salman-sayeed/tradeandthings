@@ -28,3 +28,39 @@ body {
   margin-inline: auto;
   padding-inline: var(--gutter);
 }
+
+/* Brand row: continuous scroll, two copies of the list side by side (LANDING.md section 5) */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.marquee {
+  animation: marquee 40s linear infinite;
+}
+.marquee:hover {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee { animation: none; }
+}
+
+/* Cart badge bump after an add (CART.md section 7) */
+@keyframes bump {
+  50% { transform: scale(1.25); }
+}
+.bump {
+  animation: bump var(--duration-base) var(--ease-standard);
+}
+
+/* Native dialogs used as modals, sheets and drawers */
+dialog::backdrop {
+  background: var(--color-overlay);
+}
+
+/* Horizontal scrollers without a visible scrollbar (hero, category strip) */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

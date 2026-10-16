@@ -1,0 +1,35 @@
+"use client";
+
+import { X } from "lucide-react";
+import { Dialog } from "@/components/ui/Dialog";
+import type { NavCategory } from "../../types";
+import { Logo } from "../Logo";
+import { DrawerCategories } from "./DrawerCategories";
+import { DrawerQuickLinks } from "./DrawerQuickLinks";
+
+type MobileDrawerProps = {
+  open: boolean;
+  onClose: () => void;
+  categories: NavCategory[];
+};
+
+/** Slide-in menu from the left: 85% wide up to 360 px. Closes on any link tap. */
+export function MobileDrawer({ open, onClose, categories }: MobileDrawerProps) {
+  return (
+    <Dialog open={open} onClose={onClose} label="Menu" className="h-dvh w-[85vw] max-w-[360px]">
+      <div className="flex h-14 items-center justify-between border-b border-border pl-4">
+        <Logo />
+        <button type="button" onClick={onClose} aria-label="Close menu" className="flex min-h-11 min-w-11 items-center justify-center">
+          <X aria-hidden size={22} />
+        </button>
+      </div>
+      <div
+        className="flex-1 overflow-y-auto py-2"
+        onClick={(event) => (event.target as HTMLElement).closest("a") && onClose()}
+      >
+        <DrawerCategories categories={categories} />
+        <DrawerQuickLinks />
+      </div>
+    </Dialog>
+  );
+}
