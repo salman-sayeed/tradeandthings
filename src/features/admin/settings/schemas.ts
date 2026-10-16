@@ -1,0 +1,33 @@
+import { z } from "zod";
+
+// Selling settings (docs/ADMIN.md 4.10). Keys and ranges of the settings rows this screen edits;
+// the rows themselves come from the reference data migration.
+
+type NumberSetting = { key: string; label: string; help: string; min: number; max: number; kind: "number" };
+type SwitchSetting = { key: string; label: string; help: string; kind: "switch" };
+export type SettingSpec = NumberSetting | SwitchSetting;
+
+export const SETTINGS: SettingSpec[] = [
+  { key: "checkout.max_orders_per_phone_per_day", label: "Orders per phone per day", help: "Website orders one phone number may place in 24 hours.", min: 1, max: 100, kind: "number" },
+  { key: "checkout.max_orders_per_ip_per_day", label: "Orders per IP per day", help: "Website orders one internet address may place in 24 hours.", min: 1, max: 500, kind: "number" },
+  { key: "orders.lookup_attempts_per_10min", label: "Order lookups per IP in 10 minutes", help: "Track-order attempts before the visitor has to wait.", min: 1, max: 100, kind: "number" },
+  { key: "orders.unpaid_expiry_hours", label: "Unpaid order expiry (hours)", help: "bKash and bank orders not paid in this time are cancelled and their stock released.", min: 1, max: 168, kind: "number" },
+  { key: "checkout.low_stock_threshold", label: "Low-stock threshold", help: "At or below this, the shop shows \"Only N left\" and the stock screen lists the size.", min: 0, max: 100, kind: "number" },
+  { key: "checkout.max_qty_per_line", label: "Maximum quantity per item", help: "Most of one size a customer can order at once.", min: 1, max: 100, kind: "number" },
+  { key: "checkout.turnstile_enabled", label: "Bot check at checkout", help: "Emergency switch: turn off only if Cloudflare Turnstile is down and blocks real customers.", kind: "switch" },
+];
+
+/** Form fields are named by key with dots replaced, since dots are awkward in form names. */
+export const fieldName = (key: string) => key.replaceAll(".", "__");
+
+export const settingsSchema = z.object(
+  Object.fromEntries(
+    SETTINGS.map((s) => [
+      fieldName(s.key),
+      s.kind === "switch"
+        ? z.preprocess((v) => v === "on", z.boolean())
+        : z.coerce.number({ error: `${s.label}: enter a number` }).int(`${s.label}: whole numbers only`)
+            .min(s.min, `${s.label}: at least ${s.min}`).max(s.max, `${s.label}: at most ${s.max}`),
+    ]),
+  ),
+);

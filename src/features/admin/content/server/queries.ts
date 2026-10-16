@@ -1,0 +1,48 @@
+import "server-only";
+import { createSessionClient } from "@/lib/supabase/server";
+
+// Reads for /admin/home (docs/ADMIN.md 4.9). Admin RLS returns inactive rows too.
+// Callers have already run requireStaff().
+
+export type HeroSlideRow = {
+  id: number; desktopImageUrl: string; mobileImageUrl: string; alt: string; linkUrl: string | null; sortOrder: number; active: boolean;
+};
+export type HomeCardRow = { id: number; label: string; imageUrl: string; categoryId: number; sortOrder: number; active: boolean };
+export type BrandRow = { id: number; name: string; logoUrl: string | null; sortOrder: number; active: boolean };
+export type HomeContent = {
+  heroAutoplay: boolean;
+  heroIntervalSeconds: number;
+  slides: HeroSlideRow[];
+  cards: HomeCardRow[];
+  brands: BrandRow[];
+  categories: { id: number; label: string }[];
+};
+
+export async function getHomeContent(): Promise<HomeContent> {
+  const supabase = await createSessionClient();
+  const [settings, slides, cards, brands, categories] = await Promise.all([
+    supabase.from("settings").select("key, value").in("key", ["hero.autoplay", "hero.interval_seconds"]),
+    supabase.from("hero_slides").select("id, desktop_image_url, mobile_image_url, alt, link_url, sort_order, active").order("sort_order").order("id"),
+    supabase.from("home_category_cards").select("id, label, image_url, category_id, sort_order, active").order("sort_order").order("id"),
+    supabase.from("brands").select("id, name, logo_url, sort_order, active").order("sort_order").order("id"),
+    supabase.from("categories").select("id, parent_id, name").order("sort_order").order("id"),
+  ]);
+  for (const r of [settings, slides, cards, brands, categories]) if (r.error) throw new Error(`getHomeContent: ${r.error.message}`);
+
+  const setting = (key: string) => settings.data!.find((s) => s.key === key)?.value;
+  const cats = categories.data!;
+  const parentName = (id: number | null) => cats.find((c) => c.id === id)?.name;
+  return {
+    heroAutoplay: setting("hero.autoplay") !== false,
+    heroIntervalSeconds: Number(setting("hero.interval_seconds")) || 5,
+    slides: slides.data!.map((s) => ({
+      id: s.id, desktopImageUrl: s.desktop_image_url, mobileImageUrl: s.mobile_image_url, alt: s.alt,
+      linkUrl: s.link_url, sortOrder: s.sort_order, active: s.active,
+    })),
+    cards: cards.data!.map((c) => ({
+      id: c.id, label: c.label, imageUrl: c.image_url, categoryId: c.category_id, sortOrder: c.sort_order, active: c.active,
+    })),
+    brands: brands.data!.map((b) => ({ id: b.id, name: b.name, logoUrl: b.logo_url, sortOrder: b.sort_order, active: b.active })),
+    categories: cats.map((c) => ({ id: c.id, label: c.parent_id ? `${parentName(c.parent_id)} › ${c.name}` : c.name })),
+  };
+}

@@ -2,6 +2,16 @@
 
 History only. **Do not read this to build anything**: the current decisions are in `docs/SPEC.md` and the layout files. Add a dated section here whenever a decision changes, in the same commit as the doc change. Newest first is not required; dates are in the headings.
 
+## 2026-10-16: admin panel layout and settings screens
+
+| Topic | Before | Now |
+| --- | --- | --- |
+| Admin menu | A row of links (`AdminNav`) | Grouped sidebar from 1024 px, top bar and drawer on phones; System Admin group only for System Admins (ADMIN.md 1) |
+| bKash and bank details | Settings rows editable by System Admin | Part of each payment method's instructions (as the reference data already stored them), edited by Admins (CHECKOUT.md 6, ADMIN.md 4.10) |
+| Home content images | No upload path | `content/<random>/<kind>.webp` in the product image bucket (ADMIN.md 4.9) |
+| Category size sets | Not on any screen | Set per category on the categories screen (ADMIN.md 4.8) |
+| Staff email links | Not specified | Invite and reset emails open `/admin/login/set-password`; Continue, 2FA, then `/admin/password` (ADMIN.md 4.12) |
+
 ## 2026-10-16: storefront shell and home page build
 
 | Topic | Before | Now |

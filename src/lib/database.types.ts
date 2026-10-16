@@ -919,8 +919,14 @@ isOneToOne: false
 "record_payment":
 { Args: { "p_amount": number,"p_method": string,"p_note"?: string,"p_order_id": number,"p_reference"?: string }; Returns: undefined
                            },
+"record_staff_email":
+{ Args: { "p_kind": string,"p_user_id": string }; Returns: undefined
+                           },
 "record_staff_login":
 { Args: { "p_email": string,"p_ip": unknown,"p_succeeded": boolean }; Returns: undefined
+                           },
+"reset_staff_mfa":
+{ Args: { "p_user_id": string }; Returns: undefined
                            },
 "review_payment":
 { Args: { "p_approve": boolean,"p_note"?: string,"p_payment_id": number }; Returns: undefined
@@ -933,6 +939,11 @@ isOneToOne: false
                            },
 "staff_login_locked":
 { Args: { "p_email": string,"p_ip": unknown }; Returns: boolean
+                           },
+"staff_mfa_status":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "has_totp": boolean,"user_id": string
+            }[]
                            },
 "submit_payment":
 { Args: { "p_order_number": string,"p_phone": string,"p_reference": string,"p_sender": string }; Returns: undefined

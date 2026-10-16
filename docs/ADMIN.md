@@ -1,6 +1,6 @@
 # Admin area: screens, permissions and staff login
 
-Last updated: 2026-10-16. Read `CLAUDE.md`, `docs/SPEC.md` (sections 5, 6, 10 and 11) and `docs/SKU.md` first. This file collects every admin rule that was spread across the layout files; where a layout file is the detailed source, this file points to it.
+Last updated: 2026-10-16 (panel layout, settings screens). Read `CLAUDE.md`, `docs/SPEC.md` (sections 5, 6, 10 and 11) and `docs/SKU.md` first. This file collects every admin rule that was spread across the layout files; where a layout file is the detailed source, this file points to it.
 
 Scope: everything under `/admin`. **Phase 1.** No visual layout is needed: admin screens are plain and functional, built with the same tokens and shared UI pieces as the shop, and are not part of the styling pass.
 
@@ -14,6 +14,11 @@ Scope: everything under `/admin`. **Phase 1.** No visual layout is needed: admin
 - **Usable on a phone.** Staff confirm orders from their phones. Tables become stacked rows below 768 px. Plain HTML forms and native inputs; no admin UI kit.
 - **Lists are paginated on the server** (25 rows, offset) with search and simple filters in the URL.
 - Code lives in `src/features/admin/` (one `server/` folder per area), routes in `src/app/admin/`.
+- **Panel layout** (every screen except the login steps): plain tokens, no UI kit, keyboard accessible, current page highlighted (`aria-current`).
+  - **1024 px and wider:** a fixed left sidebar: the logo, then the links in groups. **Sales:** Dashboard, Orders (with the live unconfirmed badge, 4.2), Customers, Blocklist. **Catalog:** Products, Stock, Categories. **Store:** Home content, Delivery, Coupons, Payments, Settings. **System Admin:** Staff, Audit log. At the bottom the signed-in person's name (opens their own password page, `/admin/password`) and **Log out**.
+  - **Phone (below 1024 px):** a top bar with the logo and a menu button that carries the order badge. The button opens the same links in a drawer (native `<dialog>`: focus stays inside, Esc closes it); the drawer closes after tapping a link.
+  - The System Admin group shows only to System Admins. Hiding it is convenience: those pages still check access themselves (`requireStaff("system_admin")`, then RLS).
+  - One 30-second order-count check feeds both badges and the tab title.
 
 ## 2. Staff login (`/admin/login`) and its protection
 
@@ -109,18 +114,19 @@ The product manager until the ERP exists (`SPEC.md` section 11). List with searc
 Routes: `/admin/stock` (search, `?view=low`), `/admin/stock/[variant]`, `/admin/stock/consignments`. Search a variant by SKU or product name. Current stock and recent movements (type, change, reason, consignment, who, when). **Adjust:** + or − with a required reason (WhatsApp sale, phone sale, recount, damaged, stock in), only through `adjust_stock`. Stock in needs a consignment: pick one or create one (number, date, origin). **Low stock** list: variants at or below the threshold setting.
 
 ### 4.8 Categories (`/admin/categories`)
-Name, slug (checked against the reserved list, `SPEC.md` section 7), parent, sort order, `group_label`, intro text (max 240 characters), SEO title, size chart image. Under each subcategory: **filter groups and options** (`CATEGORY-LISTING.md` section 11). Category and subcategory codes for SKUs are shown read-only once used.
+Name, slug (checked against the reserved list, `SPEC.md` section 7), parent (fixed after creation), sort order, `group_label`, intro text (max 240 characters), SEO title, size chart image, shown or hidden. Under each category that holds products (a subcategory, or a top level with none): the **size sets** its products may use, the first being the default (`SKU.md` 5.2), and the **filter groups and options** (`CATEGORY-LISTING.md` section 11). Deleting a filter group or option removes it from every product. Category and subcategory codes for SKUs are shown read-only once used.
 
 ### 4.9 Home (`/admin/home`)
 - **Hero slides:** desktop image, mobile image, alt text, link, sort order, active; autoplay and seconds per slide (`LANDING.md` section 2).
 - **Home category cards:** label, image, target category, sort order, show on home (`LANDING.md` section 3).
 - **Brand logos:** name, logo, sort order, active (`LANDING.md` section 5).
+- Images go through the product image pipeline (resized to WebP in the browser, signed upload) into `content/<random>/<hero-desktop|hero-mobile|card|logo>.webp` at the sizes in `DESIGN-TOKENS.md` section 5; replaced files are deleted. Saves expire the `hero`, `categories` or `brands` cache tag.
 - **(after launch)** Content pages (About, FAQ, policies) edited here instead of in Markdown files.
 
 ### 4.10 Selling settings
 - **Delivery (`/admin/delivery`):** two zones, **Inside Dhaka city** and **Outside Dhaka city** (`CHECKOUT.md` section 5): charge and optional free-over amount per zone, and the list of Dhaka thanas that count as "city" (ticked from the Dhaka district's areas). Everything else, including the rest of Dhaka district, is Outside.
 - **Coupons (`/admin/coupons`):** create, edit, disable (`CHECKOUT.md` section 7); uses so far.
-- **Payments (`/admin/payments`):** payment methods (enabled, label, instructions) and the bKash and bank details shown to customers (`CHECKOUT.md` section 6).
+- **Payments (`/admin/payments`):** payment methods (enabled, label, sort order, instructions). The bKash number and bank account details customers see are written in each method's instructions; the screen warns while they still hold the placeholder values. At least one method stays enabled. Code and "needs a TrxID" are fixed (`CHECKOUT.md` section 6).
 - **Settings (`/admin/settings`):** orders per phone and per IP per day, lookup rate limits, unpaid-order expiry (hours, default 24), low-stock threshold, Turnstile on or off for checkout (emergency switch, `SPEC.md` section 18).
 
 ### 4.11 Courier checks (built when the merchant accounts exist)
@@ -131,7 +137,8 @@ Name, slug (checked against the reserved list, `SPEC.md` section 7), parent, sor
 - **(after launch)** Send to courier: create the parcel from the order screen, save the consignment ID, update status from the courier (`SPEC.md` section 10, phase 2).
 
 ### 4.12 Staff (`/admin/users`), System Admin
-Staff list with role, active and 2FA status. **Add admin** (email, name) sends an invite link. Deactivate (ends their access on their next click), **send password reset link**, **reset 2FA**, **log out** one person, and **Log out all admins** (every staff member except the System Admin who presses it). A System Admin cannot be deactivated or demoted.
+Staff list with role, active and 2FA status. **Add admin** (email, name) sends an invite link. Deactivate (ends their access on their next click), **send password reset link**, **reset 2FA**, **log out** one person, and **Log out all admins** (every staff member except the System Admin who presses it). A System Admin cannot be deactivated or demoted, and resets of your own 2FA are done by another System Admin.
+- **Email links:** invite and reset emails (`supabase/templates`, the same text set in the production dashboard) open `/admin/login/set-password` with a one-time token. A **Continue** button (not the page load, since mail scanners open links) signs the person in at password level; they set up or enter their 2FA code, then choose a password at `/admin/password` (12+ characters). Any staff member can change their own password there.
 
 ### 4.13 Audit log (`/admin/audit`), System Admin
 Read only. Filter by person, action type and date. Includes logins and failed logins.
@@ -141,7 +148,7 @@ Sales by day and by product, cancellation and return rate, top products, sales b
 
 ## 5. Database functions the admin uses
 
-All are Postgres functions that check the caller's role and `aal2` themselves, so the ERP and the website share them: `set_order_status` (`TRACK-ORDER.md` section 7), the stock function (`SPEC.md` section 11), the SKU check (`SKU.md` section 7), `admin_save_product`, `record_payment`, `review_payment`, `order_risk`, and a System Admin function to log out one or all staff (ends their Supabase sessions and records the time; `requireStaff()` rejects any token issued before it). `release_phone` is Phase 2. Admin screens never write order or stock tables directly.
+All are Postgres functions that check the caller's role and `aal2` themselves, so the ERP and the website share them: `set_order_status` (`TRACK-ORDER.md` section 7), the stock function (`SPEC.md` section 11), the SKU check (`SKU.md` section 7), `admin_save_product`, `record_payment`, `review_payment`, `order_risk`, the System Admin functions `staff_mfa_status`, `reset_staff_mfa` and `record_staff_email` (who sent which invite or reset link), and a System Admin function to log out one or all staff (ends their Supabase sessions and records the time; `requireStaff()` rejects any token issued before it). `release_phone` is Phase 2. Admin screens never write order or stock tables directly.
 
 ## 6. Scheduled job: expire unpaid orders
 

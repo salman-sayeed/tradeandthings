@@ -110,7 +110,8 @@ try {
   const verified = await s.client.auth.mfa.challengeAndVerify({ factorId: enrol.data.id, code: totp(enrol.data.totp.secret) });
   check(!verified.error, "TOTP enrolment verifies (aal2)");
   const ok = await get("/admin/orders", s.cookie());
-  check(ok.status === 200 && ok.body.includes("Signed in as"), `aal2 admin opens /admin/orders (${ok.status})`);
+  // The admin menu (aria-label "Admin") is rendered only inside the staff panel.
+  check(ok.status === 200 && ok.body.includes('aria-label="Admin"'), `aal2 admin opens /admin/orders (${ok.status})`);
   const home = await get("/admin", s.cookie());
   check(home.status === 200 && home.body.includes("Dashboard"), `aal2 admin lands on the /admin dashboard (${home.status})`);
   check((await get("/admin/login/verify", s.cookie())).status === 307, "aal2 on the verify page goes on to the admin");
