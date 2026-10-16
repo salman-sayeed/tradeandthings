@@ -12,6 +12,9 @@ test("the prefix is the project's public URL for the product-images bucket", () 
 test("only files from our own bucket are accepted", () => {
   assert.ok(isOwnImageUrl(own("products/0b6c1f9e-1111-4c4c-9a9a-123456789abc/800.webp"), prefix, "800"));
   assert.ok(isOwnImageUrl(own("size-charts/0b6c1f9e-1111-4c4c-9a9a-123456789abc/full.webp"), prefix, "full"));
+  assert.ok(isOwnImageUrl(own("content/0b6c1f9e-1111-4c4c-9a9a-123456789abc/hero-desktop.webp"), prefix, "hero-desktop"));
+  assert.ok(!isOwnImageUrl(own("content/0b6c1f9e-1111-4c4c-9a9a-123456789abc/logo.webp"), prefix, "card"), "a logo in a card slot");
+  assert.ok(!isOwnImageUrl(own("content/0b6c1f9e-1111-4c4c-9a9a-123456789abc/banner.webp"), prefix, "logo"), "unknown content name");
   assert.ok(!isOwnImageUrl("https://evil.example/storage/v1/object/public/product-images/products/abcdefgh/800.webp", prefix, "800"), "another host");
   assert.ok(!isOwnImageUrl("http://127.0.0.1:54321/storage/v1/object/public/other-bucket/products/abcdefgh/800.webp", prefix, "800"), "another bucket");
   assert.ok(!isOwnImageUrl(own("products/abcdefgh/800.webp"), prefix, "400"), "the wrong size in a size slot");

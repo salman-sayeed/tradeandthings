@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createSessionClient } from "@/lib/supabase/server";
 import { requireStaff } from "../../server/session";
-import { storagePathOf } from "../image-url";
+import { CONTENT_FILES, storagePathOf } from "../image-url";
 import { IMAGE_BUCKET, IMAGE_URL_PREFIX, productInputSchema, type ProductInput, type SaveResult } from "../schemas";
 
 // Writes for the temporary product form (docs/ADMIN.md 4.2). Every action checks the staff
@@ -125,20 +125,24 @@ export async function restoreProduct(id: number) {
 
 export type UploadTarget = { size: string; path: string; token: string; publicUrl: string };
 
-const uploadKindSchema = z.enum(["product", "size-chart"]);
+const uploadKindSchema = z.enum(["product", "size-chart", ...CONTENT_FILES]);
+export type UploadKind = z.infer<typeof uploadKindSchema>;
+
+/** The files one upload of this kind creates. */
+function uploadFiles(kind: UploadKind, folder: string) {
+  if (kind === "product") return ["400", "800", "1200"].map((size) => ({ size, path: `products/${folder}/${size}.webp` }));
+  if (kind === "size-chart") return [{ size: "full", path: `size-charts/${folder}/full.webp` }];
+  return [{ size: kind, path: `content/${folder}/${kind}.webp` }];
+}
 
 /**
- * Signed upload URLs for one image (SPEC section 12): the browser uploads the WebP files
+ * Signed upload URLs for one image (SPEC section 12), also for size charts and home content: the browser uploads the WebP files
  * straight to Storage, so they never pass through Vercel. Each upload gets a new random folder,
  * so a replaced image always has a new URL and files can be cached for a year.
  */
-export async function createImageUpload(kind: "product" | "size-chart"): Promise<UploadTarget[]> {
+export async function createImageUpload(kind: UploadKind): Promise<UploadTarget[]> {
   await requireStaff();
-  const folder = randomUUID();
-  const files =
-    uploadKindSchema.parse(kind) === "product"
-      ? ["400", "800", "1200"].map((size) => ({ size, path: `products/${folder}/${size}.webp` }))
-      : [{ size: "full", path: `size-charts/${folder}/full.webp` }];
+  const files = uploadFiles(uploadKindSchema.parse(kind), randomUUID());
 
   const bucket = (await createSessionClient()).storage.from(IMAGE_BUCKET);
   return Promise.all(

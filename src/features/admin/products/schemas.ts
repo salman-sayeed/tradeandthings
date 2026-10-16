@@ -14,7 +14,7 @@ export const IMAGE_URL_PREFIX = imageUrlPrefix(publicEnv.NEXT_PUBLIC_SUPABASE_UR
 const UPLOAD_ONLY = "Images must be uploaded with this form.";
 
 /** A file in our own bucket only, never another host (admin_save_product checks this too). */
-const ownImageUrl = (file: ImageFile) =>
+export const ownImageUrl = (file: ImageFile) =>
   z.url().max(500).refine((url) => isOwnImageUrl(url, IMAGE_URL_PREFIX, file), UPLOAD_ONLY);
 
 export const imageSchema = z

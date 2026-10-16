@@ -1,6 +1,8 @@
 // Browser-side image preparation for the upload screen (docs/SPEC.md section 12,
 // docs/DESIGN-TOKENS.md section 5). No JSX; call only from client components.
 
+import type { ContentFile } from "./image-url";
+
 export const PRODUCT_WIDTHS = [400, 800, 1200] as const;
 const RATIO = 5 / 4; // height / width (4:5 portrait)
 const MAX_BYTES = 180 * 1024; // "about 180 KB" for the 1200 px product image
@@ -89,6 +91,47 @@ export async function prepareSizeChart(file: File): Promise<Blob> {
     ctx.imageSmoothingQuality = "high";
     ctx.drawImage(bitmap, 0, 0, c.width, c.height);
     return await encode(c, SIZE_CHART_MAX_BYTES);
+  } finally {
+    bitmap.close();
+  }
+}
+
+type ContentSpec = { width: number; height: number | null; maxBytes: number; name: string };
+
+/** Home content images (DESIGN-TOKENS.md section 5). height null = keep the logo's own ratio. */
+export const CONTENT_SPECS: Record<ContentFile, ContentSpec> = {
+  "hero-desktop": { width: 1920, height: 800, maxBytes: 200 * 1024, name: "Desktop hero images" },
+  "hero-mobile": { width: 900, height: 1125, maxBytes: 100 * 1024, name: "Mobile hero images" },
+  card: { width: 600, height: 600, maxBytes: 40 * 1024, name: "Category card images" },
+  logo: { width: 300, height: 120, maxBytes: 10 * 1024, name: "Brand logos" },
+};
+
+/**
+ * Hero slides and home cards: centre-cropped to their ratio at the design size; smaller sources
+ * are refused, never upscaled. Logos keep their ratio and transparency, fitted into 300 x 120.
+ */
+export async function prepareContentImage(file: File, kind: ContentFile): Promise<Blob> {
+  const spec = CONTENT_SPECS[kind];
+  const bitmap = await decode(file);
+  try {
+    let c: HTMLCanvasElement;
+    if (kind === "logo") {
+      const scale = Math.min(1, spec.width / bitmap.width, spec.height! / bitmap.height);
+      c = canvas(Math.max(1, Math.round(bitmap.width * scale)), Math.max(1, Math.round(bitmap.height * scale)));
+      const ctx = c.getContext("2d")!;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(bitmap, 0, 0, c.width, c.height);
+    } else {
+      const ratio = spec.height! / spec.width;
+      const cropW = Math.min(bitmap.width, Math.floor(bitmap.height / ratio));
+      const cropH = Math.round(cropW * ratio);
+      if (cropW < spec.width) throw new ImageError(`${file.name} is too small: ${spec.name.toLowerCase()} need at least ${spec.width} x ${spec.height} px.`);
+      c = canvas(spec.width, spec.height!);
+      const ctx = c.getContext("2d")!;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(bitmap, Math.floor((bitmap.width - cropW) / 2), Math.floor((bitmap.height - cropH) / 2), cropW, cropH, 0, 0, c.width, c.height);
+    }
+    return await encode(c, spec.maxBytes);
   } finally {
     bitmap.close();
   }

@@ -3,10 +3,13 @@
 // the same rules in the database.
 
 export const IMAGE_BUCKET = "product-images";
-export type ImageFile = "400" | "800" | "1200" | "full";
+/** Home content images (hero slides, home cards, brand logos), stored under content/<random>/. */
+export const CONTENT_FILES = ["hero-desktop", "hero-mobile", "card", "logo"] as const;
+export type ContentFile = (typeof CONTENT_FILES)[number];
+export type ImageFile = "400" | "800" | "1200" | "full" | ContentFile;
 
 // The paths the upload step creates (same pattern as private.product_image_path_ok).
-const PATH = /^(products\/[a-z0-9-]{8,64}\/(400|800|1200)|size-charts\/[a-z0-9-]{8,64}\/full)\.webp$/;
+const PATH = /^(products\/[a-z0-9-]{8,64}\/(400|800|1200)|size-charts\/[a-z0-9-]{8,64}\/full|content\/[a-z0-9-]{8,64}\/(hero-desktop|hero-mobile|card|logo))\.webp$/;
 
 /** Public URL prefix of the bucket for a Supabase project URL. */
 export function imageUrlPrefix(supabaseUrl: string): string {
@@ -18,7 +21,7 @@ export function storagePathOf(url: string, prefix: string): string | null {
   return url.startsWith(prefix) ? url.slice(prefix.length) : null;
 }
 
-/** True when the URL is the expected file (400, 800, 1200 or full) of an upload in our bucket. */
+/** True when the URL is the expected file (400, 800, 1200, full or a content kind) of an upload in our bucket. */
 export function isOwnImageUrl(url: string, prefix: string, file: ImageFile): boolean {
   const path = storagePathOf(url, prefix);
   return path !== null && PATH.test(path) && path.endsWith(`/${file}.webp`);
