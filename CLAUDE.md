@@ -44,7 +44,7 @@ If a request conflicts with the docs, say so before writing code.
 12. **Keep client JavaScript small.** No heavy libraries (moment, big UI kits, animation libraries) without asking. Cart state uses a tiny store (Zustand with localStorage).
 13. **Icons:** `lucide-react` for interface icons. The five social icons (Facebook, Instagram, YouTube, X, TikTok) come from `react-icons/fa6`, imported by name from that path, or from inline SVG. No icon fonts, no other icon libraries.
 
-14. **SKUs follow `docs/SKU.md`.** Never invent a SKU format or code. The ERP creates products later and the website only reads them, so the admin product form is a temporary, minimal stopgap: do not over-build it.
+14. **SKUs follow `docs/SKU.md`.** Never invent a SKU format or code. Until the ERP exists, the admin panel is the full product and stock manager (`docs/ADMIN.md`); later the ERP takes over through the same database functions. Build only what `ADMIN.md` lists for launch; items marked (after launch) wait.
 
 ## Git and secrets
 - Work on one branch per task (`feat/navbar`, `feat/product-card`). Make a small commit after every working step. Merge into `main` only when it works and has been tested.

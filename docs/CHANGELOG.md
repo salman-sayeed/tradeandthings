@@ -97,3 +97,15 @@ History only. **Do not read this to build anything**: the current decisions are 
 | Product image sources | "Rejects files over the limit" | Also refuses sources smaller than 1200 x 1500 px after a centre crop to 4:5 (never upscaled) |
 | Product image URLs | Any URL | Only files in our own `product-images` bucket, checked in Zod and in `admin_save_product`; the database reads the bucket URL from the `storage.product_images_url` setting, set once per environment |
 | Product slug | Name plus product code (first version of the form) | The name alone; the lowercase product code is added only when that slug is taken (`PRODUCT-PAGE.md` section 2) |
+
+## 2026-10-16: admin scope
+
+| Topic | Before | Now |
+| --- | --- | --- |
+| Admin role | Shop work; payment details and settings were System Admin | Admins do everything that runs the shop; only staff management and the audit log are System Admin |
+| Sessions | 8 h time-box, 2 h inactivity | No automatic logout; a System Admin logs out one person or all admins |
+| 2FA | Required | Still required (kept); asked only on a new device or after logout |
+| First System Admin | Seed step | Unchanged: seeded at setup, never in code |
+| Product form | Temporary, minimal stopgap | The full product and stock manager until the ERP exists |
+| New screens | None | Dashboard, new-order alerts (panel sound + browser push), customers with cancel/return rate, low stock, courier checks (Steadfast merchant account first; built when accounts exist) |
+| Delivery zones | Two zones | Unchanged; city thanas ticked in the admin and matched to the courier's Inside Dhaka list |

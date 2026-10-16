@@ -19,7 +19,7 @@ Read this before opening any SQL file. Decisions: `docs/SPEC.md` sections 4, 5, 
 | TypeScript types | `supabase gen types typescript --local > src/lib/database.types.ts` |
 | Deploy to production | `supabase db push` (after review, never from a preview branch) |
 
-Auth settings (local `config.toml`; set the same in the production dashboard): public signup off, passwords 12+, TOTP MFA on, sessions 8 h time-box / 2 h inactivity.
+Auth settings (local `config.toml`; set the same in the production dashboard): public signup off, passwords 12+, TOTP MFA on, no session time-box or inactivity limit (decided Oct 16: staff stay signed in; a System Admin can log out one or all, `docs/ADMIN.md` section 4.12).
 
 Product image URL (once per environment; local is set by `seed.sql`): in the SQL editor,
 `update public.settings set value = '"https://<project-ref>.supabase.co/storage/v1/object/public/product-images/"' where key = 'storage.product_images_url';`

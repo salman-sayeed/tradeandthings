@@ -106,7 +106,7 @@ Checkout
 | Inside Dhaka city | ৳100 | Dhaka district, the city thanas only |
 | Outside Dhaka city | ৳180 | Every other area, including the rest of Dhaka district |
 
-  Seed these two zones. Mapping: district Dhaka with a city thana → Inside Dhaka city (area-level rows); every other district and area → Outside Dhaka city (the default zone). The exact list of city thanas is to be confirmed. No free-over amount for now.
+  Seed these two zones. Mapping: district Dhaka with a city thana → Inside Dhaka city (area-level rows); every other district and area → Outside Dhaka city (the default zone). The exact list of city thanas is to be confirmed; Admins tick them in `/admin/delivery` (`ADMIN.md` section 4.10). **Match the courier's own "Inside Dhaka" area list** (Steadfast, Pathao), because the courier charges the shop by its list: an area the shop calls "city" but the courier does not would lose money on every order. No free-over amount for now.
 - Free delivery shows as "Free" when `free_over` is met.
 - Flat per zone at launch. No weight-based charges.
 
