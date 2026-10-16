@@ -40,11 +40,12 @@ First System Admin: locally `npm run dev:admin` (from `.env.local`). Production:
 | `..._admin_scope` | Admins write payment_methods and settings (`system_only` dropped); `staff.sessions_revoked_at` | `log_out_staff`, `log_out_all_staff` (System Admin): delete Supabase sessions, set the time; `private.has_role` refuses tokens with `iat` at or before it |
 | `..._order_admin` | push_subscriptions (staff's alert devices; own rows only), view customer_stats (security_invoker), audit triggers on orders.admin_note and customers.note | `save_push_subscription` (admin) |
 | `..._product_admin` | Storage bucket `product-images` (public read by URL, WebP only, 256 KB; admin aal2 uploads and deletes under `products/<id>/<400\|800\|1200>.webp` or `size-charts/<id>/full.webp`) | `admin_save_product` (admin): the temporary product form's one save, in one transaction (next_style_number, variants, images, filters, opening stock via adjust_stock). Image URLs must be files in this bucket under the `storage.product_images_url` setting; slug is the name, plus the product code only when taken |
+| `..._admin_settings` | Audit triggers on filter_groups, filter_options, category_size_sets; image paths also `content/<id>/<hero-desktop\|hero-mobile\|card\|logo>.webp` | `staff_mfa_status`, `reset_staff_mfa` (clears factors and sessions, not your own), `record_staff_email` (invite or reset sent) (System Admin) |
 
 ## Error codes the app maps to messages
 `place_order`: `idempotency_key_required`, `invalid_phone`, `invalid_name`, `invalid_address`, `blocked`, `rate_limited`, `invalid_payment_method`, `cart_problems` (detail = JSON list), `invalid_area`, `coupon_invalid`, `price_changed` (detail = new total), `out_of_stock`.
 `admin_save_product`: `images_required`, `image_url_invalid`, `storage_url_not_set`, `sizes_required`, `style_not_found`, `product_exists`, `filter_option_invalid`, `consignment_required`.
-Admin functions: `not_authorized`, `staff_not_found`, `invalid_transition`, `reason_required`, `courier_required`, `payment_not_pending`, `invalid_amount`.
+Admin functions: `not_authorized`, `staff_not_found`, `cannot_reset_self`, `invalid_transition`, `reason_required`, `courier_required`, `payment_not_pending`, `invalid_amount`.
 
 ## Tests
 `tests/database/01_access.test.sql`: shopper, non-staff login, admin without 2FA, admin (including payment methods and settings, not staff), System Admin against tables and functions. pgTAP files run in a transaction and roll back, so their login_attempts never stay.
@@ -52,5 +53,6 @@ Admin functions: `not_authorized`, `staff_not_found`, `invalid_transition`, `rea
 `tests/database/02_orders.test.sql`: quotes, ordering, idempotency, limits, coupons, status changes, returns, units sold, payments, expiry, customer view.
 `tests/database/04_product_admin.test.sql`: image bucket rules (who uploads and deletes, limits) and `admin_save_product`.
 `tests/database/06_order_admin.test.sql`: push devices (own only, moves between staff, 2FA), customer figures, note audit.
+`tests/database/07_admin_settings.test.sql`: content image paths, filter edits audited, 2FA status and reset.
 `tests/database/05_staff_logout.test.sql`: log out one or all staff, old tokens refused, new logins work.
 Concurrency (two buyers, last unit) was checked by hand with two sessions: the second gets `out_of_stock`.
