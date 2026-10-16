@@ -1,19 +1,27 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { playChime, unlockSound } from "../sound";
 
-type Props = { getCount: () => Promise<number> };
+type Props = { getCount: () => Promise<number>; children: React.ReactNode };
 
 const POLL_MS = 30_000;
 const TITLE_PREFIX = /^\(\d+\) /;
 
+const OrderCountContext = createContext<number | null>(null);
+
+/** The latest unconfirmed-order count (null until the first check). For OrderBadge. */
+export function useOrderCount(): number | null {
+  return useContext(OrderCountContext);
+}
+
 /**
  * In-panel alert (ADMIN.md 4.2): checks the unconfirmed-order count every 30 seconds while an
- * admin page is open. Shows it as a badge (next to the Orders link) and in the tab title, and
- * chimes when it goes up. Pauses while the tab is hidden; checks again when it comes back.
+ * admin page is open, once for the whole panel. Shows it in the tab title and chimes when it goes
+ * up; every OrderBadge inside (sidebar Orders link, phone menu button) reads the same count.
+ * Pauses while the tab is hidden; checks again when it comes back.
  */
-export function OrderAlerts({ getCount }: Props) {
+export function OrderAlertsProvider({ getCount, children }: Props) {
   const [count, setCount] = useState<number | null>(null);
   const last = useRef<number | null>(null);
 
@@ -63,10 +71,5 @@ export function OrderAlerts({ getCount }: Props) {
     return () => observer.disconnect();
   }, [count]);
 
-  if (!count) return null;
-  return (
-    <span className="ml-1 rounded-full bg-price px-2 text-xs font-semibold text-on-price" aria-label={`${count} unconfirmed`}>
-      {count}
-    </span>
-  );
+  return <OrderCountContext value={count}>{children}</OrderCountContext>;
 }

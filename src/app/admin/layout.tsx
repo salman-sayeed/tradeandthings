@@ -10,5 +10,5 @@ export const metadata: Metadata = {
 };
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
-  return <main className="container-page flex flex-1 flex-col py-6">{children}</main>;
+  return children;
 }

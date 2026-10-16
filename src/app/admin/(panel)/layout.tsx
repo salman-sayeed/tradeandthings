@@ -1,12 +1,14 @@
-import { AdminNav } from "@/features/admin/components/AdminNav";
+import { AdminShell } from "@/features/admin/components/AdminShell";
+import { requireStaff } from "@/features/admin/server/session";
 
-// Every staff screen except the login steps: the menu with the live order count (ADMIN.md 4.2).
-// Each page still checks access itself with requireStaff().
-export default function AdminPanelLayout({ children }: { children: React.ReactNode }) {
+// Every staff screen except the login steps: sidebar (phone: top bar and drawer) with the live
+// order count (ADMIN.md sections 1 and 4.2). The layout reads the session only for the name and
+// which groups to show; each page still checks access itself with requireStaff().
+export default async function AdminPanelLayout({ children }: { children: React.ReactNode }) {
+  const staff = await requireStaff();
   return (
-    <div className="flex flex-col gap-6">
-      <AdminNav />
+    <AdminShell staffName={staff.fullName} roles={staff.roles}>
       {children}
-    </div>
+    </AdminShell>
   );
 }
