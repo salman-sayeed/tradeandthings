@@ -1,0 +1,39 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { toProductCardData } from "./productCards.ts";
+
+const row = {
+  id: 7,
+  slug: "polo-t-shirt-navy",
+  name: "Polo T-Shirt - Navy",
+  price: 1250,
+  old_price: 1800,
+  in_stock: true,
+  variants: [
+    { id: 22, sort_order: 3 },
+    { id: 21, sort_order: 1 },
+  ],
+  product_images: [
+    { position: 2, url_400: "b4", url_800: "b8", url_1200: "b12", blur_data_url: null, alt: "back" },
+    { position: 1, url_400: "a4", url_800: "a8", url_1200: "a12", blur_data_url: null, alt: "front" },
+  ],
+};
+
+test("maps a row to the card contract: first variant by sort order, image 1 main, image 2 hover", () => {
+  const card = toProductCardData(row)!;
+  assert.equal(card.id, "7");
+  assert.equal(card.defaultVariantId, "21");
+  assert.equal(card.hasOptions, true);
+  assert.equal(card.image.src400, "a4");
+  assert.equal(card.image.alt, "Polo T-Shirt - Navy");
+  assert.deepEqual(card.hoverImage, { src800: "b8", alt: "back" });
+  assert.equal(card.oldPrice, 1800);
+});
+
+test("one variant has no options; no images gives an empty image; no variants drops the product", () => {
+  const single = toProductCardData({ ...row, variants: [{ id: 5, sort_order: 0 }], product_images: [] })!;
+  assert.equal(single.hasOptions, false);
+  assert.equal(single.image.src400, "");
+  assert.equal(single.hoverImage, undefined);
+  assert.equal(toProductCardData({ ...row, variants: [] }), null);
+});
