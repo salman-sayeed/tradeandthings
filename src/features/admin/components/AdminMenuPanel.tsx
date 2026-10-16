@@ -20,7 +20,9 @@ export function AdminMenuPanel({ groups, staffName, signOut, showLogo = true }: 
         <AdminNavLinks groups={groups} />
       </div>
       <div className="flex items-center justify-between gap-3 border-t border-border px-4 py-3">
-        <span className="min-w-0 truncate text-sm font-semibold">{staffName}</span>
+        <Link href="/admin/password" title="Change your password" className="min-w-0 truncate text-sm font-semibold underline-offset-2 hover:underline">
+          {staffName}
+        </Link>
         <SignOutButton action={signOut} />
       </div>
     </div>

@@ -13,7 +13,7 @@ const files = (dir: string): string[] =>
   );
 
 // The only code allowed to run before two-factor is done: the login steps themselves.
-const PRE_2FA_PAGES = ["src/app/admin/login/page.tsx", "src/app/admin/login/verify/page.tsx"];
+const PRE_2FA_PAGES = ["src/app/admin/login/page.tsx", "src/app/admin/login/verify/page.tsx", "src/app/admin/login/set-password/page.tsx"];
 const PRE_2FA_ACTIONS = ["src/features/admin/server/login.ts"];
 
 test("every admin page calls requireStaff()", () => {

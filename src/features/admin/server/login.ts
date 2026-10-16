@@ -5,7 +5,9 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createServiceClient } from "@/lib/supabase/admin";
 import { createSessionClient } from "@/lib/supabase/server";
+import type { FormResult } from "../components/useActionForm";
 import { codeSchema, LOGIN_FAILED, loginSchema, type FormState } from "../schemas";
+import { emailLinkSchema } from "../staff/schemas";
 import { isActiveAdmin, safeNextPath } from "./access";
 import { runPasswordStep } from "./login-flow";
 import { loadStaff, requirePasswordStep } from "./session";
@@ -94,6 +96,26 @@ export async function verifyCode(_prev: FormState, formData: FormData): Promise<
   await recordLogin(staff.email, ip, true);
   redirect(safeNextPath(parsed.data.next));
 }
+
+/**
+ * The link in an invite or password reset email (supabase/templates). Runs on a button press,
+ * not on page load, because mail scanners open links and would use up the one-time token.
+ * Signs the person in at password level; they set up or enter 2FA, then choose a password.
+ */
+export async function acceptEmailLink(_prev: FormResult, formData: FormData): Promise<FormResult> {
+  const parsed = emailLinkSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { error: LINK_FAILED };
+  const supabase = await createSessionClient();
+  const { data, error } = await supabase.auth.verifyOtp({ token_hash: parsed.data.tokenHash, type: parsed.data.type });
+  const staff = data.user ? await loadStaff(supabase, data.user.id) : null;
+  if (error || !isActiveAdmin(staff)) {
+    await supabase.auth.signOut({ scope: "local" });
+    return { error: LINK_FAILED };
+  }
+  redirect(verifyPath("/admin/password"));
+}
+
+const LINK_FAILED = "This link has expired or was already used. Ask a System Admin to send a new one.";
 
 /** Works from any session state, so a half-finished login can be abandoned. */
 export async function signOut() {

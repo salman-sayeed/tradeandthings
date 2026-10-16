@@ -8,7 +8,8 @@ export async function proxy(request: NextRequest) {
   const { response, claims } = await refreshSession(request);
   const { pathname, search } = request.nextUrl;
 
-  if (pathname === "/admin/login") return response;
+  // The login form and the email link step (invite or reset) work without a session.
+  if (pathname === "/admin/login" || pathname === "/admin/login/set-password") return response;
   const onVerify = pathname === "/admin/login/verify";
 
   let target: string | null = null;
