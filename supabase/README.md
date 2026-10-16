@@ -38,6 +38,7 @@ First System Admin: locally `npm run dev:admin` (from `.env.local`). Production:
 | `..._orders` | customers, orders, order_items, order_payments, order_status_history | `place_order`, `submit_payment`, `get_customer_order`, `expire_unpaid_orders` (server); `set_order_status`, `review_payment`, `record_payment`, `order_risk` (admin) |
 | `..._reference_data` | rows only | |
 | `..._admin_scope` | Admins write payment_methods and settings (`system_only` dropped); `staff.sessions_revoked_at` | `log_out_staff`, `log_out_all_staff` (System Admin): delete Supabase sessions, set the time; `private.has_role` refuses tokens with `iat` at or before it |
+| `..._order_admin` | push_subscriptions (staff's alert devices; own rows only), view customer_stats (security_invoker), audit triggers on orders.admin_note and customers.note | `save_push_subscription` (admin) |
 | `..._product_admin` | Storage bucket `product-images` (public read by URL, WebP only, 256 KB; admin aal2 uploads and deletes under `products/<id>/<400\|800\|1200>.webp` or `size-charts/<id>/full.webp`) | `admin_save_product` (admin): the temporary product form's one save, in one transaction (next_style_number, variants, images, filters, opening stock via adjust_stock). Image URLs must be files in this bucket under the `storage.product_images_url` setting; slug is the name, plus the product code only when taken |
 
 ## Error codes the app maps to messages
@@ -50,5 +51,6 @@ Admin functions: `not_authorized`, `staff_not_found`, `invalid_transition`, `rea
 `tests/database/03_staff_login.test.sql`: lockout after 5 failures per email or IP, 15-minute window, server-only access.
 `tests/database/02_orders.test.sql`: quotes, ordering, idempotency, limits, coupons, status changes, returns, units sold, payments, expiry, customer view.
 `tests/database/04_product_admin.test.sql`: image bucket rules (who uploads and deletes, limits) and `admin_save_product`.
+`tests/database/06_order_admin.test.sql`: push devices (own only, moves between staff, 2FA), customer figures, note audit.
 `tests/database/05_staff_logout.test.sql`: log out one or all staff, old tokens refused, new logins work.
 Concurrency (two buyers, last unit) was checked by hand with two sessions: the second gets `out_of_stock`.

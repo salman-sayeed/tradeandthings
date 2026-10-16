@@ -1,0 +1,8 @@
+# admin/alerts
+Implements: docs/ADMIN.md 4.2 (new-order alerts)
+Components: OrderAlerts (client) 30-second unconfirmed count: badge on the Orders link, "(N)" in the tab title, chime when it rises; AlertSwitch (client) "Turn on order alerts" per device, test alert, turn off
+Server: push.ts -> notifyNewOrder(orderNumber) for checkout (call inside next/server after()), sendTestAlert; actions.ts -> getUnconfirmedCount, savePushSubscription, removePushSubscription, isPushSubscriptionSaved, sendTestPush
+Other: payload.ts (pure, unit-tested) notification text and dead-device rule; sound.ts Web Audio chime; public/admin-sw.js service worker; public/admin.webmanifest (iPhone Home Screen)
+Env: NEXT_PUBLIC_VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT (optional; without them the switch says "not set up")
+Gotchas: the push shows no phone or address. 404/410 devices are deleted. Inactive staff, and devices saved before a forced logout, get nothing.
+Gotchas: browsers play sound only after a tap on the page; iPhone needs the site on the Home Screen (iOS 16.4+).
