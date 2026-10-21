@@ -1,4 +1,88 @@
-<h2>You have been added to the Trade &amp; Things admin</h2>
-<p>A System Admin created a staff account for {{ .Email }}.</p>
-<p><a href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}&amp;type=invite">Set your password</a></p>
-<p>Then set up two-factor login with an authenticator app. The link works once and expires in an hour; ask a System Admin for a new one if it has expired.</p>
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Welcome to Trade & Things</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #f4f6f8; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #333333;">
+  <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: #f4f6f8; padding: 40px 0;">
+    <tr>
+      <td align="center">
+        
+        <!-- Email Container Card -->
+        <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px; background-color: #ffffff; border-radius: 8px; overflow: hidden; border: 1px solid #e2e8f0;">
+          <tr>
+            <td style="padding: 40px 30px;">
+              
+              <!-- Heading -->
+              <h2 style="margin-top: 0; margin-bottom: 24px; font-size: 20px; font-weight: 700; color: #1a202c; letter-spacing: -0.3px;">
+                You have been added to the Trade &amp; Things admin
+              </h2>
+              
+              <!-- Body Text -->
+              <p style="margin: 0 0 16px 0; font-size: 15px; line-height: 1.6; color: #4a5568;">
+                A System Admin created a staff account for <strong>{{ .Email }}</strong>.
+              </p>
+              
+              <!-- CTA Button Wrapper -->
+              <table role="presentation" border="0" cellpadding="0" cellspacing="0" style="margin: 28px 0;">
+                <tr>
+                  <td align="left">
+                    <a href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}&amp;type=invite" target="_blank" style="background-color: #2563eb; color: #ffffff; padding: 12px 24px; border-radius: 6px; font-size: 15px; font-weight: 600; text-decoration: none; display: inline-block; text-align: center;">
+                      Set your password
+                    </a>
+                  </td>
+                </tr>
+              </table>
+              
+              <!-- Expiry / Security Note -->
+              <p style="margin: 0; font-size: 14px; line-height: 1.6; color: #718096;">
+                Then set up two-factor login with an authenticator app. The link works once and expires in an hour; ask a System Admin for a new one if it has expired.
+              </p>
+              
+            </td>
+          </tr>
+        </table>
+        
+        <!-- Footer / Branding -->
+<table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px;">
+  <tr>
+    <td style="padding: 32px 20px; text-align: center;">
+      
+      <!-- Logo Image (Replace SRC URL with your hosted image link) -->
+      <a href="https://tradeandthings.com" target="_blank" style="text-decoration: none; display: inline-block;">
+        <img src="https://imgur.com/ZNoX79Q.png" alt="Trade & Things Logo" width="140" style="width: 140px; max-width: 140px; height: auto; display: block; margin: 0 auto 16px auto; border: 0;" />
+      </a>
+
+      <!-- Quick Website Links (Optional) -->
+      <p style="margin: 0 0 12px 0; font-size: 13px; font-weight: 500; color: #4a5568;">
+        <a href="https://tradeandthings.com" target="_blank" style="color: #4a5568; text-decoration: none; margin: 0 8px;">Website</a> &bull; 
+        <a href="https://tradeandthings.com/privacy" target="_blank" style="color: #4a5568; text-decoration: none; margin: 0 8px;">Privacy & Policy</a> &bull; 
+        <a href="https://tradeandthings.com/contact" target="_blank" style="color: #4a5568; text-decoration: none; margin: 0 8px;">Contact</a>
+      </p>
+
+      <!-- Physical Address & Contact -->
+    <p style="margin: 0 0 4px 0; font-size: 12px; line-height: 1.5; color: #718096;">
+      Flat G-2, House 5/1, Asadullah House, Block-E, Lalmatia
+    </p>
+    <p style="margin: 0 0 4px 0; font-size: 12px; line-height: 1.5; color: #718096;">
+      Dhaka 1207, Bangladesh
+    </p>
+    <p style="margin: 0 0 12px 0; font-size: 12px; line-height: 1.5; color: #718096;">
+      <a href="tel:+8801327941177" style="color: #718096; text-decoration: none;">+880 1327 941177</a>
+    </p>
+      <!-- Copyright -->
+      <p style="margin: 0; font-size: 12px; color: #a0aec0;">
+        &copy; Trade &amp; Things. All rights reserved.
+      </p>
+
+    </td>
+  </tr>
+</table>
+        
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
