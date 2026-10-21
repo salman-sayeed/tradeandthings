@@ -140,3 +140,10 @@ History only. **Do not read this to build anything**: the current decisions are 
 - Orders area: dashboard counts, orders list and detail with every action through the database functions, customers (view `customer_stats`, total spent = delivered orders), blocklist.
 - Order alerts: 30-second panel count with badge, tab title and chime; Web Push with VAPID keys (`push_subscriptions`, `web-push` library, server only, free). Checkout must call `notifyNewOrder` inside `after()`.
 - Courier checks: panel links and Copy phone only; no per-phone check URL could be confirmed for Steadfast, Pathao or RedX.
+
+## 2026-10-21: deployment
+
+| Topic | Before | Now |
+| --- | --- | --- |
+| Deployment | One Vercel project | One repo, two Vercel projects: shop on the main domain, admin on its own subdomain (`APP_MODE`, `ADMIN_HOST`); separate cookies, deploys and firewall; no extra cost (SPEC section 4) |
+| Repos | One | Still one (shared database, migrations and code); revisit when the ERP starts or for split access |

@@ -55,6 +55,20 @@ Trade & Things is a medium-large e-commerce website for a lifestyle brand in Ban
 
 ## 4. Architecture and rendering
 
+**Deployment (decided Oct 21): one GitHub repo, two Vercel projects, two addresses.**
+
+| Vercel project | Address | `APP_MODE` | Serves |
+| --- | --- | --- | --- |
+| shop | `tradeandthings.com` (and `www`) | `shop` | Everything except `/admin` (which returns 404) |
+| admin | the admin subdomain, set in `ADMIN_HOST` (for example `admin.tradeandthings.com`) | `admin` | Only `/admin/...` and the routes it needs (login, auth callback, push, cron); `/` redirects to `/admin` |
+
+- Same code, same database, same migrations. `src/proxy.ts` reads `APP_MODE` and the request host and refuses the other half. In development `APP_MODE` is unset and both halves run on `localhost:3000`.
+- Why: the admin login cookies live on their own subdomain, so a script on a shop page can never read them; admin and shop deploy separately, so a bad change to one cannot take down the other; each project has its own firewall rules and environment variables; the admin code is not in the shop's pages.
+- Cost: projects are free on Vercel Pro; both share the one seat and the monthly credit. Set **Ignored Build Step** on each project so a push only rebuilds the project whose code changed (`src/app/admin`, `src/features/admin` for admin; the rest for shop; shared code rebuilds both). No add-ons (Password Protection is $20 per project; not needed).
+- Cookies are set without a parent `domain`, so the shop and admin sessions never share cookies. Supabase Auth's allowed redirect URLs list both addresses; staff invite and reset emails link to the admin address.
+- DNS at Name.com: the apex and `www` point to the shop project, one CNAME for the admin subdomain points to Vercel (the exact records are shown in each Vercel project's Domains page).
+- If time is short at launch, run one project with both domains and `APP_MODE` unset plus the host check; splitting into two projects later is only Vercel settings, no code change.
+
 **Region setup comes first.** Vercel functions default to a US region and Bangladesh has no nearby edge. Put the Supabase project in Singapore (or Mumbai) and set the Vercel function region to match. Otherwise every database call crosses an ocean.
 
 | Page | Strategy | Notes |
