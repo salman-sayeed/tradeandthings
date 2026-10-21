@@ -8,6 +8,7 @@ Scope: everything under `/admin`. **Phase 1.** No visual layout is needed: admin
 
 ## 1. Rules for every admin screen
 
+- **Served only on the admin subdomain** (`ADMIN_HOST`, its own Vercel project; `SPEC.md` section 4). The shop address returns 404 for `/admin`. Links inside emails and push notifications use the admin address.
 - **Dynamic, uncached and `noindex`.** Never ISR. The `/admin` layout may read the session (it is not a shop layout).
 - **Every check runs on the server, three times:** in `src/proxy.ts` (Next.js 16's name for middleware; redirects to `/admin/login`), again in every admin page and server action with `requireStaff()` (role **and** two-factor level), and in the database (RLS and the `SECURITY DEFINER` functions check the role and the `aal2` claim). The proxy alone is never enough; it can be bypassed. `npm test` fails if an admin page or action skips `requireStaff()`.
 - **Every write** goes through a server action with Zod validation, writes the audit log (who, what, old and new values, time), and revalidates the affected cache tags (`products`, `categories`, `hero`, `brands`) so the shop updates without a deploy.
