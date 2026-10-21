@@ -1,6 +1,6 @@
 # Trade & Things: Project Spec and Decisions
 
-Last updated: 2026-10-14. This file replaces the Google Doc "Trade & Things: Project Spec and Decisions" (Oct 8). Where the two differ, this file wins. The history of changed decisions is in `docs/CHANGELOG.md` (not needed for building).
+Last updated: 2026-10-21. This file replaces the Google Doc "Trade & Things: Project Spec and Decisions" (Oct 8). Where the two differ, this file wins. The history of changed decisions is in `docs/CHANGELOG.md` (not needed for building).
 
 **Read order for any AI or developer:** `CLAUDE.md`, then this file, then the layout file for the thing you are building (`docs/ADMIN.md` for anything under `/admin`).
 
@@ -18,7 +18,7 @@ Trade & Things is a medium-large e-commerce website for a lifestyle brand in Ban
 - **Catalog at scale:** 30+ categories and 1000+ products. The number live at launch is unknown (see section 18).
 - **Stack (decided Oct 10):** Next.js (App Router), React and TypeScript on Vercel; Tailwind CSS; Supabase (Postgres, Auth, Storage). **No separate backend server** (NestJS and similar need paid hosting). Backend logic is Next.js server actions and route handlers plus Postgres functions (RPC).
 - **Icons:** `lucide-react` for interface icons, `react-icons/fa6` for the 5 social icons (`docs/DESIGN-TOKENS.md`).
-- **Tooling:** VS Code with Claude Code, private GitHub repo, Vercel Git integration (branch previews). Rules in `CLAUDE.md`.
+- **Tooling:** VS Code with Claude Code, private GitHub repo, Vercel Git integration (production builds from `main` only; previews are skipped, section 4). Rules in `CLAUDE.md`.
 - **Later:** a separate ERP app will use the same database (one Supabase project) for products, stock, prices and internal records (section 11).
 - **UI source of truth:** the layout files in `docs/layouts/`. If a layout does not exist yet, do not build that UI.
 
@@ -48,7 +48,7 @@ Trade & Things is a medium-large e-commerce website for a lifestyle brand in Ban
 | Lighthouse mobile score | 90 or higher on home, category and product pages |
 
 - **Devices:** fully responsive on mobile, tablet, laptop and desktop (breakpoints in `docs/DESIGN-TOKENS.md`).
-- **Real-world test:** also check pages inside the Facebook and Instagram in-app browser, where much of the ad traffic will land. **Test checkout with Turnstile there as soon as Place Order first works** (section 17), not in QA week: if the invisible check fails in those browsers, ad visitors cannot order.
+- **Real-world test:** also check pages inside the Facebook and Instagram in-app browser, where much of the ad traffic will land. Turnstile is off at checkout (section 6), so it cannot block those visitors; if it is ever switched on, test checkout there first.
 - **No layout jumps:** reserve space for every image (width and height or aspect ratio) and for every client-loaded element (cart badge).
 - **Third-party scripts:** load Meta Pixel and Google Analytics with `next/script` after the page is interactive.
 - **Load test:** run k6 against the real site before launch and before the first ad campaign.
@@ -60,12 +60,17 @@ Trade & Things is a medium-large e-commerce website for a lifestyle brand in Ban
 | Vercel project | Address | `APP_MODE` | Serves |
 | --- | --- | --- | --- |
 | shop | `tradeandthings.com` (and `www`) | `shop` | Everything except `/admin` (which returns 404) |
-| admin | the admin subdomain, set in `ADMIN_HOST` (for example `admin.tradeandthings.com`) | `admin` | Only `/admin/...` and the routes it needs (login, auth callback, push, cron); `/` redirects to `/admin` |
+| admin | `sysadmin.tradeandthings.com`, set in `ADMIN_HOST` | `admin` | Only `/admin/...` and the routes it needs (login and the email link step, the push service worker, the cron, `/api/health`); `/` and every other path redirect to `/admin` |
 
-- Same code, same database, same migrations. `src/proxy.ts` reads `APP_MODE` and the request host and refuses the other half. In development `APP_MODE` is unset and both halves run on `localhost:3000`.
+- Same code, same database, same migrations. `src/proxy.ts` reads `APP_MODE` and `ADMIN_HOST` (rules in `src/lib/app-mode.ts`): the shop answers 404 for admin paths; the admin serves them only on `ADMIN_HOST` (the cron is exempt, it checks `CRON_SECRET`). The proxy runs only on admin paths, so shop pages stay cached and cost no function call; on the admin project, `next.config.ts` redirects every other path to `/admin` at build time. In development `APP_MODE` is unset and both halves run on `localhost:3000`.
+- **Cache across projects:** each Vercel project has its own cache, so an admin edit expires the shop's tags through the shop's `POST /api/revalidate` (`Authorization: Bearer REVALIDATE_SECRET`, the same secret in both projects; `src/lib/shop-cache.ts`). The ERP can use the same endpoint later.
+- **Links to the admin:** staff invite and reset emails (`redirectTo`, `supabase/templates`) and new-order push alerts use `https://ADMIN_HOST` (`adminUrl()`), because orders are placed on the shop.
+- **Cron:** `vercel.json` (shared) schedules `/api/cron/expire-unpaid` hourly. It runs on the admin project; on the shop project, cron jobs are disabled in the dashboard (the route would 404 there anyway).
+- **No previews (decided Oct 21):** there is one database and previews must never use it, so the Ignored Build Step (`scripts/ignore-build.sh`) skips every non-production build. Test branches locally.
+- Setup steps for both projects, Supabase, DNS and keys: `docs/DEPLOY.md`.
 - Why: the admin login cookies live on their own subdomain, so a script on a shop page can never read them; admin and shop deploy separately, so a bad change to one cannot take down the other; each project has its own firewall rules and environment variables; the admin code is not in the shop's pages.
-- Cost: projects are free on Vercel Pro; both share the one seat and the monthly credit. Set **Ignored Build Step** on each project so a push only rebuilds the project whose code changed (`src/app/admin`, `src/features/admin` for admin; the rest for shop; shared code rebuilds both). No add-ons (Password Protection is $20 per project; not needed).
-- Cookies are set without a parent `domain`, so the shop and admin sessions never share cookies. Supabase Auth's allowed redirect URLs list both addresses; staff invite and reset emails link to the admin address.
+- Cost: projects are free on Vercel Pro; both share the one seat and the monthly credit. Set **Ignored Build Step** on each project (`bash scripts/ignore-build.sh shop` or `admin`) so a push only rebuilds the project whose code changed (`src/app/admin`, `src/features/admin`, the cron for admin; `src/app/(shop)`, the other features and API routes for shop; shared code such as `src/lib` and the order alerts rebuilds both; docs and `supabase/` rebuild nothing). `src/lib/build-scope.test.ts` fails if the two halves start importing each other. No add-ons (Password Protection is $20 per project; not needed).
+- Cookies are set without a parent `domain`, so the shop and admin sessions never share cookies. Supabase Auth's allowed redirect URLs list the admin address; staff invite and reset emails link to it.
 - DNS at Name.com: the apex and `www` point to the shop project, one CNAME for the admin subdomain points to Vercel (the exact records are shown in each Vercel project's Domains page).
 - If time is short at launch, run one project with both domains and `APP_MODE` unset plus the host check; splitting into two projects later is only Vercel settings, no code change.
 
@@ -124,7 +129,7 @@ Three roles at launch. Staff logins are shared by the website and the future ERP
 - **RLS on every table.** The `service_role` key never reaches the browser.
 - **Sanitize** anything users write that gets displayed.
 - **Uploads:** validate type and size, set storage policies.
-- **Headers and abuse:** security headers (CSP, HSTS), rate limiting (check what Vercel's firewall covers on Pro), Cloudflare Turnstile on signup and checkout.
+- **Headers and abuse:** security headers (CSP, HSTS), rate limiting (check what Vercel's firewall covers on Pro). **Cloudflare Turnstile (decided Oct 21): on the admin login only.** At checkout it is off by default (setting `checkout.turnstile_enabled`, staff can switch it on from Settings if bots appear); with it off, the checkout loads no Turnstile script and orders are not flagged. The shop project builds without Turnstile keys. Phase 2 signup decides its own bot check.
 - **Dependencies:** `npm audit` or Dependabot.
 - **Backups:** test a restore before launch.
 - **Testing:** test every role against every table and action, including a logged-out user. AI-written RLS policies look right more often than they are right, so this is required.
@@ -175,7 +180,7 @@ Customers can add to cart and check out without an account. The only identity a 
 - **Server-side pricing:** the server recalculates every price and total at checkout.
 - **Fake orders and fake data will happen. Defend against them** (details in `docs/layouts/CHECKOUT.md` section 9):
   - Validate Bangladeshi phone format; strict Zod rules; server recalculates everything.
-  - Invisible Cloudflare Turnstile verified on the server, a honeypot field and a minimum fill time.
+  - A honeypot field and a minimum fill time. Invisible Cloudflare Turnstile only if staff switch it on (off by default, section 6).
   - Limit orders per phone and per IP per day; a blocklist of phones and IPs that admins can add to.
   - Every order starts as Pending Confirmation, so an Admin confirms it by call, SMS or WhatsApp.
   - Flag phone numbers with repeated cancellations or returns. No device fingerprinting or device-ID cookie (decided).
@@ -300,6 +305,7 @@ Colors, font, spacing and image sizes are in `docs/DESIGN-TOKENS.md`. In short:
 
 - Nodemailer is a library, not a sending service. Use a free SMTP provider: **Brevo free plan** (300/day) is decided. A shop-only Gmail with an app password is only a temporary backup. Upgrading Brevo later is optional.
 - The same SMTP is plugged into Supabase Auth for verification and password reset emails.
+- **Brevo comes about a week after launch (decided Oct 21).** Until then no email is sent: staff accounts are created in the Supabase dashboard (create user with a password, then `private.make_staff`), and the admin's invite and reset buttons are not used. Steps: `docs/DEPLOY.md`, "When Brevo is ready".
 - Nodemailer sends order confirmations to customers who gave an email.
 
 **Out of scope for launch:** SMS OTP or notifications, payment gateway APIs, courier APIs, analytics dashboard, reviews, wishlist, search suggestions while typing, counts next to filter options, an "upcoming" product status, pack-size options (ml, kg), an "Other colours" row on the product page, an admin "Create order" screen (WhatsApp and phone orders are manual until the ERP), a separate staging database, a Mod role. Anything here needs a new decision before it is added.
@@ -314,7 +320,7 @@ Rewritten Oct 14 (the first plan assumed the backend was built Oct 11 to 14; no 
 | Oct 14 to 15 | **Database** | One migration set: categories and filter groups, products, variants, SKU checks, consignments, stock movements and the stock function, images, customers, orders (with channel), order items, order payments, status history, `place_order`, `set_order_status`, delivery zones, coupons, payment methods, settings, blocklist, audit log, roles. RLS on every table. Development seed data |
 | Oct 15 to 16 | **Admin core** | `/admin/login` with 2FA and hardening (`ADMIN.md`), roles, temporary product form with image upload, categories and filter options, stock adjustment |
 | Oct 16 to 18 | **Storefront, bare UI** | Navbar, footer, home sections, listing and search, product page, size popup, cart drawer |
-| Oct 18 to 19 | **Ordering** | Checkout, `place_order`, anti-fraud, order page and tracking, payment panel. **Same day: test Turnstile in the Facebook and Instagram in-app browsers** (section 3). Admin orders, zones, coupons, banners, unpaid-order expiry job |
+| Oct 18 to 19 | **Ordering** | Checkout, `place_order`, anti-fraud, order page and tracking, payment panel. Admin orders, zones, coupons, banners, unpaid-order expiry job |
 | Oct 19 (end of day) | **Feature freeze** | Everything works with plain styling |
 | Oct 19 to 22 | **Styling and content** | Another AI or the designers style the bare UI. Meanwhile: content and contact pages, SEO, Meta Pixel, GA, Sentry, security and RLS tests, owner enters products |
 | Oct 23 to 24 | **QA** | Real phone tests, Lighthouse, k6 load test, bug fixes, backup restore test |
@@ -338,7 +344,7 @@ Not decided. Ask the owner or wait for the layout.
 
 **Layouts still needed:** none for Phase 1. The account page (`/account`) is needed before Phase 2 starts. Content template and Contact page are proposed by the AI (section 13).
 
-- [ ] **If Turnstile fails in the Facebook or Instagram in-app browser** (test in section 17): recommended fallback is to accept the order without the token, mark it "Unverified" for the confirmation call, and keep every other check. The alternative is blocking those orders. Decide when the test result is known
+- [ ] **If checkout Turnstile is ever switched on** and fails in the Facebook or Instagram in-app browser: recommended fallback is to accept the order without the token, mark it "Unverified" for the confirmation call, and keep every other check. Not needed while it is off (section 6, decided Oct 21)
 
 - [ ] **Delivery charges:** placeholders Inside Dhaka city ৳100, Outside Dhaka city ৳180; confirm real values and which thanas are "city" (`CHECKOUT.md` section 5)
 - [ ] **bKash number and bank account details:** placeholders in `CHECKOUT.md` section 6; replace before launch
@@ -348,7 +354,7 @@ Not decided. Ask the owner or wait for the layout.
 - [ ] **Hero banners** from designers (sizes in `docs/DESIGN-TOKENS.md` section 5)
 - [ ] **Real contact details:** address, phone, email, WhatsApp number, social links, logo files
 - [ ] **Paid ad start date**
-- [ ] **Brevo setup:** verify `tradeandthings.com` (DNS at Name.com) and get SMTP activated (`AUTH.md` section 10)
+- [ ] **Brevo setup** (about a week after launch, section 16): verify `tradeandthings.com` (DNS at Name.com) and get SMTP activated (`AUTH.md` section 10)
 - [ ] **Courier to integrate first** in phase 2
 - [ ] **Text for content pages** (About, Terms, Privacy, Return & Refund, Payment & Shipping, FAQ)
 - [ ] Smaller assumptions are listed at the end of each layout file

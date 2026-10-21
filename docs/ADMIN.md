@@ -49,7 +49,7 @@ The `service_role` key is never used to sign anyone in or by any code reachable 
 2. **First login only:** enrol two-factor. A QR code to scan with Google Authenticator, Microsoft Authenticator or Authy, then enter the first 6-digit code. Nothing else opens until enrolment is done.
 3. **Every later login:** `/admin/login/verify` asks for the current 6-digit code. 5 wrong codes sign the user out (each wrong code counts as a failed login, so it also feeds the 15-minute lockout).
 4. After the code, go to the `next` path if present (same-site `/admin...` paths only), otherwise the dashboard `/admin`.
-5. **Forgot password:** staff do not reset their own password from the login page. A System Admin sends them a reset link (section 4.12). The reset email goes through Brevo (`AUTH.md` section 10).
+5. **Forgot password:** staff do not reset their own password from the login page. A System Admin sends them a reset link (section 4.12). The reset email goes through Brevo (`AUTH.md` section 10). **Until Brevo is set up (about a week after launch, `SPEC.md` section 16)** a System Admin sets a new password in the Supabase dashboard instead (`docs/DEPLOY.md`).
 6. **Lost phone:** a System Admin resets that person's two-factor. Each developer has their own System Admin account, so there is always a second one. If every System Admin is locked out, recovery is through the Supabase dashboard.
 
 Confirmed Oct 14: TOTP and the `aal2` claim are included in the plan (only phone MFA is a paid add-on: keep it off). Tested with `npm run check:admin-auth`, including a run with the proxy removed to prove each page rejects a password-only session by itself.
@@ -87,7 +87,7 @@ Two free alerts when a website order is placed. No SMS, no paid service.
 ### 4.3 Orders (`/admin/orders`)
 - **List:** order number, time, customer name, phone, total, payment method, order status, payment status, channel. Filters: status, payment status, payment method, channel, date. Search by order number or phone. Default: Pending Confirmation, oldest first.
 - **Detail:** items (name, SKU, size, qty, price as saved), totals, shipping details, order note, IP.
-- **Customer box:** this phone's past orders, total spent, **cancelled and returned rate**, blocked or not, staff note (data from `customers` and `order_risk`), "N other orders from this phone or IP in 24 h", and "Unverified" if placed without a Turnstile token.
+- **Customer box:** this phone's past orders, total spent, **cancelled and returned rate**, blocked or not, staff note (data from `customers` and `order_risk`), "N other orders from this phone or IP in 24 h", and "Unverified" if flagged (not used while the checkout bot check is off, `SPEC.md` section 18).
 - **Courier history (section 4.11):** the success rate from the courier for this phone, and one-click links to check it on Steadfast, Pathao and RedX.
 - **Status buttons:** only the moves allowed from the current status (`TRACK-ORDER.md` section 7), all through `set_order_status`. **Shipped** asks for courier name and tracking number. **Cancelled** asks for a reason.
 - **Returned:** for each returned line, **Restock** or **Damaged** (default Damaged), plus a note (`SPEC.md` section 10).
@@ -128,7 +128,7 @@ Name, slug (checked against the reserved list, `SPEC.md` section 7), parent (fix
 - **Delivery (`/admin/delivery`):** two zones, **Inside Dhaka city** and **Outside Dhaka city** (`CHECKOUT.md` section 5): charge and optional free-over amount per zone, and the list of Dhaka thanas that count as "city" (ticked from the Dhaka district's areas). Everything else, including the rest of Dhaka district, is Outside.
 - **Coupons (`/admin/coupons`):** create, edit, disable (`CHECKOUT.md` section 7); uses so far.
 - **Payments (`/admin/payments`):** payment methods (enabled, label, sort order, instructions). The bKash number and bank account details customers see are written in each method's instructions; the screen warns while they still hold the placeholder values. At least one method stays enabled. Code and "needs a TrxID" are fixed (`CHECKOUT.md` section 6).
-- **Settings (`/admin/settings`):** orders per phone and per IP per day, lookup rate limits, unpaid-order expiry (hours, default 24), low-stock threshold, Turnstile on or off for checkout (emergency switch, `SPEC.md` section 18).
+- **Settings (`/admin/settings`):** orders per phone and per IP per day, lookup rate limits, unpaid-order expiry (hours, default 24), low-stock threshold, Turnstile on or off for checkout (off by default, `SPEC.md` section 6).
 
 ### 4.11 Courier checks (built when the merchant accounts exist)
 - **Courier history:** the delivered and cancelled counts and success rate the courier holds for a phone number, shown in the order and customer screens. Steadfast first, through the merchant account (free), then Pathao and RedX.
@@ -139,7 +139,8 @@ Name, slug (checked against the reserved list, `SPEC.md` section 7), parent (fix
 
 ### 4.12 Staff (`/admin/users`), System Admin
 Staff list with role, active and 2FA status. **Add admin** (email, name) sends an invite link. Deactivate (ends their access on their next click), **send password reset link**, **reset 2FA**, **log out** one person, and **Log out all admins** (every staff member except the System Admin who presses it). A System Admin cannot be deactivated or demoted, and resets of your own 2FA are done by another System Admin.
-- **Email links:** invite and reset emails (`supabase/templates`, the same text set in the production dashboard) open `/admin/login/set-password` with a one-time token. A **Continue** button (not the page load, since mail scanners open links) signs the person in at password level; they set up or enter their 2FA code, then choose a password at `/admin/password` (12+ characters). Any staff member can change their own password there.
+- **Until Brevo (decided Oct 21):** no email is sent, so **Add admin** and the reset link are not used. Staff accounts are created in the Supabase dashboard (create user with a password, then `private.make_staff`, `docs/DEPLOY.md`).
+- **Email links:** invite and reset emails (`supabase/templates`, the same text set in the production dashboard) open `https://ADMIN_HOST/admin/login/set-password` (the `redirectTo` the server passes, `SPEC.md` section 4) with a one-time token. A **Continue** button (not the page load, since mail scanners open links) signs the person in at password level; they set up or enter their 2FA code, then choose a password at `/admin/password` (12+ characters). Any staff member can change their own password there.
 
 ### 4.13 Audit log (`/admin/audit`), System Admin
 Read only. Filter by person, action type and date. Includes logins and failed logins.
@@ -153,9 +154,9 @@ All are Postgres functions that check the caller's role and `aal2` themselves, s
 
 ## 6. Scheduled job: expire unpaid orders
 
-- A Vercel cron (hourly) calls `POST /api/cron/expire-unpaid`. The route accepts only requests carrying the `CRON_SECRET` header that Vercel sends.
+- A Vercel cron (hourly, `vercel.json`, admin project only) calls `GET /api/cron/expire-unpaid` (Vercel crons send GET). The route accepts only `Authorization: Bearer CRON_SECRET`, which Vercel adds when the project has a `CRON_SECRET` variable; without the variable it refuses every call.
 - It cancels bKash and bank orders still **Unpaid** after the expiry setting (default 24 hours) through `set_order_status` with the note "Cancelled automatically: payment not received", which restores stock and gives back the coupon use. **Awaiting verification** orders are never touched.
-- Confirm that cron jobs are included in Vercel Pro (no extra cost) before relying on this. If not, an Admin runs the same action from a button on the orders screen.
+- Cron jobs are included in Vercel Pro (the run itself is an ordinary function call). Check the admin project's Settings > Cron Jobs after the first deploy.
 
 ## 7. Acceptance checks
 
