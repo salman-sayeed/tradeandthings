@@ -22,6 +22,13 @@ test("quantity stops at the per-line maximum", () => {
   assert.equal(items[0]!.qty, MAX_QTY_PER_LINE);
 });
 
+test("the product page adds several units at once, still capped", () => {
+  let items = addLine([], "7", NOW, 3);
+  assert.equal(items[0]!.qty, 3);
+  items = addLine(items, "7", NOW, 9);
+  assert.equal(items[0]!.qty, MAX_QTY_PER_LINE);
+});
+
 test("stored lines: invalid data is dropped, old lines expire, quantities are capped", () => {
   assert.deepEqual(cleanLines("garbage", NOW), []);
   assert.deepEqual(cleanLines([{ variantId: "1; drop", qty: 1, addedAt: NOW }], NOW), []);

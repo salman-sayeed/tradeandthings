@@ -1,6 +1,6 @@
 # Category and Subcategory Listing
 
-Last updated: 2026-10-14. Routes: `/men`, `/men/polo-tshirt`, `/footwear`, `/footwear/men-formal-shoes`, `/jewellery` and so on. One template serves every category and subcategory. Read `CLAUDE.md`, `docs/SPEC.md` and `docs/DESIGN-TOKENS.md` first. The card and size popup are in `PRODUCT-CARD.md`. Source: the owner's layout notes plus decisions from discussion.
+Last updated: 2026-10-21. Routes: `/men`, `/men/polo-tshirt`, `/footwear`, `/footwear/men-formal-shoes`, `/jewellery` and so on. One template serves every category and subcategory. Read `CLAUDE.md`, `docs/SPEC.md` and `docs/DESIGN-TOKENS.md` first. The card and size popup are in `PRODUCT-CARD.md`. Source: the owner's layout notes plus decisions from discussion.
 
 The search results page (`/search?q=`) reuses this layout (section 12).
 
@@ -26,9 +26,15 @@ features/catalog/
     SortSelect.tsx
     SectionSearch.tsx
     ProductResults.tsx         client. Grid, skeletons, Load more, empty and error states
+    ListingFromUrl.tsx         client. Reads the URL inside a Suspense boundary (fallback = cached first page)
+    useListing.ts              URL <-> state, fetches, Load more, results kept per tab for Back
+    SearchHeader.tsx           search page breadcrumb and H1 (follows ?q= in the browser)
   server/
-    getCategoryPage.ts         category, filter definitions, price bounds, first 12 products
-    searchProducts.ts          one function used by the route handler and the search page
+    getListing.ts              category, filter definitions, price bounds, first 12 products (cached)
+    searchProducts.ts          one function used by the route handler and the pages
+    resolveScope.ts            category path -> which categories, subcategories and options may be searched
+    productsApi.ts             GET /api/products logic
+  listing-params.ts            parse/serialize the URL params (unit-tested); listing-chips.ts: chip labels
   schemas.ts                   Zod schema for the listing URL params (shared client and server)
 app/api/products/route.ts      GET, returns a page of products for a set of params (cacheable)
 ```
@@ -122,7 +128,7 @@ Sub-sub categories such as **Classic Polo, Striped Polo** are **filter options**
 - Options are the sizes that exist **in stock** among the products in the current category and the other active filters. A shopper picking M never lands on a product whose M sold out.
 - A product matches if **any selected size has stock above zero** on one of its variants.
 - Sizes are grouped by size type (the size set, `docs/SKU.md` section 5.4) with a small sub-heading **only when more than one type is present.** Men's main page shows two small groups, for example "Clothing sizes" (S to XXL) and "Waist sizes" (28 to 40). A subcategory usually has one type and no sub-heading.
-- Products with no sizes (jewellery, gadgets) are not affected. Categories where nothing has sizes do not show the group.
+- Products with no sizes (jewellery, gadgets) are not affected. Categories where nothing has sizes do not show the group. Once a size is ticked, only products that have that size in stock match, so one-size products drop out of the results.
 
 ## 5. Sorting and search
 
@@ -192,6 +198,8 @@ Defaults are omitted from the URL.
 | `q` | Search in this category | `q=polo` |
 | `page` | Number of pages loaded | `page=2` |
 
+`/api/products` takes the same parameters plus `scope` (`men`, `men/polo-tshirt`, none for the whole shop), `start` (first page, 0-based) and `pages` (1 to 10). It returns `{ products, total }`, plus `sizeGroup` (the Size options for the other filters) when a filter other than size or sort is active.
+
 One Zod schema parses and validates these on both the client and the server. Unknown parameters are ignored. Invalid values fall back to defaults.
 
 ### How rendering works
@@ -201,7 +209,7 @@ One Zod schema parses and validates these on both the client and the server. Unk
 - Filter definitions and price bounds change rarely and are revalidated by tag `categories` and `products`.
 
 ### SEO
-- Only the base URL (no parameters) is indexed. Any URL with parameters has a canonical link to the base path and `robots: noindex, follow`.
+- Only the base URL (no parameters) is indexed. Any URL with parameters has a canonical link to the base path and `robots: noindex, follow`. The canonical is in the cached HTML; `noindex` is an `X-Robots-Tag` header for the fixed parameter names (`next.config.ts`) and a robots meta tag added in the browser (which also covers `f_<group>`).
 - BreadcrumbList JSON-LD on every listing. ItemList JSON-LD for the first 12 products is optional.
 - Page `<title>`: main category "Men | Trade & Things"; subcategory under Men or Women "Polo Tshirt for Men | Trade & Things"; other categories "<Name> | Trade & Things". A per-category override field is allowed.
 

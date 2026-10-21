@@ -22,6 +22,13 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
+      // Filtered listings: only the base URL is indexed (CATEGORY-LISTING.md section 9). These
+      // keys only; f_<group> filters get the same noindex from the page in the browser.
+      ...["stock", "min", "max", "sub", "size", "sort", "q", "page"].map((key) => ({
+        source: "/:category/:sub?",
+        has: [{ type: "query" as const, key }],
+        headers: [{ key: "X-Robots-Tag", value: "noindex, follow" }],
+      })),
       // Staff area: never indexed, never cached by a CDN (docs/ADMIN.md sections 1 and 2).
       {
         source: "/admin/:path*",

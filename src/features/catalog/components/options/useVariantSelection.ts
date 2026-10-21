@@ -8,9 +8,10 @@ type Status = "loading" | "ready" | "error";
 
 /**
  * Size selection with live stock: fetched when `active` turns on (popup opens). Nothing is
- * pre-selected; sold-out sizes cannot be chosen. Reused by the product page (PRODUCT-CARD.md 6).
+ * pre-selected; sold-out sizes cannot be chosen. Reused by the product page (PRODUCT-CARD.md 6),
+ * which passes its cached sizes as `fallback` so a failed call still lets checkout decide.
  */
-export function useVariantSelection(productId: string, active: boolean) {
+export function useVariantSelection(productId: string, active: boolean, fallback?: VariantOption[]) {
   const [status, setStatus] = useState<Status>("loading");
   const [variants, setVariants] = useState<VariantOption[]>([]);
   const [sizeChartUrl, setSizeChartUrl] = useState<string | null>(null);
@@ -30,8 +31,11 @@ export function useVariantSelection(productId: string, active: boolean) {
       });
       setStatus("ready");
     } catch {
+      if (fallback) setVariants(fallback);
       setStatus("error");
     }
+    // fallback is the page's cached data: it does not change while the page is open
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [productId]);
 
   useEffect(() => {

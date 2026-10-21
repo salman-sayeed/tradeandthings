@@ -15,6 +15,9 @@ export const siteConfig = {
     email: "hello@tradeandthings.com",
     whatsapp: "8801XXXXXXXXX",          // digits only with country code, for wa.me links
   },
+  /** Product page "Shipping and returns" note (PRODUCT-PAGE.md section 9); links are added by the page */
+  shippingNote:
+    "Delivery charges depend on your area and are shown at checkout. Payment, delivery and return rules are on the pages below.",
   social: {
     facebook: "",
     instagram: "",
