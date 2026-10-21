@@ -8,7 +8,7 @@ Other: nav.ts -> menu groups, System Admin group only for System Admins, current
 Server: access.ts -> pure rules: aal2, staff role, token issued after the last forced logout, safe `next` path (unit-tested)
 Server: session.ts -> requireStaff(role?) for EVERY admin page and action; requirePasswordStep() for the 2FA step only
 Server: login.ts -> actions logIn, verifyCode, acceptEmailLink (invite or reset link, then 2FA, then /admin/password), signOut
-Server: login-flow.ts -> pure order of the password step (unit-tested); mfa.ts -> which 2FA step to show, TOTP enrolment; turnstile.ts -> siteverify
+Server: login-flow.ts -> pure order of the password step (unit-tested); mfa.ts -> which 2FA step to show, TOTP enrolment; Turnstile check and client IP are shared: lib/turnstile.ts, lib/client-ip.ts, components/ui/Turnstile.tsx
 Server: password.ts -> changePassword (own password); save.ts -> refreshAfterSave(tags), removeReplacedImages, dbErrorMessage for the settings screens
 Cache tags: none for admin pages (dynamic, no-store); areas expire the shop's tags on save (see their READMEs)
 Gotchas: src/proxy.ts only redirects; requireStaff() is the real check, and guard-coverage.test.ts fails if a page or "use server" export skips it. The panel layout reads the session only for the name and menu.

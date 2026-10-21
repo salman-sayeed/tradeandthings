@@ -9,13 +9,15 @@ Scope: the cart drawer, the add-to-cart confirmation toast, and the cart store. 
 ```
 src/features/cart/
   components/
+    CartDrawerHost.tsx     client, in the shop layout: loads CartDrawer on first open
     CartDrawer.tsx         client, lazy-loaded on first open
+    LineNotice.tsx, QtyStepper.tsx   also used by checkout
     CartLine.tsx           presentational: one line
     CartEmpty.tsx          presentational
     CartFooter.tsx         presentational: subtotal + checkout button
     AddedToast.tsx         presentational
   server/
-    getCartLines.ts        no-cache endpoint logic (current name, image, price, stock)
+    getCartLines.ts        no-cache endpoint logic (current name, image, price, stock) via quote_order, the checkout calculation
   store.ts                 Zustand + localStorage: { variantId, qty, addedAt }[]
   schemas.ts               Zod: cart item, endpoint response
   README.md

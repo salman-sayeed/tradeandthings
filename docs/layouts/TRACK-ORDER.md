@@ -20,8 +20,8 @@ src/features/orders/
   server/
     lookupOrder.ts           number + phone -> order (rate limited)
     submitPayment.ts         customer sends TrxID
-    setOrderStatus.ts        calls the set_order_status RPC (admin or ERP)
-    recentOrders.ts          client helper: localStorage list
+  recent-orders.ts           browser helper: localStorage list (built Oct 21: not under server/)
+  timeline.ts                steps, customer wording, when the payment panel shows
   schemas.ts
   README.md
 src/app/(shop)/track-order/page.tsx
@@ -40,7 +40,7 @@ Both pages are **dynamic, uncached and `noindex`**. They never read cookies in a
 - **Returning to `/order/[number]`:** if the browser's list of recent orders holds that number, it opens directly. Otherwise the page asks for the phone number (same form, number prefilled).
 - **Recent orders list:** localStorage, up to 10 entries of `{number, phone, placedAt}`, dropped after 90 days. This is convenience only; the order itself lives in the database. The track page shows "Your recent orders" from it, if any.
 - **Logged-in users (Phase 2):** their orders are listed in Account (`/account`) and open without a phone prompt, because the order belongs to their account. Guest orders are **never** shown in or attached to an account by matching the phone (SPEC section 8). In Phase 1 every order is a guest order.
-- **Abuse protection:** `/api/orders/lookup` is rate limited per IP (for example 10 tries per 10 minutes) and answers every failure with the same message, "We could not find an order with this number and phone", so nobody can learn which numbers exist.
+- **Abuse protection:** `/api/orders/lookup` is rate limited per IP: 10 **failed** tries per 10 minutes (setting; successful lookups never count, because many customers share one mobile-network IP) and answers every failure with the same message, "We could not find an order with this number and phone", so nobody can learn which numbers exist.
 - Order numbers are `TT-` plus 12 random digits, unique and unguessable (CHECKOUT.md section 9).
 
 ## 3. Page layout

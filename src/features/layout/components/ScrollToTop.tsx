@@ -25,7 +25,7 @@ export function ScrollToTop() {
         const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
       }}
-      className="fixed bottom-[calc(16px+env(safe-area-inset-bottom))] [body[data-sticky-bar]_&]:bottom-[calc(88px+env(safe-area-inset-bottom))] right-[var(--gutter)] z-[var(--z-floating)] flex size-11 items-center justify-center rounded-full border border-border bg-bg shadow-popover hover:bg-accent hover:text-on-accent"
+      className="fixed bottom-[calc(16px+var(--bottom-bar-h,0px)+env(safe-area-inset-bottom))] [body[data-sticky-bar]_&]:bottom-[calc(88px+env(safe-area-inset-bottom))] right-[var(--gutter)] z-[var(--z-floating)] flex size-11 items-center justify-center rounded-full border border-border bg-bg shadow-popover hover:bg-accent hover:text-on-accent"
     >
       <ArrowUp aria-hidden size={20} />
     </button>

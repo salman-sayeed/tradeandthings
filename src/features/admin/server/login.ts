@@ -1,7 +1,5 @@
 "use server";
 
-import { isIP } from "node:net";
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createServiceClient } from "@/lib/supabase/admin";
 import { createSessionClient } from "@/lib/supabase/server";
@@ -12,19 +10,13 @@ import { isActiveAdmin, safeNextPath } from "./access";
 import { runPasswordStep } from "./login-flow";
 import { loadStaff, requirePasswordStep } from "./session";
 import { pickTotpFactor } from "./mfa";
-import { verifyTurnstile } from "./turnstile";
+import { clientIp } from "@/lib/client-ip";
+import { verifyTurnstile } from "@/lib/turnstile";
 
 // Staff login steps (docs/ADMIN.md section 2). These are the only admin actions that run
 // before two-factor is done, so they guard themselves instead of calling requireStaff.
 // The service client is used ONLY for the two lockout functions granted to the server;
 // signing in always uses the visitor's own session client.
-
-/** Client IP. On Vercel x-forwarded-for is set by the platform (not the browser). */
-async function clientIp(): Promise<string | null> {
-  const h = await headers();
-  const ip = (h.get("x-forwarded-for") ?? h.get("x-real-ip") ?? "").split(",")[0]?.trim() ?? "";
-  return isIP(ip) ? ip : null;
-}
 
 async function isLocked(email: string, ip: string | null): Promise<boolean> {
   const { data, error } = await createServiceClient().rpc("staff_login_locked", { p_email: email, p_ip: ip });

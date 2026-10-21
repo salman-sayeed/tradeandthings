@@ -1,0 +1,7 @@
+# checkout
+Implements: docs/layouts/CHECKOUT.md (Phase 1, guest only: no login prompt, no saved-address picker)
+Routes: /checkout (dynamic, noindex; `?buy=<variantId>` = Buy Now), POST /api/checkout/quote (never cached)
+Components: CheckoutPage (client: layout, holds state), OrderReview, ShippingForm + Field, PaymentMethods, CouponBox, OrderSummary, TermsCheckbox, PlaceOrderButton, MobileTotalBar (below 1024 px); hooks useCheckoutItems (cart or Buy Now item), useShipping (prefill, areas follow district), useQuote (debounced server quote), usePlaceOrder (validate, lock, one idempotency key per visit, then /order/TT-…)
+Server: quote.ts -> runQuote: quote_order, the ONE price calculation (cart drawer, preview, place_order); getCheckoutQuote.ts -> preview + coupon rate limit; placeOrder.ts (action) -> Zod, honeypot + 3 s fill time, Turnstile, place_order, after(() => notifyNewOrder); antiFraud.ts, orderErrors.ts (pure, tested); deliveryZones.ts (districts; getAreas action); getCheckoutSettings.ts (payment methods, Turnstile switch); coupons.ts (failed codes per IP)
+Browser: saved-details.ts (`tt-checkout-details`: last used details)
+Gotchas: the browser never computes money; it shows the quote and sends expected_total (price_changed if it moved). With checkout.turnstile_enabled off, orders are accepted and marked unverified. The confirmation email waits for Brevo; the Meta/GA events wait for the pixel setup.

@@ -2,23 +2,13 @@
 -- Reference data (categories, size sets, zones, payment methods...) is in the migrations.
 -- Images point to placehold.co so pages render; real images come from the admin upload.
 
--- A few districts and areas (the full 64-district dataset is a separate migration, CHECKOUT.md 4)
-insert into public.districts (name, sort_order) values ('Dhaka', 1), ('Chattogram', 2), ('Gazipur', 3), ('Sylhet', 4);
-insert into public.areas (district_id, name)
-select d.id, a from public.districts d, unnest(array['Dhanmondi','Mohammadpur','Gulshan','Mirpur','Uttara','Savar','Keraniganj']) a
-where d.name = 'Dhaka';
-insert into public.areas (district_id, name)
-select d.id, a from public.districts d, unnest(array['Kotwali','Panchlaish','Hathazari']) a where d.name = 'Chattogram';
-insert into public.areas (district_id, name)
-select d.id, a from public.districts d, unnest(array['Gazipur Sadar','Tongi']) a where d.name = 'Gazipur';
-insert into public.areas (district_id, name)
-select d.id, a from public.districts d, unnest(array['Sylhet Sadar']) a where d.name = 'Sylhet';
-
--- Dev mapping: these Dhaka areas count as "city"; Savar and Keraniganj fall to the default zone
+-- Districts and areas come from the ..._districts_areas migration (production data).
+-- Dev mapping: these Dhaka thanas count as "city"; Savar and Keraniganj fall to the default zone.
+-- In production Admins tick the city thanas in /admin/delivery.
 insert into public.zone_mappings (district_id, area_id, zone_id)
 select a.district_id, a.id, (select id from public.delivery_zones where name = 'Inside Dhaka city')
 from public.areas a join public.districts d on d.id = a.district_id
-where d.name = 'Dhaka' and a.name in ('Dhanmondi','Mohammadpur','Gulshan','Mirpur','Uttara');
+where d.name = 'Dhaka' and a.name in ('Dhanmondi','Mohammadpur','Gulshan','Mirpur','Uttara East','Uttara West');
 
 -- Six logos so the home brand row animates (it stays static below 5)
 insert into public.brands (name, sort_order, logo_url)

@@ -1,0 +1,74 @@
+"use server";
+
+import { after } from "next/server";
+import { siteConfig } from "@/config/site";
+import { notifyNewOrder } from "@/features/admin/alerts/server/push";
+import { clientIp } from "@/lib/client-ip";
+import { createServiceClient } from "@/lib/supabase/admin";
+import { verifyTurnstile } from "@/lib/turnstile";
+import { placeOrderSchema } from "../schemas";
+import type { PlaceOrderResult } from "../types";
+import { botSignal, turnstileDecision } from "./antiFraud";
+import { isTurnstileEnabled } from "./getCheckoutSettings";
+import { errorCode, GENERIC_ERROR, orderErrorMessage } from "./orderErrors";
+
+/**
+ * Place Order (CHECKOUT.md section 9), in this order: Zod, honeypot and fill time, Turnstile,
+ * then ONE call to place_order, which re-checks and recalculates everything in one transaction.
+ * The staff alert runs after the response is sent.
+ */
+export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
+  const parsed = placeOrderSchema.safeParse(input);
+  if (!parsed.success) {
+    const issue = parsed.error.issues[0];
+    return { ok: false, message: issue?.message ?? GENERIC_ERROR, field: issue?.path[0]?.toString() };
+  }
+  const p = parsed.data;
+
+  const bot = botSignal(p);
+  if (bot) {
+    console.warn("[placeOrder] rejected:", bot);
+    return bot === "too_fast"
+      ? { ok: false, message: "Please check your details, then place the order again." }
+      : { ok: false, message: GENERIC_ERROR };
+  }
+
+  const ip = await clientIp();
+  const check = await turnstileDecision(await isTurnstileEnabled(), () => verifyTurnstile(p.turnstileToken, ip));
+  if (!check.allowed) {
+    return { ok: false, field: "turnstile", message: "We could not confirm you are not a robot. Please try again." };
+  }
+
+  const { data, error } = await createServiceClient().rpc("place_order", {
+    p: {
+      items: p.items.map((i) => ({ variant_id: Number(i.variantId), qty: i.qty })),
+      customer_name: p.customerName,
+      phone: p.phone,
+      email: p.email ?? null,
+      district_id: p.districtId,
+      area_id: p.areaId,
+      address: p.address,
+      note: p.note ?? null,
+      payment_method: p.paymentMethod,
+      coupon_code: p.couponCode ?? null,
+      ip,
+      idempotency_key: p.idempotencyKey,
+      expected_total: p.expectedTotal,
+      unverified: check.unverified,
+      channel: "website",
+    },
+  });
+  if (error) {
+    const code = errorCode(error.message);
+    if (!["cart_problems", "price_changed", "coupon_invalid", "out_of_stock", "rate_limited"].includes(code)) {
+      console.error("[place_order]", error.message);
+    }
+    return orderErrorMessage(code, error.details || null, siteConfig.contact.phone);
+  }
+
+  const result = data as { order_number: string; duplicate: boolean };
+  // A repeated idempotency key returns the first order and alerts nobody twice.
+  if (!result.duplicate) after(() => notifyNewOrder(result.order_number));
+  // Order confirmation email: waits for Brevo SMTP (SPEC sections 16 and 18).
+  return { ok: true, orderNumber: result.order_number, phone: p.phone };
+}
