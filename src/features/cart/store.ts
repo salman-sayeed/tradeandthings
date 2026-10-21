@@ -9,7 +9,8 @@ type CartState = {
   items: CartItem[];
   /** false until localStorage has been read (after the page loads): badges reserve their space */
   hydrated: boolean;
-  add: (variantId: string) => void;
+  /** qty defaults to 1 (cards); the product page sends its stepper value */
+  add: (variantId: string, qty?: number) => void;
 };
 
 /**
@@ -22,7 +23,7 @@ export const useCart = create<CartState>()(
     (set) => ({
       items: [],
       hydrated: false,
-      add: (variantId) => set((state) => ({ items: addLine(state.items, variantId, Date.now()) })),
+      add: (variantId, qty = 1) => set((state) => ({ items: addLine(state.items, variantId, Date.now(), qty) })),
     }),
     {
       name: "tt-cart",
