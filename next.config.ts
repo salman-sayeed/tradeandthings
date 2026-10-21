@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { ADMIN_REDIRECT_SOURCE, appMode } from "./src/lib/app-mode";
 
 // Security headers for every response (SPEC section 6, ADMIN.md section 2).
 // A full Content-Security-Policy is added when Meta Pixel, Google Analytics and Turnstile
@@ -18,6 +19,14 @@ const nextConfig: NextConfig = {
     // Never use Vercel image optimization: it bills by usage (SPEC sections 2 and 12).
     // Images are resized to WebP in the browser at upload and served as-is.
     unoptimized: true,
+  },
+  // Admin project (APP_MODE=admin, read at build time): shop pages are never served there.
+  async redirects() {
+    if (appMode() !== "admin") return [];
+    return [
+      { source: "/", destination: "/admin", permanent: false },
+      { source: ADMIN_REDIRECT_SOURCE, destination: "/admin", permanent: false },
+    ];
   },
   async headers() {
     return [
