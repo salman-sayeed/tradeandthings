@@ -72,7 +72,7 @@ Checkout
 
 ## 3. Order review
 
-- Source: the cart store, or **only the Buy Now item** when the customer came from Buy Now (the cart is untouched, SPEC section 8). Buy Now arrives as `/checkout?buy=<variantId>`, quantity 1 (PRODUCT-CARD.md section 4).
+- Source: the cart store, or **only the Buy Now item** when the customer came from Buy Now (the cart is untouched, SPEC section 8). Buy Now arrives as `/checkout?buy=<variantId>`, quantity 1 (PRODUCT-CARD.md section 4); from the product page it adds `&qty=<n>` (2 to 10) when the stepper is above 1 (PRODUCT-PAGE.md section 6). Checkout validates both on the server.
 - Each line: 4:5 thumbnail, name (link to the product), size label, unit price, quantity stepper (same limit as the cart: lower of live stock and 10), line total, trash icon (lucide `Trash2`) to remove.
 - Quantity or removal changes the cart store (or the Buy Now item only) and refreshes the quote.
 - Lines that are out of stock or have too few units are flagged exactly as in `CART.md` section 5, and **Place Order is disabled** until fixed.

@@ -9,7 +9,8 @@ type CartState = {
   items: CartItem[];
   /** false until localStorage has been read (after the page loads): badges reserve their space */
   hydrated: boolean;
-  add: (variantId: string) => void;
+  /** qty defaults to 1 (cards); the product page sends its stepper value */
+  add: (variantId: string, qty?: number) => void;
   setQty: (variantId: string, qty: number) => void;
   /** Removes a line and returns it with its position, for Undo */
   remove: (variantId: string) => { item: CartItem; index: number } | null;
@@ -28,7 +29,7 @@ export const useCart = create<CartState>()(
     (set, get) => ({
       items: [],
       hydrated: false,
-      add: (variantId) => set((state) => ({ items: addLine(state.items, variantId, Date.now()) })),
+      add: (variantId, qty = 1) => set((state) => ({ items: addLine(state.items, variantId, Date.now(), qty) })),
       setQty: (variantId, qty) => set((state) => ({ items: setLineQty(state.items, variantId, qty) })),
       remove: (variantId) => {
         const items = get().items;

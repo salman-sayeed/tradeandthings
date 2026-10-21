@@ -148,6 +148,16 @@ History only. **Do not read this to build anything**: the current decisions are 
 | Deployment | One Vercel project | One repo, two Vercel projects: shop on the main domain, admin on its own subdomain (`APP_MODE`, `ADMIN_HOST`); separate cookies, deploys and firewall; no extra cost (SPEC section 4) |
 | Repos | One | Still one (shared database, migrations and code); revisit when the ERP starts or for split access |
 
+## 2026-10-21: category, search and product pages build
+
+| Topic | Before | Now |
+| --- | --- | --- |
+| Buy Now from the product page | `/checkout?buy=<variantId>`, quantity 1 | Adds `&qty=<n>` when above 1 (PRODUCT-PAGE.md 6, CHECKOUT.md 3) |
+| Removed product page | Links to Home and the former category | Links to Home and the top-level categories: the former category is not readable with shopper access (PRODUCT-PAGE.md 11) |
+| WhatsApp button icon | WhatsApp icon | lucide `MessageCircle` (CLAUDE.md rule 13) (PRODUCT-PAGE.md 6) |
+| Size filter with one-size products | "Not affected" | They do not match a ticked size (CATEGORY-LISTING.md 4.5) |
+| Listing API | Not specified | `scope`, `start`, `pages` parameters and an optional `sizeGroup` in the response (CATEGORY-LISTING.md 9) |
+
 ## 2026-10-21: districts and areas
 - Migration `..._districts_areas`: 64 districts and 545 upazilas/thanas as production data. Districts and upazilas from `bangladesh-geojson` (MIT); Dhaka also gets the 50 Dhaka Metropolitan Police thanas (the dataset's `dhaka-city.json` is localities, not thanas, so it is not used). No zone mappings: Admins tick the Inside Dhaka city thanas in `/admin/delivery`, matching the courier's list.
 

@@ -4,7 +4,7 @@ import type { ProductCardData } from "../types.ts";
 export const PRODUCT_CARD_SELECT =
   "id, slug, name, price, old_price, in_stock, variants(id, sort_order), product_images(position, url_400, url_800, url_1200, blur_data_url, alt)";
 
-type ProductCardRow = {
+export type ProductCardRow = {
   id: number;
   slug: string;
   name: string;
