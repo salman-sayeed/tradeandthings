@@ -138,7 +138,9 @@ Notes:
 What it does: only pushes to `main` build (previews are skipped: one database, and previews must never use it), and each project builds only when its own or shared code changed. Docs-only and `supabase/`-only commits build nothing. In the deployment list a skipped build shows as **Ignored** or **Canceled**: that is fine.
 
 ### B5. The expire-unpaid cron
-`vercel.json` schedules `/api/cron/expire-unpaid` every hour, in both projects. It belongs to the admin.
+`vercel.json` schedules `/api/cron/expire-unpaid` in both projects. It belongs to the admin.
+
+**Testing on Vercel Hobby (decided Oct 21):** Hobby only allows cron jobs **once a day** (a more frequent schedule fails the deploy), so `vercel.json` runs it daily (`0 0 * * *`, any time in that hour). Unpaid bKash and bank orders are then cancelled up to a day late. **When moving to Pro:** change the schedule to hourly, `0 * * * *`, in a small PR.
 1. [ ] **Admin** project > **Settings > Cron Jobs**: the job `/api/cron/expire-unpaid` is listed and enabled. `CRON_SECRET` (B2) must be set, or every run is refused.
 2. [ ] **Shop** project > **Settings > Cron Jobs** > **Disable Cron Jobs** (on the shop it would only get a 404).
 
