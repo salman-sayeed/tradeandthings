@@ -1,5 +1,6 @@
 import "server-only";
 import webpush from "web-push";
+import { adminUrl } from "@/lib/app-mode";
 import { createServiceClient } from "@/lib/supabase/admin";
 import { publicEnv } from "@/lib/env";
 import { serverEnv } from "@/lib/env.server";
@@ -16,7 +17,8 @@ const TTL_SECONDS = 6 * 60 * 60; // a phone that is off for longer than this doe
 
 async function deliver(subscriptions: Subscription[], payload: PushPayload) {
   if (!subscriptions.length) return { delivered: [], dead: [] };
-  const body = JSON.stringify(payload);
+  // Orders are placed on the shop; the tap must open the admin address (SPEC section 4).
+  const body = JSON.stringify({ ...payload, url: adminUrl(payload.url) });
   const options = {
     TTL: TTL_SECONDS,
     urgency: "high" as const,

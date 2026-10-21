@@ -1,6 +1,7 @@
 "use server";
 
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidatePath } from "next/cache";
+import { expireShopTags } from "@/lib/shop-cache";
 import { createSessionClient } from "@/lib/supabase/server";
 import { requireStaff } from "../../server/session";
 import { adjustmentFor, adjustSchema, newConsignmentSchema, reasonFor, type ActionState, type NewConsignment } from "../schemas";
@@ -77,7 +78,7 @@ export async function adjustStock(_prev: ActionState, formData: FormData): Promi
   if (error) return { error: errorMessage(error.message, error.code) };
 
   // The shop's in-stock badges and listings read products.in_stock under this tag.
-  revalidateTag("products", { expire: 0 });
+  expireShopTags(["products"]);
   revalidatePath(`/admin/stock/${a.variantId}`);
   return { error: null, done: `Saved. Stock is now ${data}.` };
 }

@@ -64,12 +64,12 @@ test("honeypot and minimum fill time", () => {
   assert.equal(botSignal({ website: "", fillMs: 1200 }), "too_fast");
 });
 
-test("Turnstile: on means a failed check stops the order; off lets it through marked unverified", async () => {
+test("Turnstile: on means a failed check stops the order; off lets it through unflagged", async () => {
   assert.deepEqual(await turnstileDecision(true, async () => true), { allowed: true, unverified: false });
   assert.deepEqual(await turnstileDecision(true, async () => false), { allowed: false, unverified: false });
   let called = false;
   const off = await turnstileDecision(false, async () => ((called = true), false));
-  assert.deepEqual(off, { allowed: true, unverified: true });
+  assert.deepEqual(off, { allowed: true, unverified: false });
   assert.equal(called, false, "no Cloudflare call when switched off");
 });
 

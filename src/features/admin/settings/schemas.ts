@@ -16,7 +16,7 @@ export const SETTINGS: SettingSpec[] = [
   { key: "orders.unpaid_expiry_hours", label: "Unpaid order expiry (hours)", help: "bKash and bank orders not paid in this time are cancelled and their stock released.", min: 1, max: 168, kind: "number" },
   { key: "checkout.low_stock_threshold", label: "Low-stock threshold", help: "At or below this, the shop shows \"Only N left\" and the stock screen lists the size.", min: 0, max: 100, kind: "number" },
   { key: "checkout.max_qty_per_line", label: "Maximum quantity per item", help: "Most of one size a customer can order at once.", min: 1, max: 100, kind: "number" },
-  { key: "checkout.turnstile_enabled", label: "Bot check at checkout", help: "Emergency switch: turn off only if Cloudflare Turnstile is down and blocks real customers.", kind: "switch" },
+  { key: "checkout.turnstile_enabled", label: "Bot check at checkout", help: "Off by default. Turn on only if bots start placing orders; it needs the Turnstile keys in the shop project.", kind: "switch" },
 ];
 
 /** Form fields are named by key with dots replaced, since dots are awkward in form names. */
