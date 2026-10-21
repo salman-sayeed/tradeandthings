@@ -10,8 +10,10 @@ import { refreshSession } from "@/lib/supabase/proxy";
 // paths, the admin serves them only on ADMIN_HOST. Other paths never reach the proxy, so shop
 // pages stay cached; the admin project redirects them to /admin in next.config.ts.
 export async function proxy(request: NextRequest) {
-  const { pathname, search, hostname } = request.nextUrl;
-  if (routeFor(appMode(), process.env.ADMIN_HOST, hostname, pathname) === "not_found") {
+  const { pathname, search } = request.nextUrl;
+  // The Host header as the visitor sent it (nextUrl.hostname can be the server's own name).
+  const host = (request.headers.get("host") ?? "").replace(/:\d+$/, "");
+  if (routeFor(appMode(), process.env.ADMIN_HOST, host, pathname) === "not_found") {
     return new NextResponse("Not found", { status: 404, headers: { "Cache-Control": "no-store" } });
   }
   if (pathname !== "/admin" && !pathname.startsWith("/admin/")) return NextResponse.next();
