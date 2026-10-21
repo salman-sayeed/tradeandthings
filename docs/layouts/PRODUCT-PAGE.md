@@ -1,6 +1,6 @@
 # Product Page
 
-Last updated: 2026-10-14. Route `/product/[slug]`. Read `CLAUDE.md`, `docs/SPEC.md`, `docs/DESIGN-TOKENS.md` and `docs/SKU.md` first. The size selector and size chart are shared with the popup in `PRODUCT-CARD.md`. Source: the owner's layout notes plus decisions from discussion.
+Last updated: 2026-10-21. Route `/product/[slug]`. Read `CLAUDE.md`, `docs/SPEC.md`, `docs/DESIGN-TOKENS.md` and `docs/SKU.md` first. The size selector and size chart are shared with the popup in `PRODUCT-CARD.md`. Source: the owner's layout notes plus decisions from discussion.
 
 ## 1. Component tree
 
@@ -23,9 +23,10 @@ features/catalog/components/product/
   RelatedProducts.tsx        server. "You may also like"
 features/catalog/server/
   getProduct.ts, getRelatedProducts.ts, getVariantStock.ts   (stock lookup is shared with the popup)
+  productRoute.ts            static params (50 best sellers), metadata, load or 404
 features/catalog/lib/
-  buildWhatsAppLink.ts, buildProductJsonLd.ts
-app/(shop)/product/[slug]/not-found.tsx   "no longer available" page
+  buildWhatsAppLink.ts, buildProductJsonLd.ts, parseDescription.ts
+app/(shop)/product/[slug]/not-found.tsx   "no longer available" page (ProductUnavailable)
 ```
 `PurchasePanel` is the only client component that needs live data. Everything else is server-rendered and cached.
 
@@ -127,10 +128,10 @@ Top to bottom:
 | 1 | **Add to cart** (bag icon) | **Buy now** (cart icon) |
 | 2 | **Order on WhatsApp** (WhatsApp icon) | **Call for order** (phone icon) |
 
-Styles (tokens): Add to cart is the primary button (green, dark text). Buy now is a dark button (`--color-text` background, `--color-on-dark` text, 13.98:1). WhatsApp and Call are outline buttons. Icons use `currentColor`. Do not put white text on green or on WhatsApp's own green (fails contrast).
+Icons: lucide `ShoppingBag`, `ShoppingCart`, `MessageCircle` (no WhatsApp logo: CLAUDE.md rule 13 allows react-icons only for the five social icons), `Phone`. Styles (tokens): Add to cart is the primary button (green, dark text). Buy now is a dark button (`--color-text` background, `--color-on-dark` text, 13.98:1). WhatsApp and Call are outline buttons. Icons use `currentColor`. Do not put white text on green or on WhatsApp's own green (fails contrast).
 
 - **Add to cart:** adds the selected variant with the chosen quantity, updates the navbar badge, shows the toast "Added to cart" with a **View cart** button that opens the cart drawer (`docs/layouts/CART.md`). Stays on the page.
-- **Buy now:** goes to `/checkout` with only this item and quantity. The existing cart is untouched.
+- **Buy now:** goes to `/checkout?buy=<variantId>&qty=<n>` (`qty` left out when 1) with only this item and quantity. The existing cart is untouched.
 - **Order on WhatsApp:** opens `https://wa.me/<number>?text=<message>` in a new tab with `rel="noopener noreferrer"`. This is a free click-to-chat link; the customer reads the message and presses Send. The number comes from `config/site.ts` (digits only with country code, `8801XXXXXXXXX`). The message is built by `buildWhatsAppLink.ts`:
 
 ```
@@ -184,12 +185,13 @@ Reviews are out of scope for the first launch.
 - **H1:** the product name. **Title:** `<name> | Trade & Things`. **Meta description:** the SEO field if set, otherwise the first 155 characters of the description, otherwise a sentence built from name, category and brand.
 - **Product JSON-LD:** name, up to 5 image URLs (1200 px), description (plain text, up to 500 characters), `sku` (the product code), `brand` if present, and one `Offer` with price, `priceCurrency: "BDT"`, `availability` (InStock or OutOfStock), `itemCondition: NewCondition` and the canonical URL. **BreadcrumbList JSON-LD** too.
 - Canonical URL is `/product/<slug>`. Open Graph image is image 1.
-- **Removed products** (soft-deleted) render the route's `not-found.tsx`: "This product is no longer available" with links to the home page and the product's former category. The status is 404.
+- **Removed products** (soft-deleted) render the route's `not-found.tsx`: "This product is no longer available" with links to the home page and the top-level categories. The status is 404. (Shoppers' database access hides removed products, so the former category cannot be looked up without a new database function.)
 - **Meta Pixel and GA events**, loaded after the page is interactive:
   - `ViewContent` (GA: `view_item`) on page load, with the product code, `content_type: "product_group"`, value and currency BDT.
   - `AddToCart` (`add_to_cart`) when a variant is added, with the variant SKU and `content_type: "product"`.
   - A custom `Contact` event when WhatsApp or Call is pressed.
   - Check the exact fields against Meta's current documentation when the catalog is set up.
+  - Not built yet: Pixel and GA are not loaded anywhere. Add these events in the analytics task.
 
 ## 12. States
 

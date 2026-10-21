@@ -87,6 +87,45 @@ begin
   end loop;
 end $$;
 
+-- Twelve casual shirts so Men has more than one page (Load more, filters, sorting); every
+-- third one is sold out. Style numbers 101 to 112 of Casual Shirt (CSH).
+do $$
+declare
+  v_cat bigint := (select c.id from public.categories c join public.categories t on t.id = c.parent_id
+                   where t.code = 'MN' and c.code = 'CSH');
+  v_prod bigint;
+  v_var bigint;
+  v_label text;
+  v_colours text[] := array['BLK','WHT','BLU','SKY','GRN','OLV','GRY','BGE','MRN','YLW','PRP','CRM'];
+  v_names text[] := array['Black','White','Blue','Sky Blue','Green','Olive','Grey','Beige','Maroon','Yellow','Purple','Cream'];
+begin
+  perform set_config('app.maintained_write', 'on', true);
+  for i in 1..12 loop
+    insert into public.products (category_id, colour_code, size_set, style_number, name, slug, description, price, old_price, created_at)
+    values (v_cat, v_colours[i], 'LETTER', 100 + i, 'Casual Shirt - ' || v_names[i],
+            'casual-shirt-' || lower(replace(v_names[i], ' ', '-')), E'Development product.\n\nSecond paragraph.',
+            900 + i * 100, case when i % 4 = 0 then 1000 + i * 150 end, now() - make_interval(days => i))
+    returning id into v_prod;
+    insert into public.product_images (product_id, position, url_400, url_800, url_1200, alt)
+    select v_prod, pos,
+           'https://placehold.co/400x500/webp?text=CSH-' || i || '-' || pos,
+           'https://placehold.co/800x1000/webp?text=CSH-' || i || '-' || pos,
+           'https://placehold.co/1200x1500/webp?text=CSH-' || i || '-' || pos,
+           'Casual Shirt - ' || v_names[i]
+    from generate_series(1, 2) pos;
+    foreach v_label in array array['S','M','L','XL'] loop
+      insert into public.variants (product_id, size_label, sort_order)
+      values (v_prod, v_label, (select sort_order from public.size_labels where size_set = 'LETTER' and label = v_label))
+      returning id into v_var;
+      if i % 3 <> 0 and not (v_label = 'XL' and i % 2 = 0) then
+        perform private.apply_stock(v_var, 'stock_in', i % 5 + 1, i % 5 + 1, 'Dev seed',
+                                    (select id from public.consignments where number = 'DEV-001'), null);
+        perform set_config('app.maintained_write', 'on', true);
+      end if;
+    end loop;
+  end loop;
+end $$;
+
 update public.style_counters set last_number = 110;
 insert into public.style_counters (category_id, last_number)
 select distinct category_id, 120 from public.products on conflict (category_id) do nothing;
@@ -97,6 +136,11 @@ insert into public.filter_options (group_id, label, slug, sort_order)
 select g.id, o.label, o.slug, o.n from public.filter_groups g,
   (values ('Classic Polo','classic-polo',1), ('Striped Polo','striped-polo',2)) o(label, slug, n)
 where g.slug = 'style';
+
+-- Tag the two polos so the Polo Tshirt page shows its Style filter
+insert into public.product_filter_options (product_id, option_id)
+select p.id, o.id from public.products p, public.filter_options o
+where (p.slug = 'polo-t-shirt-navy' and o.slug = 'classic-polo') or (p.slug = 'polo-t-shirt-red' and o.slug = 'striped-polo');
 
 insert into public.hero_slides (desktop_image_url, mobile_image_url, alt, link_url, sort_order) values
   ('https://placehold.co/1920x800/webp?text=Hero+1', 'https://placehold.co/900x1125/webp?text=Hero+1', 'Dev hero 1', '/men', 1),
