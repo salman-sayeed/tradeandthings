@@ -641,6 +641,20 @@ isOneToOne: false
       referencedColumns: ["user_id"]
     }
                   ]
+                },"rate_limit_hits": {
+                  Row: {
+                    "at": string,"bucket": string,"id": number,"key": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "at"?: string,"bucket": string,"id"?: never,"key": string
+                  }
+                  Update: {
+                    "at"?: string,"bucket"?: string,"id"?: never,"key"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"reserved_slugs": {
                   Row: {
                     "slug": string
@@ -915,6 +929,9 @@ isOneToOne: false
                            },
 "quote_order":
 { Args: { "p_area_id"?: number,"p_coupon_code"?: string,"p_district_id"?: number,"p_items": Json,"p_phone"?: string }; Returns: Json
+                           },
+"rate_limit_hit":
+{ Args: { "p_bucket": string,"p_key": string }; Returns: boolean
                            },
 "record_payment":
 { Args: { "p_amount": number,"p_method": string,"p_note"?: string,"p_order_id": number,"p_reference"?: string }; Returns: undefined

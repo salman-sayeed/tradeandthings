@@ -11,6 +11,8 @@ export const SETTINGS: SettingSpec[] = [
   { key: "checkout.max_orders_per_phone_per_day", label: "Orders per phone per day", help: "Website orders one phone number may place in 24 hours.", min: 1, max: 100, kind: "number" },
   { key: "checkout.max_orders_per_ip_per_day", label: "Orders per IP per day", help: "Website orders one internet address may place in 24 hours.", min: 1, max: 500, kind: "number" },
   { key: "orders.lookup_attempts_per_10min", label: "Order lookups per IP in 10 minutes", help: "Track-order attempts before the visitor has to wait.", min: 1, max: 100, kind: "number" },
+  { key: "checkout.coupon_attempts_per_10min", label: "Coupon tries per IP in 10 minutes", help: "Coupon Apply attempts before the visitor has to wait (stops code guessing).", min: 1, max: 100, kind: "number" },
+  { key: "orders.payment_submits_per_10min", label: "Payment submissions per IP in 10 minutes", help: "TrxID submissions from the order page before the visitor has to wait.", min: 1, max: 100, kind: "number" },
   { key: "orders.unpaid_expiry_hours", label: "Unpaid order expiry (hours)", help: "bKash and bank orders not paid in this time are cancelled and their stock released.", min: 1, max: 168, kind: "number" },
   { key: "checkout.low_stock_threshold", label: "Low-stock threshold", help: "At or below this, the shop shows \"Only N left\" and the stock screen lists the size.", min: 0, max: 100, kind: "number" },
   { key: "checkout.max_qty_per_line", label: "Maximum quantity per item", help: "Most of one size a customer can order at once.", min: 1, max: 100, kind: "number" },
