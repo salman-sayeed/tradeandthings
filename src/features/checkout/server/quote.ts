@@ -24,7 +24,7 @@ const quoteSchema = z.object({
   discount: z.number().int(),
   total: z.number().int(),
   coupon: z
-    .object({ code: z.string(), valid: z.boolean(), message: z.string() })
+    .object({ code: z.string(), valid: z.boolean(), message: z.string(), min_order: z.number().int().optional() })
     .nullable(),
   problems: z.array(z.object({ variant_id: z.coerce.string(), problem: z.string() })),
 });

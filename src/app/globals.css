@@ -68,6 +68,13 @@ dialog::backdrop {
   .drawer-in[open] { animation: none; }
 }
 
+/* A page's sticky bottom bar (checkout total bar, below 1024 px): floating buttons sit above it */
+@media (max-width: 1023px) {
+  :root:has(.bottom-bar) {
+    --bottom-bar-h: 72px;
+  }
+}
+
 /* Horizontal scrollers without a visible scrollbar (hero, category strip) */
 .no-scrollbar {
   scrollbar-width: none;

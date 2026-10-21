@@ -150,3 +150,10 @@ History only. **Do not read this to build anything**: the current decisions are 
 
 ## 2026-10-21: districts and areas
 - Migration `..._districts_areas`: 64 districts and 545 upazilas/thanas as production data. Districts and upazilas from `bangladesh-geojson` (MIT); Dhaka also gets the 50 Dhaka Metropolitan Police thanas (the dataset's `dhaka-city.json` is localities, not thanas, so it is not used). No zone mappings: Admins tick the Inside Dhaka city thanas in `/admin/delivery`, matching the courier's list.
+
+## 2026-10-21: cart drawer, checkout, order page
+- Cart drawer, `/checkout`, `/order/[number]` and `/track-order` built from CART.md, CHECKOUT.md and TRACK-ORDER.md (Phase 1, guest only).
+- The cart drawer's live data uses `quote_order`, the same calculation as checkout.
+- Migration `..._rate_limits`: per-IP limits without a paid service. Coupon and order lookup count only failed tries (customers share mobile-network IPs); payment submissions count every try. New settings on the admin Settings screen.
+- Turnstile widget, `verifyTurnstile` and `clientIp` moved to shared places (`components/ui`, `lib`) for admin login and checkout.
+- Not built yet: order confirmation email (waits for Brevo) and the Meta/GA events (wait for the pixel setup).

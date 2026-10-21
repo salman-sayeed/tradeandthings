@@ -23,8 +23,11 @@ src/features/checkout/
     quote.ts                 prices, delivery, coupon -> totals (used by preview AND placing)
     placeOrder.ts            validates, runs checks, calls the place_order RPC
     antiFraud.ts             rules in section 9
-    deliveryZones.ts
-    coupons.ts
+    deliveryZones.ts         districts; areas of one district (server action)
+    coupons.ts               per-IP limit on wrong codes
+    getCheckoutQuote.ts      the preview for /api/checkout/quote
+    getCheckoutSettings.ts   enabled payment methods, Turnstile switch
+    orderErrors.ts           place_order error codes -> messages
   schemas.ts                 Zod: shipping form, place-order input (shared client and server)
   README.md
 src/app/(shop)/checkout/page.tsx    thin, dynamic, noindex
@@ -143,7 +146,7 @@ Launch scope: **one coupon per order**, typed into the box and checked with Appl
 - The discount applies to the **subtotal only**, never to delivery.
 - Validated on the server when Apply is clicked **and again when the order is placed**. The browser only shows the result.
 - A use is counted when the order is placed and given back when the order is cancelled.
-- Apply attempts are rate limited per IP, so codes cannot be guessed.
+- Wrong codes are rate limited per IP (10 unknown or expired codes per 10 minutes, a setting), so codes cannot be guessed. A valid code never counts, so changing quantity or area with a coupon applied is never limited.
 - Messages: "Coupon applied", "Invalid or expired coupon", "Minimum order ৳X required".
 - Admin screen: create, edit, disable coupons (Admin and System Admin). Gift vouchers are dropped.
 
@@ -164,7 +167,7 @@ One summary for every method: **Subtotal, Delivery charge, Coupon discount (only
 3. Call one Postgres function, `place_order(...)` (`supabase/README.md`), which in a **single transaction**: returns the existing order for a repeated idempotency key, checks the blocklist and the per-phone and per-IP limits, recomputes prices, delivery and coupon with `quote_order` (never trusting the browser; a different `expected_total` raises `price_changed`), finds or creates the staff-only customer record, generates the order number, creates the order and its items (copying name, size, SKU and price), takes the stock atomically, records the coupon use and the first status-history row, and returns the order number.
 4. The on-screen preview (`server/quote.ts`) calls the same `quote_order` function, so preview and order can never disagree.
 5. Map the function's error code to a message (list in `supabase/README.md`).
-6. Send the order confirmation email only if the customer gave an email (Brevo SMTP, `SPEC.md` section 16).
+6. Send the order confirmation email only if the customer gave an email (Brevo SMTP, `SPEC.md` section 16). **Not built yet (Oct 21):** waits for the Brevo setup in `SPEC.md` section 18.
 7. Staff alert: `after(() => notifyNewOrder(orderNumber))` from `src/features/admin/alerts/server/push.ts` (`ADMIN.md` section 4.2). `after()` runs once the response is sent, so checkout never waits for the push; a duplicate (idempotent) result sends nothing.
 
 **Order number:** `TT-` plus 12 digits, e.g. `TT-482916037524`.
@@ -176,7 +179,7 @@ One summary for every method: **Subtotal, Delivery charge, Coupon discount (only
 
 | Layer | Rule |
 | --- | --- |
-| Turnstile | Invisible challenge on Place Order, verified server-side. Test it in the Facebook and Instagram in-app browsers as soon as Place Order works (`SPEC.md` sections 3 and 18) |
+| Turnstile | Invisible challenge on Place Order, verified server-side. A failed check stops the order. With the emergency setting `checkout.turnstile_enabled` off, orders go through marked Unverified (the in-app browser fallback is still open, `SPEC.md` section 18). Test it in the Facebook and Instagram in-app browsers as soon as Place Order works (`SPEC.md` sections 3 and 18) |
 | Honeypot | Hidden form field that humans never fill. Filled means reject silently |
 | Minimum fill time | Submissions faster than 3 seconds after the form loaded are rejected |
 | Validation | Strict Zod rules (section 4). Server recalculates everything |
@@ -190,7 +193,7 @@ One summary for every method: **Subtotal, Delivery charge, Coupon discount (only
 - **No device fingerprinting and no device-ID cookie** (decided). Do not add fingerprinting libraries.
 - Order data (name, phone, address) is only written by `place_order`; there is no public insert policy on the tables.
 
-**Meta Pixel and Google Analytics:**
+**Meta Pixel and Google Analytics** (not wired yet, Oct 21: added with the pixel and its Content-Security-Policy):
 - `InitiateCheckout` fires when `/checkout` opens with items.
 - `Purchase` fires **once, on the order page, only after the server created the order** (never on button click). Use the order number as the event id so it is not counted twice, and keep a per-order flag in localStorage so refreshing does not repeat it. Value and currency come from the saved order.
 - Never send raw phone or email in custom events.
