@@ -42,6 +42,7 @@ First System Admin: locally `npm run dev:admin` (from `.env.local`). Production:
 | `..._admin_scope` | Admins write payment_methods and settings (`system_only` dropped); `staff.sessions_revoked_at` | `log_out_staff`, `log_out_all_staff` (System Admin): delete Supabase sessions, set the time; `private.has_role` refuses tokens with `iat` at or before it |
 | `..._order_admin` | push_subscriptions (staff's alert devices; own rows only), view customer_stats (security_invoker), audit triggers on orders.admin_note and customers.note | `save_push_subscription` (admin) |
 | `..._product_admin` | Storage bucket `product-images` (public read by URL, WebP only, 256 KB; admin aal2 uploads and deletes under `products/<id>/<400\|800\|1200>.webp` or `size-charts/<id>/full.webp`) | `admin_save_product` (admin): the product form's one save, in one transaction (next_style_number, variants, images, filters, opening stock via adjust_stock). Image URLs must be files in this bucket under the `storage.product_images_url` setting; slug is the name, plus the product code only when taken |
+| `..._districts_areas` | rows only: 64 districts, 545 upazilas/thanas (Dhaka: 5 upazilas + 50 city thanas). Source and license in the file. No zone mappings (Admins tick city thanas) | |
 | `..._admin_settings` | Audit triggers on filter_groups, filter_options, category_size_sets; image paths also `content/<id>/<hero-desktop\|hero-mobile\|card\|logo>.webp` | `staff_mfa_status`, `reset_staff_mfa` (clears factors and sessions, not your own), `record_staff_email` (invite or reset sent) (System Admin) |
 
 ## Error codes the app maps to messages
@@ -56,5 +57,6 @@ Admin functions: `not_authorized`, `staff_not_found`, `cannot_reset_self`, `inva
 `tests/database/04_product_admin.test.sql`: image bucket rules (who uploads and deletes, limits) and `admin_save_product`.
 `tests/database/06_order_admin.test.sql`: push devices (own only, moves between staff, 2FA), customer figures, note audit.
 `tests/database/07_admin_settings.test.sql`: content image paths, filter edits audited, 2FA status and reset.
+`tests/database/08_districts.test.sql`: 64 districts, every district has areas, Dhaka thanas present, shoppers can read them.
 `tests/database/05_staff_logout.test.sql`: log out one or all staff, old tokens refused, new logins work.
 Concurrency (two buyers, last unit) was checked by hand with two sessions: the second gets `out_of_stock`.

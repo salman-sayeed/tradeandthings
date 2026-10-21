@@ -147,3 +147,6 @@ History only. **Do not read this to build anything**: the current decisions are 
 | --- | --- | --- |
 | Deployment | One Vercel project | One repo, two Vercel projects: shop on the main domain, admin on its own subdomain (`APP_MODE`, `ADMIN_HOST`); separate cookies, deploys and firewall; no extra cost (SPEC section 4) |
 | Repos | One | Still one (shared database, migrations and code); revisit when the ERP starts or for split access |
+
+## 2026-10-21: districts and areas
+- Migration `..._districts_areas`: 64 districts and 545 upazilas/thanas as production data. Districts and upazilas from `bangladesh-geojson` (MIT); Dhaka also gets the 50 Dhaka Metropolitan Police thanas (the dataset's `dhaka-city.json` is localities, not thanas, so it is not used). No zone mappings: Admins tick the Inside Dhaka city thanas in `/admin/delivery`, matching the courier's list.
