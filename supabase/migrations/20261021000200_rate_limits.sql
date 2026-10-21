@@ -1,6 +1,7 @@
 -- Per-IP rate limits for the shop's public endpoints, without a paid service (no Redis):
--- coupon Apply (CHECKOUT.md 7), order lookup (TRACK-ORDER.md 2) and payment submissions
--- (TRACK-ORDER.md 5). Order limits per phone and IP stay inside place_order.
+-- checkout quotes that carry a coupon code (stops code guessing, CHECKOUT.md 7), order lookup
+-- (TRACK-ORDER.md 2) and payment submissions (TRACK-ORDER.md 5). Order limits per phone and IP
+-- stay inside place_order.
 
 create table public.rate_limit_hits (
   id     bigint generated always as identity primary key,
@@ -12,7 +13,7 @@ create index rate_limit_hits_idx on public.rate_limit_hits (bucket, key, at desc
 alter table public.rate_limit_hits enable row level security;  -- no policies: server only
 
 insert into public.settings (key, value, description, is_public) values
-  ('checkout.coupon_attempts_per_10min', '10', 'Coupon Apply attempts allowed per IP in 10 minutes', false),
+  ('checkout.coupon_attempts_per_10min', '20', 'Checkout quotes carrying a coupon code allowed per IP in 10 minutes', false),
   ('orders.payment_submits_per_10min',   '5',  'Payment (TrxID) submissions allowed per IP in 10 minutes', false)
 on conflict (key) do nothing;
 
@@ -23,7 +24,7 @@ returns boolean language plpgsql volatile security definer set search_path = '' 
 declare
   v_key text := left(coalesce(nullif(trim(p_key), ''), 'unknown'), 64);
   v_max int := case p_bucket
-    when 'coupon'       then private.setting_int('checkout.coupon_attempts_per_10min', 10)
+    when 'coupon'       then private.setting_int('checkout.coupon_attempts_per_10min', 20)
     when 'order_lookup' then private.setting_int('orders.lookup_attempts_per_10min', 10)
     when 'payment'      then private.setting_int('orders.payment_submits_per_10min', 5) end;
 begin

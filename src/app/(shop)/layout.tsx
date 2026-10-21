@@ -1,3 +1,4 @@
+import { CartDrawerHost } from "@/features/cart/components/CartDrawerHost";
 import { CartSync } from "@/features/cart/components/CartSync";
 import { CartToastHost } from "@/features/cart/components/CartToastHost";
 import { FloatingCart } from "@/features/layout/components/FloatingCart";
@@ -16,6 +17,7 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
       <FloatingCart />
       <ScrollToTop />
       <CartToastHost />
+      <CartDrawerHost />
       <CartSync />
     </>
   );

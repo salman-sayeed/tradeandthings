@@ -2,7 +2,7 @@
 
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import { addLine, cleanLines } from "./cart-lines";
+import { addLine, cleanLines, restoreLine, setLineQty } from "./cart-lines";
 import type { CartItem } from "./schemas";
 
 type CartState = {
@@ -10,6 +10,12 @@ type CartState = {
   /** false until localStorage has been read (after the page loads): badges reserve their space */
   hydrated: boolean;
   add: (variantId: string) => void;
+  setQty: (variantId: string, qty: number) => void;
+  /** Removes a line and returns it with its position, for Undo */
+  remove: (variantId: string) => { item: CartItem; index: number } | null;
+  restore: (item: CartItem, index: number) => void;
+  /** After an order: drop the lines that were ordered (CHECKOUT.md section 8) */
+  removeMany: (variantIds: string[]) => void;
 };
 
 /**
@@ -19,10 +25,20 @@ type CartState = {
  */
 export const useCart = create<CartState>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       items: [],
       hydrated: false,
       add: (variantId) => set((state) => ({ items: addLine(state.items, variantId, Date.now()) })),
+      setQty: (variantId, qty) => set((state) => ({ items: setLineQty(state.items, variantId, qty) })),
+      remove: (variantId) => {
+        const items = get().items;
+        const index = items.findIndex((i) => i.variantId === variantId);
+        if (index < 0) return null;
+        set({ items: items.filter((i) => i.variantId !== variantId) });
+        return { item: items[index]!, index };
+      },
+      restore: (item, index) => set((state) => ({ items: restoreLine(state.items, item, index) })),
+      removeMany: (variantIds) => set((state) => ({ items: state.items.filter((i) => !variantIds.includes(i.variantId)) })),
     }),
     {
       name: "tt-cart",
@@ -42,7 +58,7 @@ export const useCart = create<CartState>()(
 type AddedToast = { id: number; name: string; imageSrc: string };
 
 type CartUiState = {
-  /** The cart drawer (CART.md). Built in its own task; until then opening only sets this flag. */
+  /** The cart drawer (CART.md). CartDrawerHost loads the drawer the first time this is true. */
   drawerOpen: boolean;
   openCart: () => void;
   closeCart: () => void;
