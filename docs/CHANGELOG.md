@@ -180,3 +180,6 @@ History only. **Do not read this to build anything**: the current decisions are 
 - Migration `..._rate_limits`: per-IP limits without a paid service. Coupon and order lookup count only failed tries (customers share mobile-network IPs); payment submissions count every try. New settings on the admin Settings screen.
 - Turnstile widget, `verifyTurnstile` and `clientIp` moved to shared places (`components/ui`, `lib`) for admin login and checkout.
 - Not built yet: order confirmation email (waits for Brevo) and the Meta/GA events (wait for the pixel setup).
+
+## 2026-10-22: table grants for hosted Supabase
+- First Vercel deploy failed: the hosted project gives `anon`, `authenticated` and `service_role` no table or sequence privileges by default (the local CLI still does), so every query was "permission denied". Migration `..._api_role_grants` grants them explicitly, repeats the earlier revokes, and sets default privileges for later tables. RLS still decides access.

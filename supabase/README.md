@@ -6,6 +6,7 @@ Read this before opening any SQL file. Decisions: `docs/SPEC.md` sections 4, 5, 
 - All SQL lives here. `migrations/` run in filename order and are **never edited after merge**: change the schema with a new migration. No ORM; no changes in the Supabase dashboard.
 - `seed.sql` is development data only (`supabase db reset`). Data production needs (categories, size sets, zones, payment methods, settings) is in `migrations/..._reference_data.sql`.
 - RLS is on for every table. Functions are **not callable** unless a migration grants them (default revoked in `..._foundation.sql`); test `01_access` lists what a shopper can call.
+- Table and sequence privileges for `anon`, `authenticated` and `service_role` are granted in migrations (`..._api_role_grants.sql`), not left to Supabase defaults: hosted projects no longer grant them, the local CLI still does. A new migration that narrows a table's grants must also hold after that file's default privileges.
 - Stock, `products.in_stock` and `products.units_sold` change **only** through the functions below. Orders change **only** through `place_order` and `set_order_status`. The ERP uses the same functions.
 - Every admin permission needs an active `staff` row, a role, a **2FA session** (`aal2`), and a token issued after the person's last forced logout (`staff.sessions_revoked_at`).
 
