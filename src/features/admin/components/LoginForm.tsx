@@ -3,7 +3,7 @@
 import { useActionState, useCallback, useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import type { FormState } from "../schemas";
-import { Turnstile } from "./Turnstile";
+import { Turnstile } from "@/components/ui/Turnstile";
 
 type Props = {
   action: (prev: FormState, formData: FormData) => Promise<FormState>;
