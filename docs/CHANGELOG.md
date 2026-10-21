@@ -2,6 +2,19 @@
 
 History only. **Do not read this to build anything**: the current decisions are in `docs/SPEC.md` and the layout files. Add a dated section here whenever a decision changes, in the same commit as the doc change. Newest first is not required; dates are in the headings.
 
+## 2026-10-21: deployment, Turnstile and Brevo timing
+
+| Topic | Before | Now |
+| --- | --- | --- |
+| Admin address | Example `admin.tradeandthings.com` | `sysadmin.tradeandthings.com` in `ADMIN_HOST`; shop 404s admin paths, admin redirects shop paths to `/admin` (SPEC 4) |
+| Cache after admin edits | `revalidateTag` in the admin action | Also `POST /api/revalidate` on the shop with `REVALIDATE_SECRET`: the two projects have separate caches (SPEC 4) |
+| Links in staff emails and push | Relative or `{{ .SiteURL }}` | The admin address (`adminUrl()`, `{{ .RedirectTo }}`) (SPEC 4, ADMIN.md 4.12) |
+| Preview deployments | Built for every branch | Skipped by the Ignored Build Step: one database, previews must never use it (SPEC 4, CLAUDE.md) |
+| Expire-unpaid cron | `POST`, Pro inclusion unconfirmed | `GET` (what Vercel crons send), admin project only, `CRON_SECRET` (ADMIN.md 6) |
+| Turnstile | Admin login and checkout; checkout off = emergency, orders flagged Unverified | Admin login only. Checkout off by default (migration `20261021000300`), no script loaded, orders not flagged; shop builds without keys (SPEC 6, CHECKOUT.md 9) |
+| Brevo | Before launch | About a week after launch. Until then staff are created in the Supabase dashboard + `make_staff`; invite and reset emails unused (SPEC 16, ADMIN.md 2 and 4.12) |
+| Deployment steps | Not written | `docs/DEPLOY.md` |
+
 ## 2026-10-16: admin panel layout and settings screens
 
 | Topic | Before | Now |

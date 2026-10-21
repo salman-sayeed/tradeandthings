@@ -1,6 +1,7 @@
 "use server";
 
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidatePath } from "next/cache";
+import { expireShopTags } from "@/lib/shop-cache";
 import { createSessionClient } from "@/lib/supabase/server";
 import { requireStaff } from "../../server/session";
 import { orderNoteSchema, recordPaymentSchema, returnLines, reviewPaymentSchema, statusChangeSchema } from "../schemas";
@@ -50,7 +51,7 @@ export async function changeOrderStatus(_prev: Result, formData: FormData): Prom
   });
   if (error) return { error: errorMessage(error.message) };
   // Cancels and returns put stock back, which changes in-stock badges in the shop.
-  if (s.status === "cancelled" || s.status === "returned") revalidateTag("products", { expire: 0 });
+  if (s.status === "cancelled" || s.status === "returned") expireShopTags(["products"]);
   refresh();
   return { error: null, done: `Order is now ${statusLabel(s.status)}.` };
 }

@@ -163,11 +163,11 @@ One summary for every method: **Subtotal, Delivery charge, Coupon discount (only
 
 **`placeOrder` does this in order:**
 1. Validate the input with Zod. Reject honeypot or too-fast submissions (below).
-2. Verify the Cloudflare Turnstile token (invisible mode) with Cloudflare, server-side.
+2. Only when `checkout.turnstile_enabled` is on (off by default, decided Oct 21): verify the Cloudflare Turnstile token (invisible mode) with Cloudflare, server-side.
 3. Call one Postgres function, `place_order(...)` (`supabase/README.md`), which in a **single transaction**: returns the existing order for a repeated idempotency key, checks the blocklist and the per-phone and per-IP limits, recomputes prices, delivery and coupon with `quote_order` (never trusting the browser; a different `expected_total` raises `price_changed`), finds or creates the staff-only customer record, generates the order number, creates the order and its items (copying name, size, SKU and price), takes the stock atomically, records the coupon use and the first status-history row, and returns the order number.
 4. The on-screen preview (`server/quote.ts`) calls the same `quote_order` function, so preview and order can never disagree.
 5. Map the function's error code to a message (list in `supabase/README.md`).
-6. Send the order confirmation email only if the customer gave an email (Brevo SMTP, `SPEC.md` section 16). **Not built yet (Oct 21):** waits for the Brevo setup in `SPEC.md` section 18.
+6. Send the order confirmation email only if the customer gave an email (Brevo SMTP, `SPEC.md` section 16). **Not built yet (Oct 21):** Brevo comes about a week after launch (`SPEC.md` section 16).
 7. Staff alert: `after(() => notifyNewOrder(orderNumber))` from `src/features/admin/alerts/server/push.ts` (`ADMIN.md` section 4.2). `after()` runs once the response is sent, so checkout never waits for the push; a duplicate (idempotent) result sends nothing.
 
 **Order number:** `TT-` plus 12 digits, e.g. `TT-482916037524`.
@@ -179,7 +179,7 @@ One summary for every method: **Subtotal, Delivery charge, Coupon discount (only
 
 | Layer | Rule |
 | --- | --- |
-| Turnstile | Invisible challenge on Place Order, verified server-side. A failed check stops the order. With the emergency setting `checkout.turnstile_enabled` off, orders go through marked Unverified (the in-app browser fallback is still open, `SPEC.md` section 18). Test it in the Facebook and Instagram in-app browsers as soon as Place Order works (`SPEC.md` sections 3 and 18) |
+| Turnstile | **Off by default (decided Oct 21):** Turnstile guards the admin login only. With `checkout.turnstile_enabled` off (migration `20261021000300`), the checkout page loads no Turnstile script, sends no token check and does not flag orders; the honeypot, fill time, limits and blocklist still apply. Staff can switch it on in Settings if bots appear; it then needs `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` in the shop project (without both it stays off), and a failed check stops the order. Test it in the Facebook and Instagram in-app browsers before relying on it (`SPEC.md` section 18) |
 | Honeypot | Hidden form field that humans never fill. Filled means reject silently |
 | Minimum fill time | Submissions faster than 3 seconds after the form loaded are rejected |
 | Validation | Strict Zod rules (section 4). Server recalculates everything |

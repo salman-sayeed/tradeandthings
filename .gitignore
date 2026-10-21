@@ -157,3 +157,6 @@ vite.config.ts.timestamp-*
 
 # Supabase Studio saved SQL snippets (local only)
 supabase/snippets/
+
+# Claude Code worktrees (local only)
+.claude/worktrees/

@@ -1,6 +1,7 @@
 import "server-only";
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidatePath } from "next/cache";
 import type { ShopCacheTag } from "@/lib/cached-query";
+import { expireShopTags } from "@/lib/shop-cache";
 import { createSessionClient } from "@/lib/supabase/server";
 import { storagePathOf } from "../products/image-url";
 import { IMAGE_BUCKET, IMAGE_URL_PREFIX } from "../products/schemas";
@@ -10,7 +11,7 @@ import { IMAGE_BUCKET, IMAGE_URL_PREFIX } from "../products/schemas";
 
 /** Expire the shop's cached reads now and refresh the admin screens. */
 export function refreshAfterSave(tags: ShopCacheTag[] = []) {
-  for (const tag of tags) revalidateTag(tag, { expire: 0 });
+  expireShopTags(tags);
   revalidatePath("/admin", "layout");
 }
 

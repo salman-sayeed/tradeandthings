@@ -11,8 +11,10 @@ Shared helpers. No JSX here. Database map: `supabase/README.md`.
 | `supabase/browser.ts` | `createBrowserSupabase()` | Client components needing live public data (live stock); admin image upload to a signed upload URL the server made | Any other write |
 
 ## Other files
-- `env.ts` / `env.server.ts`: environment variables validated at startup (Supabase, Turnstile). Secrets only in `env.server.ts`.
-- `turnstile.ts`: `verifyTurnstile(token, ip)` (server only; admin login and checkout). Widget: `components/ui/Turnstile.tsx`.
+- `env.ts` / `env.server.ts`: environment variables validated at startup (Supabase, Turnstile, VAPID, revalidate and cron secrets). Secrets only in `env.server.ts`. Full list per Vercel project: `docs/DEPLOY.md`.
+- `app-mode.ts`: `APP_MODE` / `ADMIN_HOST` rules for `src/proxy.ts` and `next.config.ts`, `adminUrl()` for links to the admin (pure, tested).
+- `shop-cache.ts`: `expireShopTags(tags)`, the only way admin code expires shop cache tags (also asks the shop's `/api/revalidate` from the admin project). `bearer.ts`: secret header check.
+- `turnstile.ts`: `verifyTurnstile(token, ip)` (server only; admin login, and checkout when its switch is on). Widget: `components/ui/Turnstile.tsx`.
 - `client-ip.ts`: `clientIp()` for server actions and route handlers (never layouts or cached pages).
 - `format-price.ts`: `formatPrice(1250)` -> `৳1,250`. The only price formatter.
 - `discount.ts`: `calculateDiscountPercent(price, oldPrice)`; never store or type a percent.

@@ -5,7 +5,7 @@ const VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 
 /** Server-side Turnstile check. Any error (network, timeout, bad token) counts as a failure. */
 export async function verifyTurnstile(token: string, ip: string | null): Promise<boolean> {
-  if (!token) return false;
+  if (!token || !serverEnv.TURNSTILE_SECRET_KEY) return false;
   const body = new URLSearchParams({ secret: serverEnv.TURNSTILE_SECRET_KEY, response: token });
   if (ip) body.set("remoteip", ip);
   try {

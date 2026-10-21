@@ -1,9 +1,9 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
-import { revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { expireShopTags } from "@/lib/shop-cache";
 import { createSessionClient } from "@/lib/supabase/server";
 import { requireStaff } from "../../server/session";
 import { CONTENT_FILES, storagePathOf } from "../image-url";
@@ -40,7 +40,7 @@ function saveErrorMessage(message: string, code: string | undefined): string {
 
 function revalidateShop() {
   // Shop pages cache catalog reads under this tag; expire now so the edit shows on the next visit.
-  revalidateTag("products", { expire: 0 });
+  expireShopTags(["products"]);
 }
 
 export async function saveProduct(input: ProductInput): Promise<SaveResult> {

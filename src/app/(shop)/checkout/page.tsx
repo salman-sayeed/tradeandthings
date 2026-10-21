@@ -29,7 +29,7 @@ export default async function Checkout({ searchParams }: PageProps<"/checkout">)
       <CheckoutPage
         districts={districts}
         paymentMethods={paymentMethods}
-        turnstileSiteKey={turnstileOn ? publicEnv.NEXT_PUBLIC_TURNSTILE_SITE_KEY : null}
+        turnstileSiteKey={turnstileOn ? (publicEnv.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? null) : null}
         buyVariantId={buyVariantId}
       />
     </>

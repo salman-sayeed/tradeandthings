@@ -1,5 +1,6 @@
 "use server";
 
+import { adminUrl } from "@/lib/app-mode";
 import { createServiceClient } from "@/lib/supabase/admin";
 import { createPublicClient } from "@/lib/supabase/public";
 import { createSessionClient } from "@/lib/supabase/server";
@@ -20,6 +21,9 @@ const ERRORS: Record<string, string> = {
 };
 
 const fields = (formData: FormData) => Object.fromEntries(formData);
+// Email links always open the admin address, whichever host sent them (SPEC section 4). The
+// templates (supabase/templates) build the link from it; Supabase Auth must allow this URL.
+const emailLinkTarget = () => adminUrl("/admin/login/set-password");
 
 /** Creates the Auth user, emails them a link to set a password, and makes them an Admin. */
 export async function inviteAdmin(_prev: FormResult, formData: FormData): Promise<FormResult> {
@@ -29,7 +33,7 @@ export async function inviteAdmin(_prev: FormResult, formData: FormData): Promis
   const { email, fullName } = parsed.data;
 
   const service = createServiceClient();
-  const { data, error } = await service.auth.admin.inviteUserByEmail(email, { data: { full_name: fullName } });
+  const { data, error } = await service.auth.admin.inviteUserByEmail(email, { data: { full_name: fullName }, redirectTo: emailLinkTarget() });
   if (error || !data.user) {
     return { error: error?.code === "email_exists" ? "That email already has an account. Ask the developers." : "Could not send the invite. Try again." };
   }
@@ -57,7 +61,7 @@ export async function sendPasswordReset(_prev: FormResult, formData: FormData): 
   if (!person) return { error: ERRORS.staff_not_found! };
   // A client without cookies, so the link is not tied to this browser (no PKCE code verifier).
   // The email links to /admin/login/set-password (supabase/templates/recovery.html).
-  const { error } = await createPublicClient().auth.resetPasswordForEmail(person.email);
+  const { error } = await createPublicClient().auth.resetPasswordForEmail(person.email, { redirectTo: emailLinkTarget() });
   if (error) return { error: "Could not send the reset link. Try again in a minute." };
   await supabase.rpc("record_staff_email", { p_user_id: parsed.data.userId, p_kind: "password_reset" });
   return { error: null, done: `Reset link sent to ${person.email}.` };

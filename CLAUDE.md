@@ -23,6 +23,7 @@ Read **only** what the task needs. Do not read whole folders or every doc "for c
 | Anything under `/admin` | `docs/ADMIN.md` (+ the layout doc it points to) | 5, 6 |
 | Images and upload | `docs/DESIGN-TOKENS.md` section 5 | 12 |
 | Visual styling pass | `docs/DESIGN-TOKENS.md`, the component's layout doc | 14 |
+| Deployment, env vars, domains | `docs/DEPLOY.md`, `src/lib/app-mode.ts` | 2, 4 |
 | Customer accounts (**Phase 2 only**) | `docs/layouts/AUTH.md` | 6 |
 
 `docs/CHANGELOG.md` is history only; never read it to build.
@@ -50,7 +51,7 @@ If a request conflicts with the docs, say so before writing code.
 - Work on one branch per task (`feat/navbar`, `feat/product-card`). Make a small commit after every working step. Merge into `main` only when it works and has been tested.
 - **Never run `git push --force`.** Pushes are approved by the developer.
 - **Never commit secrets.** `.env*` is in `.gitignore`. The Supabase `service_role` key lives only in Vercel environment variables (and a local `.env.local` that is ignored). Do not read it, print it or paste it into any file.
-- Vercel builds a preview for every branch. Previews use local or test data, never the production database.
+- Vercel builds production from `main` only: the Ignored Build Step skips previews (one database, and previews must never use it) and rebuilds only the project whose code changed (`docs/DEPLOY.md`). Test branches locally.
 - The GitHub repo is private. The Claude GitHub app is installed only so Claude can read the repo and open pull requests. **Do not add GitHub Actions workflows** or `@claude` Action setups: they run on API billing (a new cost). Use Claude Code in VS Code or the desktop app with local git.
 - Tag the launch build `v1.0-launch` so it can be rolled back to.
 

@@ -19,7 +19,7 @@ supabase status           # copy the API URL, Publishable key and Secret key int
 npm run dev               # http://localhost:3000, check http://localhost:3000/api/health
 ```
 
-The first System Admin locally: set `LOCAL_ADMIN_EMAIL` and `LOCAL_ADMIN_PASSWORD` in `.env.local`, then `npm run dev:admin` (run it again after `db:reset`, a lost authenticator or a local lockout; it refuses any non-local Supabase URL). Production: create the user in Studio > Authentication, then in the SQL editor
+The first System Admin locally: set `LOCAL_ADMIN_EMAIL` and `LOCAL_ADMIN_PASSWORD` in `.env.local`, then `npm run dev:admin` (run it again after `db:reset`, a lost authenticator or a local lockout; it refuses any non-local Supabase URL). Production: follow `docs/DEPLOY.md` (create the user in the Supabase dashboard > Authentication, then in the SQL editor)
 `select private.make_staff('you@example.com', 'Your Name', 'system_admin');`
 Then log in at http://localhost:3000/admin/login and scan the QR code with an authenticator app.
 
