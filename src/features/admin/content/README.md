@@ -1,7 +1,9 @@
 # admin/content
-Implements: docs/ADMIN.md 4.9, LANDING.md 2, 3, 5
-Routes: /admin/home
+Implements: docs/ADMIN.md 4.9, LANDING.md 2, 3, 5, CONTENT.md
+Routes: /admin/home, /admin/content
 Components: HeroSettingsForm, HeroSlideForm, HomeCardForm, BrandForm (server; images via ImageUploadField, kinds hero-desktop, hero-mobile, card, logo)
+Components: ContentPageForm (server) title, Markdown text, published; one per page in config/content-pages.ts
+Server: page-queries.ts -> getContentPages; page-actions.ts -> saveContentPage (upsert by slug, tag content)
 Server: queries.ts -> getHomeContent; actions.ts -> saveHeroSettings, saveHeroSlide/deleteHeroSlide, saveHomeCard/deleteHomeCard, saveBrand/deleteBrand
 Cache tags: slides and slider settings `hero`; home cards `categories`; brands `brands` and `products`
 Gotchas: only uploaded files in our bucket are accepted, so seed rows with placehold.co images must get new images before they can be saved. Replaced and deleted images are removed from Storage.

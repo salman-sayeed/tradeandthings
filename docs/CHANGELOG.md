@@ -183,3 +183,9 @@ History only. **Do not read this to build anything**: the current decisions are 
 
 ## 2026-10-22: table grants for hosted Supabase
 - First Vercel deploy failed: the hosted project gives `anon`, `authenticated` and `service_role` no table or sequence privileges by default (the local CLI still does), so every query was "permission denied". Migration `..._api_role_grants` grants them explicitly, repeats the earlier revokes, and sets default privileges for later tables. RLS still decides access.
+
+## 2026-10-22: content pages, Contact, SEO basics
+- **Decision change:** content page text moves from Markdown files in the repo (SPEC sections 4 and 13) to the `content_pages` table, edited at `/admin/content` for launch (ADMIN.md 4.9 had it "after launch"), so Admins change text without a deploy. Pages are ISR with the `content` tag; no row or unpublished is a 404.
+- New layout doc `docs/layouts/CONTENT.md` (content template and Contact). Markdown is a small subset parsed in our own code (no new dependency); raw HTML is never rendered and only `/`, `https://`, `mailto:` and `tel:` links are kept.
+- `/contact` reads only `config/site.ts`; no form.
+- SEO: Open Graph on home, category, product, content and Contact pages (default image drawn at build by `app/opengraph-image.tsx` from the tokens), `sitemap.xml`, `robots.txt` (disallow `/admin`, `/checkout`, `/order`). Product JSON-LD was already in place.

@@ -84,7 +84,7 @@ Trade & Things is a medium-large e-commerce website for a lifestyle brand in Ban
 | Search | Server-rendered or client | Postgres full-text search with pg_trgm. No external search service |
 | Cart, checkout, account | Dynamic / client | Never cached |
 | Admin panel | Dynamic / client | Behind role checks |
-| Content pages (About, Terms...) | Static | Text lives in Markdown files in the repo |
+| Content pages (About, Terms...) | ISR | Text lives in the `content_pages` table (Markdown), edited at `/admin/content`; tag `content` (decided Oct 22) |
 
 - **Caching:** Vercel's CDN plus ISR with tag-based on-demand revalidation. No Redis.
 - **Revalidate baseline: 120 to 300 seconds** as a safety net, plus instant on-demand revalidation when an admin edits through the website. The ERP's direct database writes show up within that window (later: a secured revalidate endpoint the ERP calls).
@@ -260,7 +260,7 @@ Source images are PNG. **Serve WebP, never the PNG.** Keep the original PNGs off
 
 ## 13. Pages and layout priority
 
-Category pages are **one template** fed by the category tree. Content pages are **one template** fed by Markdown files.
+Category pages are **one template** fed by the category tree. Content pages are **one template** fed by Markdown text from the database (`CONTENT.md`).
 
 | # | Page | Route | Layout status | Needed by |
 | --- | --- | --- | --- | --- |
@@ -276,8 +276,8 @@ Category pages are **one template** fed by the category tree. Content pages are 
 | 8 | Track order lookup (number + phone) | `/track-order` | **Done** (`TRACK-ORDER.md`) | |
 | 9 | My account (details, order list) | `/account` | **Phase 2.** Layout needed before Phase 2 starts | After launch |
 | 9a | Staff login and two-factor | `/admin/login`, `/admin/login/verify` | **Done** (`ADMIN.md`). Plain functional UI | |
-| 10 | Content template: About, Terms, Privacy, Return & Refund, Payment & Shipping, FAQ | `/about`, `/terms`, `/privacy`, `/return-refund`, `/payment-shipping`, `/faq` | AI proposes one simple layout | Any time |
-| 11 | Contact Us: phone, WhatsApp, address, email. **No contact form** (needs email sending, attracts spam) | `/contact` | AI proposes | Any time |
+| 10 | Content template: About, Terms, Privacy, Return & Refund, Payment & Shipping, FAQ | `/about`, `/terms`, `/privacy`, `/return-refund`, `/payment-shipping`, `/faq` | **Done** (`CONTENT.md`) | |
+| 11 | Contact Us: phone, WhatsApp, address, email. **No contact form** (needs email sending, attracts spam) | `/contact` | **Done** (`CONTENT.md`) | |
 | 12 | Search results (reuses the listing) | `/search?q=` | None | |
 | 13 | 404 and error pages | none | None | |
 | 14 | Admin screens | `/admin/...` | None, plain functional UI. Screen list in `ADMIN.md` | |
@@ -342,7 +342,7 @@ This plan has no slack. Check progress against it every evening and cut early (l
 
 Not decided. Ask the owner or wait for the layout.
 
-**Layouts still needed:** none for Phase 1. The account page (`/account`) is needed before Phase 2 starts. Content template and Contact page are proposed by the AI (section 13).
+**Layouts still needed:** none for Phase 1. The account page (`/account`) is needed before Phase 2 starts. Content template and Contact page: `CONTENT.md` (proposed by the AI, Oct 22).
 
 - [ ] **If checkout Turnstile is ever switched on** and fails in the Facebook or Instagram in-app browser: recommended fallback is to accept the order without the token, mark it "Unverified" for the confirmation call, and keep every other check. Not needed while it is off (section 6, decided Oct 21)
 

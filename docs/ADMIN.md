@@ -122,7 +122,7 @@ Name, slug (checked against the reserved list, `SPEC.md` section 7), parent (fix
 - **Home category cards:** label, image, target category, sort order, show on home (`LANDING.md` section 3).
 - **Brand logos:** name, logo, sort order, active (`LANDING.md` section 5).
 - Images go through the product image pipeline (resized to WebP in the browser, signed upload) into `content/<random>/<hero-desktop|hero-mobile|card|logo>.webp` at the sizes in `DESIGN-TOKENS.md` section 5; replaced files are deleted. Saves expire the `hero`, `categories` or `brands` cache tag.
-- **(after launch)** Content pages (About, FAQ, policies) edited here instead of in Markdown files.
+- **Content pages (`/admin/content`, decided Oct 22, for launch):** title, Markdown text and Published for About, Terms, Privacy, Return & Refund, Payment & Shipping and FAQ (`docs/layouts/CONTENT.md`). The first save creates the page; unpublished pages are a 404 on the shop. Saves are audited and expire the `content` tag.
 
 ### 4.10 Selling settings
 - **Delivery (`/admin/delivery`):** two zones, **Inside Dhaka city** and **Outside Dhaka city** (`CHECKOUT.md` section 5): charge and optional free-over amount per zone, and the list of Dhaka thanas that count as "city" (ticked from the Dhaka district's areas). Everything else, including the rest of Dhaka district, is Outside.
