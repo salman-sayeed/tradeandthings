@@ -24,7 +24,8 @@ type Props<R> = {
   caption: string;
   /** Header of the first column (the name) */
   titleLabel?: string;
-  title: (row: R) => { text: string; href?: string; meta?: React.ReactNode };
+  /** The name (links to the edit view), a muted line under it, and something small beside it (a copy button) */
+  title: (row: R) => { text: string; href?: string; meta?: React.ReactNode; extra?: React.ReactNode };
   thumbnail?: (row: R) => { src?: string | null } | null;
   badges?: (row: R) => StatusBadgeProps[];
   badgesLabel?: string;
@@ -70,11 +71,14 @@ export function DataList<R>({ rows, rowKey, caption, titleLabel = "Name", title,
     const t = title(row);
     return (
       <div className="flex min-w-0 flex-col">
-        {t.href ? (
-          <Link href={t.href} className={`font-medium hover:underline ${card ? "after:absolute after:inset-0" : ""}`}>{t.text}</Link>
-        ) : (
-          <span className="font-medium">{t.text}</span>
-        )}
+        <span className="flex items-center gap-1">
+          {t.href ? (
+            <Link href={t.href} className={`font-medium hover:underline ${card ? "after:absolute after:inset-0" : ""}`}>{t.text}</Link>
+          ) : (
+            <span className="font-medium">{t.text}</span>
+          )}
+          {t.extra ? <span className="relative z-10">{t.extra}</span> : null}
+        </span>
         {t.meta ? <span className="text-xs text-text-muted">{t.meta}</span> : null}
       </div>
     );

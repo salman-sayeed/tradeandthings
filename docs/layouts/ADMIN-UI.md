@@ -57,7 +57,7 @@ Calm, modern and dense enough for all-day work, in the spirit of current admin t
 | Products | `Package` | Audit log | `ScrollText` |
 | Stock | `Boxes` | | |
 
-`NavLink` gains `icon: LucideIcon`; nav.ts stays pure data so its tests still run in Node.
+`NavLink` gains `icon`, a key such as `"orders"` that `AdminNavLinks` maps to the lucide component, so nav.ts stays pure data and its tests run in Node.
 
 ### 2.2 Phone and tablet (below 1024 px)
 - The top bar shows a menu button (`Menu`, carries the order badge), the page label, a search button (`Search`) and the staff menu.
@@ -153,7 +153,7 @@ type ToolbarProps = { search?: { name: string; placeholder: string; value: strin
 - A plain `GET` form; everything is in the URL (`?q=&category=&stock=&sort=&page=`): works without JavaScript, Back restores it, staff can share links.
 - `AutoSubmit` (client, a few lines) submits when a select changes; search submits on Enter. Any change resets `page`.
 - Under it: "61 orders", active filters as removable chips (`X`) and **Clear all**.
-- **Below 768 px:** the search box stays; filters and sort go into **Filters (2)** (`SlidersHorizontal`), a bottom sheet with **Apply**.
+- **Below 768 px:** the search box stays; filters and sort fold behind **Filters (2)** (`SlidersHorizontal`) and open under it (`FiltersToggle`); a select change applies at once.
 - **Pager** (kept, restyled): "1–25 of 312", previous and next icon buttons. 25 per page everywhere.
 
 ### 3.5 Bulk actions (new, decided Oct 22: at launch)
@@ -205,7 +205,7 @@ type EditPanelProps = { title: string; closeHref: string; children: React.ReactN
 | `StatusBadge` (server) | `tone: "neutral" \| "success" \| "warning" \| "danger"; label; icon?` | coloured status text in lists |
 | `MoreMenu` (native `popover`) | `label; items: RowAction[]` | rows of small buttons |
 | `StatCard` (server) | `label; value; href?; delta?: { text; tone }; icon` | dashboard count links |
-| `Button` / `IconButton` (server) | `variant: "primary" \| "secondary" \| "danger" \| "ghost"; size; icon; pending?` | `classes.ts` strings (kept until every screen moves) |
+| Button styles in `classes.ts` | `primaryButtonClass`, `buttonClass`, `dangerButtonClass`, `dangerSolidButtonClass`, `ghostButtonClass`, `iconButtonClass`, `cardClass` | the old plain button strings |
 
 - **Toast:** bottom-right (bottom-centre on phones, above any sticky bar), `z-index` 70, `role="status"`, 5 s (8 s with Undo), a close button, `CheckCircle2` or `AlertCircle`. After a redirect save the next page shows it from a one-time `?saved=1` that is then removed from the URL.
 - **ConfirmDialog:** focus starts on **Cancel**; Esc cancels. `typeToConfirm` only for **Log out all admins** and deleting a filter group (it leaves every product).
@@ -300,7 +300,7 @@ Every page keeps `await requireStaff()` (System Admin pages `requireStaff("syste
 | `window.confirm`, "Saved." lines | ConfirmDialog, toasts with Undo |
 
 ## 7. Build plan (three PRs, each usable on its own)
-1. **`feat/admin-shell`: shell and shared parts.** Sidebar, drawer, top bar with staff menu (search box comes in PR 3), skip link, new tokens, `sectionFor` (+ test), every component in section 3 including `BulkBar` and `StatCard`, `loading.tsx` skeletons. `ActionForm` switches to ConfirmDialog and toasts, so **every existing screen** gets the new shell, confirms and toasts at once. Full pattern on two small screens as the reference: **Blocklist** and **Staff**.
+1. **`feat/admin-shell`: shell and shared parts.** Sidebar, drawer, top bar with staff menu (search box comes in PR 3), skip link, new tokens, `sectionFor` (+ test), every component in section 3 except `BulkBar` and `FormTabs` (built in PR 2 with their first screen) and `StatCard` (PR 3), `loading.tsx` skeletons. `ActionForm` switches to ConfirmDialog and toasts, so **every existing screen** gets the new shell, confirms and toasts at once. Full pattern on two small screens as the reference: **Blocklist** and **Staff**.
 2. **`feat/admin-catalog`: Products, Stock, Categories.** Products Toolbar, DataList and bulk Remove/Restore; product edit in FormTabs; Stock tabs and Adjust panel; Categories tree with reorder and edit tabs.
 3. **`feat/admin-sales-store`: everything else.** Dashboard with sales, Orders tabs, bulk and new-orders bar, order detail with the phone action bar, Customers, Home content tabs, the Settings page with its five tabs and the content page route (old routes redirect), Audit log, global search.
 

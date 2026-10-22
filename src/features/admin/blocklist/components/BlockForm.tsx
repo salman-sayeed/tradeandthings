@@ -1,19 +1,22 @@
 "use client";
 
-import { buttonClass, inputClass, labelClass } from "../../components/classes";
-import { useActionForm, type FormResult } from "../../components/useActionForm";
+import { ActionForm } from "../../components/ActionForm";
+import { dangerButtonClass, inputClass, labelClass } from "../../components/classes";
+import type { FormResult } from "../../components/useActionForm";
 
 type Props = {
   action: (prev: FormResult, formData: FormData) => Promise<FormResult>;
   /** Fixed kind and value (block button on an order or customer); otherwise staff type them. */
   preset?: { kind: "phone" | "ip"; value: string; label: string };
+  /** In the blocklist's side panel: fields stacked, and the panel closes after saving */
+  afterSave?: string;
 };
 
 /** Add a phone or IP to the blocklist, with a reason. */
-export function BlockForm({ action, preset }: Props) {
-  const { state, pending, formRef, onSubmit } = useActionForm(action, { error: null });
+export function BlockForm({ action, preset, afterSave }: Props) {
+  const stacked = !!afterSave;
   return (
-    <form ref={formRef} onSubmit={onSubmit} className="flex flex-wrap items-end gap-3">
+    <ActionForm action={action} resetOnSave afterSave={afterSave} className={stacked ? "flex flex-col gap-4" : "flex flex-wrap items-end gap-3"}>
       {preset ? (
         <>
           <input type="hidden" name="kind" value={preset.kind} />
@@ -30,7 +33,7 @@ export function BlockForm({ action, preset }: Props) {
           </label>
           <label className={labelClass}>
             Phone or IP
-            <input name="value" required maxLength={60} className={inputClass} />
+            <input name="value" required maxLength={60} autoComplete="off" className={inputClass} />
           </label>
         </>
       )}
@@ -38,12 +41,9 @@ export function BlockForm({ action, preset }: Props) {
         Reason{preset ? ` for blocking ${preset.label}` : ""}
         <input name="reason" required minLength={3} maxLength={200} className={inputClass} />
       </label>
-      <button type="submit" disabled={pending} className={`${buttonClass} border-danger text-danger`}>
+      <button type="submit" className={`${dangerButtonClass} ${stacked ? "self-start" : ""}`}>
         {preset ? `Block ${preset.label}` : "Block"}
       </button>
-      {state.error || state.done ? (
-        <p role="status" className={`w-full text-sm ${state.error ? "text-danger" : "text-success"}`}>{state.error ?? state.done}</p>
-      ) : null}
-    </form>
+    </ActionForm>
   );
 }

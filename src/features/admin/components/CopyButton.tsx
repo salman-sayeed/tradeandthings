@@ -1,15 +1,21 @@
 "use client";
 
+import { Check, Copy } from "lucide-react";
 import { useState } from "react";
-import { smallButtonClass } from "./classes";
+import { iconButtonClass, smallButtonClass } from "./classes";
 
-/** Copies a value (a phone number) to paste into another site. */
-export function CopyButton({ value, label }: { value: string; label: string }) {
+type Props = { value: string; label: string; /** Icon only, beside the value (ADMIN-UI.md 1) */ compact?: boolean };
+
+/** Copies a value (a phone number, an order number) to paste into another site. */
+export function CopyButton({ value, label, compact = false }: Props) {
   const [copied, setCopied] = useState(false);
+  const Icon = copied ? Check : Copy;
   return (
     <button
       type="button"
-      className={smallButtonClass}
+      aria-label={compact ? (copied ? "Copied" : label) : undefined}
+      title={compact ? label : undefined}
+      className={compact ? `${iconButtonClass} size-8! text-text-muted` : smallButtonClass}
       onClick={async () => {
         try {
           await navigator.clipboard.writeText(value);
@@ -20,7 +26,8 @@ export function CopyButton({ value, label }: { value: string; label: string }) {
         }
       }}
     >
-      {copied ? "Copied" : label}
+      <Icon aria-hidden size={compact ? 16 : 14} className={copied ? "text-success" : undefined} />
+      {compact ? null : copied ? "Copied" : label}
     </button>
   );
 }

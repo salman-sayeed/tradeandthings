@@ -7,7 +7,7 @@ export const PAGE_SIZE = 25;
 
 export type BlockRow = { id: number; kind: "phone" | "ip"; value: string; reason: string; addedBy: string; addedAt: string };
 
-export async function listBlocks(page: number, q: string): Promise<{ rows: BlockRow[]; total: number }> {
+export async function listBlocks(page: number, q: string, kind?: "phone" | "ip"): Promise<{ rows: BlockRow[]; total: number }> {
   const supabase = await createSessionClient();
   let request = supabase
     .from("blocked_contacts")
@@ -16,6 +16,7 @@ export async function listBlocks(page: number, q: string): Promise<{ rows: Block
     .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
   const clean = q.replace(/[^0-9a-fA-F.:]/g, "");
   if (clean) request = request.ilike("value", `%${clean}%`);
+  if (kind) request = request.eq("kind", kind);
   const { data, count, error } = await request;
   if (error) throw new Error(`listBlocks: ${error.message}`);
 
