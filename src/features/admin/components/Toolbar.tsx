@@ -7,7 +7,8 @@ import { FiltersToggle } from "./FiltersToggle";
 export type Filter = {
   name: string;
   label: string;
-  options: { value: string; label: string }[];
+  /** Options with a group show under an <optgroup> of that name */
+  options: { value: string; label: string; group?: string }[];
   value: string;
   /** The value that means "no filter" (shown as no chip); default "" */
   empty?: string;
@@ -44,7 +45,12 @@ export function Toolbar({ search, filters = [], sort, total, noun, keep = {} }: 
     <label key={f.name} className={`${labelClass} md:w-44`}>
       {f.label}
       <select name={f.name} defaultValue={f.value} className={inputClass}>
-        {f.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+        {f.options.filter((o) => !o.group).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+        {[...new Set(f.options.map((o) => o.group).filter(Boolean))].map((group) => (
+          <optgroup key={group} label={group}>
+            {f.options.filter((o) => o.group === group).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+          </optgroup>
+        ))}
       </select>
     </label>
   );

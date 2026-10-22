@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BulkCheckbox } from "./BulkCheckbox";
 import { cardClass } from "./classes";
 import { EmptyState, type EmptyStateProps } from "./EmptyState";
 import { MoreMenu } from "./MoreMenu";
@@ -34,6 +35,8 @@ type Props<R> = {
   actions?: (row: R) => RowAction[];
   /** Up and down buttons where the order shows in the shop */
   reorder?: { move: FormAction; field?: string };
+  /** Row tick boxes for a BulkBar with this form id */
+  bulk?: { formId: string };
   empty: EmptyStateProps;
 };
 
@@ -43,7 +46,7 @@ const hide = { lg: "hidden lg:table-cell", xl: "hidden xl:table-cell" };
  * The admin list (ADMIN-UI.md 3.3): a table from 768 px, cards below. Both are rendered on the
  * server and one is hidden with CSS, which also hides it from screen readers.
  */
-export function DataList<R>({ rows, rowKey, caption, titleLabel = "Name", title, thumbnail, badges, badgesLabel = "Status", columns = [], actions, reorder, empty }: Props<R>) {
+export function DataList<R>({ rows, rowKey, caption, titleLabel = "Name", title, thumbnail, badges, badgesLabel = "Status", columns = [], actions, reorder, bulk, empty }: Props<R>) {
   if (!rows.length) return <div className={cardClass}><EmptyState {...empty} /></div>;
 
   const actionCell = (row: R, name: string) => {
@@ -99,6 +102,7 @@ export function DataList<R>({ rows, rowKey, caption, titleLabel = "Name", title,
         <caption className="sr-only">{caption}</caption>
         <thead className="border-b border-border bg-bg-subtle text-left text-xs uppercase tracking-wide text-text-muted">
           <tr>
+            {bulk ? <th scope="col" className="w-12 py-1 pl-2"><BulkCheckbox formId={bulk.formId} selectAll label="Select all on this page" /></th> : null}
             {reorder ? <th scope="col" className="w-24 px-4 py-2 font-medium"><span className="sr-only">Order</span></th> : null}
             <th scope="col" className="px-4 py-2 font-medium">{titleLabel}</th>
             {badges ? <th scope="col" className="px-4 py-2 font-medium">{badgesLabel}</th> : null}
@@ -111,6 +115,7 @@ export function DataList<R>({ rows, rowKey, caption, titleLabel = "Name", title,
         <tbody className="divide-y divide-border">
           {rows.map((row, index) => (
             <tr key={rowKey(row)} className="transition-colors duration-[var(--duration-fast)] hover:bg-bg-subtle">
+              {bulk ? <td className="py-1 pl-2"><BulkCheckbox formId={bulk.formId} value={rowKey(row)} label={`Select ${title(row).text}`} /></td> : null}
               {reorder ? <td className="px-4 py-2">{moveButtons(row, index)}</td> : null}
               <td className="px-4 py-3">
                 <div className="flex items-center gap-3">{thumb(row)}{name(row, false)}</div>
@@ -128,6 +133,7 @@ export function DataList<R>({ rows, rowKey, caption, titleLabel = "Name", title,
       <ul className="divide-y divide-border md:hidden">
         {rows.map((row, index) => (
           <li key={rowKey(row)} className="relative flex gap-3 p-4">
+            {bulk ? <div className="-ml-2 -mt-2"><BulkCheckbox formId={bulk.formId} value={rowKey(row)} label={`Select ${title(row).text}`} /></div> : null}
             {thumb(row)}
             <div className="flex min-w-0 flex-1 flex-col gap-1.5 text-sm">
               {name(row, true)}

@@ -30,5 +30,7 @@ export function useActionForm(
     const formData = new FormData(event.currentTarget, (event.nativeEvent as SubmitEvent).submitter);
     startTransition(() => dispatch(formData));
   };
-  return { state, pending, formRef, onSubmit };
+  /** Submit FormData built by hand (bulk actions collect the ticked rows themselves). */
+  const submitData = (formData: FormData) => startTransition(() => dispatch(formData));
+  return { state, pending, formRef, onSubmit, submitData };
 }
