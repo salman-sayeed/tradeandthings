@@ -27,6 +27,7 @@ const GROUPS: (NavGroup & { systemAdminOnly?: boolean })[] = [
     label: "Store",
     links: [
       { href: "/admin/home", label: "Home content" },
+      { href: "/admin/content", label: "Content pages" },
       { href: "/admin/delivery", label: "Delivery" },
       { href: "/admin/coupons", label: "Coupons" },
       { href: "/admin/payments", label: "Payments" },
