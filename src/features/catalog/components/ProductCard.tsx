@@ -15,7 +15,7 @@ type ProductCardProps = {
  * The name is a stretched link covering the card; the buttons sit above it.
  */
 export function ProductCard({ product, variant }: ProductCardProps) {
-  const { id, slug, name, image, hoverImage, price, oldPrice, inStock, hasOptions, defaultVariantId, priority } = product;
+  const { id, slug, name, image, hoverImage, price, oldPrice, inStock, hasOptions, defaultVariantId, defaultSku, priority } = product;
   return (
     <article className="group relative flex h-full flex-col overflow-hidden rounded-md border border-border bg-bg [@media(hover:hover)]:hover:shadow-card-hover motion-safe:transition-shadow motion-safe:duration-[var(--duration-base)]">
       <div className="relative">
@@ -45,6 +45,7 @@ export function ProductCard({ product, variant }: ProductCardProps) {
             inStock={inStock}
             hasOptions={hasOptions}
             defaultVariantId={defaultVariantId}
+            defaultSku={defaultSku}
           />
         </div>
       </div>

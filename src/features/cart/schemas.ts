@@ -23,6 +23,8 @@ export type CartLineData = {
   variantId: string;
   /** false when the variant or product was deleted or hidden: the other fields are empty */
   available: boolean;
+  /** Variant SKU (docs/SKU.md), for analytics events */
+  sku: string;
   name: string;
   slug: string;
   imageUrl: string | null;

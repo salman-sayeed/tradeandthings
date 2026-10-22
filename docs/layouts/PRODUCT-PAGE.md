@@ -191,7 +191,7 @@ Reviews are out of scope for the first launch.
   - `AddToCart` (`add_to_cart`) when a variant is added, with the variant SKU and `content_type: "product"`.
   - A custom `Contact` event when WhatsApp or Call is pressed.
   - Check the exact fields against Meta's current documentation when the catalog is set up.
-  - Not built yet: Pixel and GA are not loaded anywhere. Add these events in the analytics task.
+  - Built Oct 22 (`src/features/analytics/README.md`). `Contact` is Meta's standard event; GA gets a `contact` event with `method` (whatsapp or call). Never the shopper's number.
 
 ## 12. States
 

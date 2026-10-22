@@ -23,6 +23,8 @@ export type ProductCardData = {
   hasOptions: boolean;
   /** used when hasOptions is false */
   defaultVariantId: string;
+  /** SKU of defaultVariantId, for analytics events */
+  defaultSku: string;
   priority?: boolean;
 };
 
@@ -31,6 +33,8 @@ export type ProductCardVariant = "compact" | "listing";
 /** One size in the popup, from the live stock call */
 export type VariantOption = {
   id: string;
+  /** Variant SKU (docs/SKU.md), for analytics events */
+  sku: string;
   sizeLabel: string;
   stock: number;
   price: number;

@@ -3,6 +3,7 @@
 import { RefreshCw } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { purchase } from "@/features/analytics/track";
 import { fetchOrder } from "../fetch-order";
 import { findRecentPhone, isJustPlaced, rememberOrder } from "../recent-orders";
 import { submitPayment } from "../server/submitPayment";
@@ -54,6 +55,18 @@ export function OrderPage({ number }: { number: string }) {
     setPhone(saved);
     void load(number, saved);
   }, [number, load]);
+
+  // Purchase / purchase: only right after this browser placed the order (the server created it),
+  // from the saved order; track.ts keeps a per-order flag so it is never sent twice.
+  const placedOrder = placed && state.kind === "ready" && state.order.orderNumber === number ? state.order : null;
+  useEffect(() => {
+    if (!placedOrder) return;
+    purchase({
+      orderNumber: placedOrder.orderNumber,
+      total: placedOrder.total,
+      items: placedOrder.items.map((i) => ({ id: i.sku, name: i.name, price: i.unitPrice, qty: i.qty })),
+    });
+  }, [placedOrder]);
 
   if (state.kind === "starting" || state.kind === "loading") {
     return <div aria-busy className="min-h-[50vh]" />;

@@ -6,4 +6,4 @@ Store: store.ts -> useCart ({ variantId, qty, addedAt }[] in localStorage `tt-ca
 Logic: cart-lines.ts -> add/clean/count, lineStatus (problem, max = min(stock, 10), "Only N left", cap), validSubtotal (tested)
 Server: server/getCartLines.ts -> quote_order (checkout/server/quote.ts) with qty 1 per variant: name, slug, image, size, price, stock; missing = unavailable
 Constants: constants.ts (MAX_QTY_PER_LINE 10, LOW_STOCK_THRESHOLD 5, 30-day expiry)
-Gotchas: never store names, prices or stock in the browser. The drawer's subtotal is display only; checkout recalculates on the server. Flagged lines disable Checkout.
+Gotchas: never store names, prices or stock in the browser. Lines carry the variant SKU for analytics; AddToCart is fired by the buttons, not by the store. The drawer's subtotal is display only; checkout recalculates on the server. Flagged lines disable Checkout.

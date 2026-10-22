@@ -10,12 +10,14 @@ type ActionButtonsProps = {
   whatsappHref: string;
   /** Called before the WhatsApp link opens; return false to stop it (no size chosen) */
   onWhatsApp: () => boolean;
+  /** Called when Call for order is pressed (analytics) */
+  onCall: () => void;
 };
 
 const base = "flex min-h-12 items-center justify-center gap-2 rounded-md px-3 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50";
 
 /** Add to cart | Buy now / Order on WhatsApp | Call for order, in a 2 x 2 grid (section 6) */
-export function ActionButtons({ canBuy, onAddToCart, onBuyNow, whatsappHref, onWhatsApp }: ActionButtonsProps) {
+export function ActionButtons({ canBuy, onAddToCart, onBuyNow, whatsappHref, onWhatsApp, onCall }: ActionButtonsProps) {
   return (
     <div className="grid grid-cols-2 gap-3">
       <button type="button" disabled={!canBuy} onClick={onAddToCart} className={`${base} bg-accent text-on-accent hover:bg-primary`}>
@@ -38,7 +40,7 @@ export function ActionButtons({ canBuy, onAddToCart, onBuyNow, whatsappHref, onW
         <MessageCircle aria-hidden size={18} className="shrink-0" />
         <span>Order on WhatsApp</span>
       </a>
-      <a href={telHref} className={`${base} border border-text text-center hover:bg-bg-subtle`}>
+      <a href={telHref} onClick={onCall} className={`${base} border border-text text-center hover:bg-bg-subtle`}>
         <Phone aria-hidden size={18} className="shrink-0" />
         <span>
           Call for order

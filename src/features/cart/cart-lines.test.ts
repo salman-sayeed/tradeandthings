@@ -5,7 +5,7 @@ import { CART_LINE_MAX_AGE_MS, MAX_QTY_PER_LINE } from "./constants.ts";
 import type { CartLineData } from "./schemas.ts";
 
 const live = (variantId: string, stock: number, unitPrice = 100): CartLineData => ({
-  variantId, available: true, name: "Shirt", slug: "shirt", imageUrl: null, sizeLabel: "M", unitPrice, stock,
+  variantId, available: true, sku: "MN-PNJ-101-RED-M", name: "Shirt", slug: "shirt", imageUrl: null, sizeLabel: "M", unitPrice, stock,
 });
 
 test("+ stops at min(stock, 10); Only N left at 5 or fewer; the 10 cap says Maximum 10", () => {

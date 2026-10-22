@@ -7,6 +7,7 @@ import { createServiceClient } from "@/lib/supabase/admin";
 
 const quoteLineSchema = z.object({
   variant_id: z.coerce.string(),
+  sku: z.string(),
   name: z.string(),
   slug: z.string(),
   size_label: z.string(),

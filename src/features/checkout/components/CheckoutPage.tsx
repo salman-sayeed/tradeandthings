@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { initiateCheckout } from "@/features/analytics/track";
 import { lineStatus } from "@/features/cart/cart-lines";
 import { CartEmpty } from "@/features/cart/components/CartEmpty";
 import { Turnstile } from "@/components/ui/Turnstile";
@@ -62,6 +63,19 @@ export function CheckoutPage({ districts, paymentMethods, turnstileSiteKey, buyV
   const linesOk = quoteFresh && lines.every((l) => l.status.problem === null);
   const couponResult = quote.quote?.coupon ?? null;
   const method = paymentMethods.find((m) => m.code === paymentMethod);
+
+  // InitiateCheckout / begin_checkout once per visit, with the server's first quote (prices, SKUs)
+  const checkoutTracked = useRef(false);
+  useEffect(() => {
+    const q = quote.quote;
+    if (checkoutTracked.current || quote.status !== "ready" || !q || q.lines.length === 0) return;
+    checkoutTracked.current = true;
+    const qtyOf = new Map(items.map((i) => [i.variantId, i.qty]));
+    initiateCheckout(
+      q.lines.map((l) => ({ id: l.sku, name: l.name, price: l.unitPrice, qty: qtyOf.get(l.variantId) ?? 1 })),
+      q.subtotal,
+    );
+  }, [quote.status, quote.quote, items]);
 
   // A coupon the server refuses is dropped (so it is not re-sent), keeping its message.
   const [couponNote, setCouponNote] = useState<string | null>(null);

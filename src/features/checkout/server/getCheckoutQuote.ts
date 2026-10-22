@@ -40,6 +40,7 @@ function toCheckoutQuote(q: DbQuote): CheckoutQuote {
     lines: q.lines.map((l) => ({
       variantId: l.variant_id,
       available: true,
+      sku: l.sku,
       name: l.name,
       slug: l.slug,
       imageUrl: l.image_url,

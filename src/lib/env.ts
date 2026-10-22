@@ -11,6 +11,10 @@ const publicSchema = z.object({
   NEXT_PUBLIC_TURNSTILE_SITE_KEY: z.string().min(1).optional().catch(undefined),
   // Web Push for new-order alerts (ADMIN.md 4.2). Optional: without it the alert switch says "not set up".
   NEXT_PUBLIC_VAPID_PUBLIC_KEY: z.string().min(1).optional().catch(undefined),
+  // Meta Pixel and Google Analytics 4 (features/analytics). Shop project, Production only: when
+  // unset nothing loads and every track call is a no-op (local dev, the admin project).
+  NEXT_PUBLIC_META_PIXEL_ID: z.string().regex(/^\d+$/).optional().catch(undefined),
+  NEXT_PUBLIC_GA_ID: z.string().regex(/^G-[A-Z0-9]+$/).optional().catch(undefined),
 });
 
 export const publicEnv = publicSchema.parse({
@@ -19,4 +23,6 @@ export const publicEnv = publicSchema.parse({
   NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
   NEXT_PUBLIC_TURNSTILE_SITE_KEY: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || undefined,
   NEXT_PUBLIC_VAPID_PUBLIC_KEY: process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || undefined,
+  NEXT_PUBLIC_META_PIXEL_ID: process.env.NEXT_PUBLIC_META_PIXEL_ID || undefined,
+  NEXT_PUBLIC_GA_ID: process.env.NEXT_PUBLIC_GA_ID || undefined,
 });

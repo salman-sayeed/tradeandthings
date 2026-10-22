@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { siteConfig } from "@/config/site";
+import { contact, addToCart as trackAddToCart, viewContent } from "@/features/analytics/track";
 import { LOW_STOCK_THRESHOLD, MAX_QTY_PER_LINE } from "@/features/cart/constants";
 import { useCart, useCartUi } from "@/features/cart/store";
 import { buildWhatsAppLink } from "../../lib/buildWhatsAppLink";
@@ -51,7 +52,7 @@ export function PurchasePanel(props: PurchasePanelProps) {
   const buttonsRef = useRef<HTMLDivElement>(null);
 
   const fallback = useMemo<VariantOption[]>(
-    () => variants.map((v) => ({ id: v.id, sizeLabel: v.sizeLabel, stock: inStock ? MAX_QTY_PER_LINE : 0, price })),
+    () => variants.map((v) => ({ id: v.id, sku: v.sku, sizeLabel: v.sizeLabel, stock: inStock ? MAX_QTY_PER_LINE : 0, price })),
     [variants, inStock, price],
   );
   const selection = useVariantSelection(productId, true, fallback);
@@ -73,6 +74,12 @@ export function PurchasePanel(props: PurchasePanelProps) {
     if (qty > maxQty) setQty(maxQty);
   }, [qty, maxQty]);
 
+  // ViewContent / view_item once per product: product code and the cached page price
+  useEffect(() => {
+    viewContent({ id: productCode, name, price });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [productId]);
+
   /** The variant to act on, or null after showing "Please select a size" at the size boxes */
   const requireVariant = (): VariantOption | null => {
     if (!hasSizes) return only;
@@ -89,11 +96,13 @@ export function PurchasePanel(props: PurchasePanelProps) {
     const variant = requireVariant();
     if (!variant) return;
     add(variant.id, qty);
+    trackAddToCart({ id: variant.sku || skuOf(variant.id) || productCode, name, price: variant.price, qty });
     showAdded({ name, imageSrc });
   };
   const buyNow = () => {
     const variant = requireVariant();
     if (!variant) return;
+    trackAddToCart({ id: variant.sku || skuOf(variant.id) || productCode, name, price: variant.price, qty });
     // Only this item and quantity; the cart stays as it was (CHECKOUT.md section 3)
     router.push(`/checkout?buy=${encodeURIComponent(variant.id)}${qty > 1 ? `&qty=${qty}` : ""}`);
   };
@@ -110,7 +119,11 @@ export function PurchasePanel(props: PurchasePanelProps) {
     available: !outOfStock,
   });
   // Out of stock: ask about a restock without choosing a size
-  const onWhatsApp = () => outOfStock || requireVariant() !== null;
+  const onWhatsApp = () => {
+    const opens = outOfStock || requireVariant() !== null;
+    if (opens) contact("whatsapp", productCode);
+    return opens;
+  };
 
   return (
     <div className="flex flex-col gap-4">
@@ -160,6 +173,7 @@ export function PurchasePanel(props: PurchasePanelProps) {
           onBuyNow={buyNow}
           whatsappHref={whatsappHref}
           onWhatsApp={onWhatsApp}
+          onCall={() => contact("call", productCode)}
         />
       </div>
 

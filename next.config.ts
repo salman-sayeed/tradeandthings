@@ -1,16 +1,21 @@
 import type { NextConfig } from "next";
 import { ADMIN_REDIRECT_SOURCE, appMode } from "./src/lib/app-mode";
+import { buildCsp } from "./src/lib/csp";
 
-// Security headers for every response (SPEC section 6, ADMIN.md section 2).
-// A full Content-Security-Policy is added when Meta Pixel, Google Analytics and Turnstile
-// are wired in, because each needs its own allowed sources. Until then only framing is
-// restricted (stops clickjacking).
+// Security headers for every response (SPEC section 6, ADMIN.md section 2). The CSP allows only
+// what Meta Pixel, GA4 and Turnstile need (src/lib/csp.ts); one policy for shop and admin.
 const securityHeaders = [
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
-  { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+  {
+    key: "Content-Security-Policy",
+    value: buildCsp({
+      supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://127.0.0.1:54321",
+      dev: process.env.NODE_ENV === "development",
+    }),
+  },
 ];
 
 const nextConfig: NextConfig = {

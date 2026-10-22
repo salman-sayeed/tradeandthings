@@ -189,3 +189,9 @@ History only. **Do not read this to build anything**: the current decisions are 
 - New layout doc `docs/layouts/CONTENT.md` (content template and Contact). Markdown is a small subset parsed in our own code (no new dependency); raw HTML is never rendered and only `/`, `https://`, `mailto:` and `tel:` links are kept.
 - `/contact` reads only `config/site.ts`; no form.
 - SEO: Open Graph on home, category, product, content and Contact pages (default image drawn at build by `app/opengraph-image.tsx` from the tokens), `sitemap.xml`, `robots.txt` (disallow `/admin`, `/checkout`, `/order`). Product JSON-LD was already in place.
+
+## 2026-10-22: Meta Pixel, GA4 and the Content-Security-Policy
+- Meta Pixel and GA4 on the shop only (`src/features/analytics`), ids in `NEXT_PUBLIC_META_PIXEL_ID` / `NEXT_PUBLIC_GA_ID` (shop project, Production only; unset = nothing loads). No npm packages, `next/script` afterInteractive, pages stay ISR.
+- Events: PageView (Meta, per pathname; GA counts route changes itself), ViewContent (product code), AddToCart (variant SKU, also on Buy now), Contact (WhatsApp, Call), InitiateCheckout (once per checkout visit), Purchase (order page, just placed only, order number as eventID / transaction_id, once per order via localStorage). BDT. No customer data, no advanced matching, Google signals off.
+- Content-Security-Policy replaces the framing-only header (`src/lib/csp.ts`, one policy for shop and admin): `default-src 'self'`, `'unsafe-inline'` scripts because nonces would make every page dynamic, hosts for Meta, GA4, Turnstile and Supabase only.
+- Open question added (SPEC 18): the Privacy page must mention the Pixel and GA cookies.

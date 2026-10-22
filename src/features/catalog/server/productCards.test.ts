@@ -10,8 +10,8 @@ const row = {
   old_price: 1800,
   in_stock: true,
   variants: [
-    { id: 22, sort_order: 3 },
-    { id: 21, sort_order: 1 },
+    { id: 22, sku: "MN-PNJ-101-RED-L", sort_order: 3 },
+    { id: 21, sku: "MN-PNJ-101-RED-M", sort_order: 1 },
   ],
   product_images: [
     { position: 2, url_400: "b4", url_800: "b8", url_1200: "b12", blur_data_url: null, alt: "back" },
@@ -23,6 +23,7 @@ test("maps a row to the card contract: first variant by sort order, image 1 main
   const card = toProductCardData(row)!;
   assert.equal(card.id, "7");
   assert.equal(card.defaultVariantId, "21");
+  assert.equal(card.defaultSku, "MN-PNJ-101-RED-M");
   assert.equal(card.hasOptions, true);
   assert.equal(card.image.src400, "a4");
   assert.equal(card.image.alt, "Polo T-Shirt - Navy");
@@ -31,7 +32,7 @@ test("maps a row to the card contract: first variant by sort order, image 1 main
 });
 
 test("one variant has no options; no images gives an empty image; no variants drops the product", () => {
-  const single = toProductCardData({ ...row, variants: [{ id: 5, sort_order: 0 }], product_images: [] })!;
+  const single = toProductCardData({ ...row, variants: [{ id: 5, sku: "MN-PNJ-102-BLK-OS", sort_order: 0 }], product_images: [] })!;
   assert.equal(single.hasOptions, false);
   assert.equal(single.image.src400, "");
   assert.equal(single.hoverImage, undefined);
