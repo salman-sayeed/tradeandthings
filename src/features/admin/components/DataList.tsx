@@ -92,7 +92,7 @@ export function DataList<R>({ rows, rowKey, caption, titleLabel = "Name", title,
   };
   const moveButtons = (row: R, index: number) =>
     reorder ? (
-      <ReorderButtons move={reorder.move} field={reorder.field ?? "id"} id={rowKey(row)} name={title(row).text}
+      <ReorderButtons move={reorder.move} field={reorder.field ?? "id"} id={rowKey(row)} name={title(row).text} position={index}
         isFirst={index === 0} isLast={index === rows.length - 1} />
     ) : null;
 

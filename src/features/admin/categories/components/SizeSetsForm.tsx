@@ -1,5 +1,4 @@
 import { ActionForm } from "../../components/ActionForm";
-import { buttonClass } from "../../components/classes";
 import type { FormResult } from "../../components/useActionForm";
 import type { CategoryDetail } from "../server/queries";
 
@@ -8,7 +7,7 @@ type Props = { category: CategoryDetail; action: (prev: FormResult, formData: Fo
 /** Size sets products in this category may use (SKU.md 5.2); the default is preselected on the product form. */
 export function SizeSetsForm({ category, action }: Props) {
   return (
-    <ActionForm action={action} className="flex flex-col gap-3">
+    <ActionForm action={action} saveBar={{ label: "Save size sets" }} className="flex flex-col gap-3">
       <input type="hidden" name="categoryId" value={category.id} />
       <table className="w-full max-w-md text-sm">
         <thead>
@@ -32,7 +31,6 @@ export function SizeSetsForm({ category, action }: Props) {
           ))}
         </tbody>
       </table>
-      <div><button type="submit" className={buttonClass}>Save size sets</button></div>
     </ActionForm>
   );
 }

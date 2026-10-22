@@ -36,3 +36,6 @@ export function firstIssue(error: z.ZodError): string {
   const issue = error.issues[0];
   return issue?.message ?? "Check the fields.";
 }
+
+/** An up or down press on a reorder button (ReorderButtons, reorder.ts). */
+export const moveSchema = z.object({ id: z.coerce.number().int().positive(), direction: z.enum(["up", "down"]) });
