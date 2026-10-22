@@ -139,7 +139,7 @@ export function DataList<R>({ rows, rowKey, caption, titleLabel = "Name", title,
               {name(row, true)}
               {badgeRow(row)}
               {columns.filter((c) => c.onCard).map((c) => (
-                <p key={c.key} className="text-text-muted"><span className="sr-only">{c.label}: </span>{c.render(row)}</p>
+                <p key={c.key} className="text-text-muted"><span className="text-xs">{c.label}: </span><span className="text-text">{c.render(row)}</span></p>
               ))}
             </div>
             <div className="relative z-10 flex flex-col items-end gap-1">

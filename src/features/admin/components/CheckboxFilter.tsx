@@ -15,23 +15,28 @@ export function CheckboxFilter({ name, placeholder, noun }: Props) {
   const [query, setQuery] = useState("");
   const [ticked, setTicked] = useState({ on: 0, all: 0 });
   const boxes = () => [...(root.current?.closest("form")?.querySelectorAll<HTMLInputElement>(`input[type=checkbox][name="${name}"]`) ?? [])];
-  const count = () => {
-    const all = boxes();
-    setTicked({ on: all.filter((b) => b.checked).length, all: all.length });
-  };
 
   useEffect(() => {
-    count();
     const form = root.current?.closest("form");
-    form?.addEventListener("change", count);
-    return () => form?.removeEventListener("change", count);
-  });
+    const update = () => {
+      const all = boxes();
+      const on = all.filter((b) => b.checked).length;
+      setTicked((prev) => (prev.on === on && prev.all === all.length ? prev : { on, all: all.length }));
+    };
+    update();
+    form?.addEventListener("change", update);
+    // Discard resets the form without change events.
+    form?.addEventListener("reset", () => setTimeout(update));
+    return () => form?.removeEventListener("change", update);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reads the DOM; the list never changes while shown
+  }, []);
   useEffect(() => {
     for (const box of boxes()) {
       const label = box.closest<HTMLElement>("[data-filter-text]");
       if (label) label.hidden = !!query && !label.dataset.filterText!.includes(query.toLowerCase());
     }
-  });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the search changes
+  }, [query]);
 
   const setShown = (checked: boolean) => {
     for (const box of boxes()) if (!box.closest<HTMLElement>("[data-filter-text]")?.hidden && box.checked !== checked) {
