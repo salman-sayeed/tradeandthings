@@ -53,10 +53,3 @@ export async function listAudit(q: AuditQuery): Promise<{ rows: AuditRow[]; tota
     })),
   };
 }
-
-/** Staff emails for the person filter (login entries use the typed email, so any email works too). */
-export async function listStaffEmails(): Promise<{ email: string; name: string }[]> {
-  const supabase = await createSessionClient();
-  const { data } = await supabase.from("staff").select("email, full_name").order("full_name");
-  return (data ?? []).map((s) => ({ email: s.email, name: s.full_name }));
-}

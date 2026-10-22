@@ -10,6 +10,8 @@ export type Filter = {
   /** Options with a group show under an <optgroup> of that name */
   options: { value: string; label: string; group?: string }[];
   value: string;
+  /** A date picker instead of a select (options then only label the chip) */
+  kind?: "select" | "date";
   /** The value that means "no filter" (shown as no chip); default "" */
   empty?: string;
 };
@@ -41,7 +43,12 @@ export function Toolbar({ search, filters = [], sort, total, noun, keep = {} }: 
     delete next[name];
     return hrefWith(next);
   };
-  const select = (f: Filter) => (
+  const select = (f: Filter) => f.kind === "date" ? (
+    <label key={f.name} className={`${labelClass} md:w-44`}>
+      {f.label}
+      <input type="date" name={f.name} defaultValue={/^\d{4}-\d{2}-\d{2}$/.test(f.value) ? f.value : ""} className={inputClass} />
+    </label>
+  ) : (
     <label key={f.name} className={`${labelClass} md:w-44`}>
       {f.label}
       <select name={f.name} defaultValue={f.value} className={inputClass}>

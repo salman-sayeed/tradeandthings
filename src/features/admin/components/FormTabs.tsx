@@ -40,7 +40,7 @@ export function FormTabs({ tabs, active, onChange, panels, label }: Props) {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="-mx-[var(--gutter)] overflow-x-auto overflow-y-hidden border-b border-border px-[var(--gutter)] sm:mx-0 sm:px-0">
+      <div className="-mx-[var(--gutter)] overflow-x-auto overflow-y-hidden border-b border-border px-[var(--gutter)] [scrollbar-width:none] sm:mx-0 sm:px-0">
         <div ref={list} role="tablist" aria-label={label} className="flex min-w-max gap-1">
           {tabs.map((tab, index) => {
             const current = tab.key === active;

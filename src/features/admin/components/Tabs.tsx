@@ -1,5 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
+import { ActiveTabIntoView } from "./ActiveTabIntoView";
 
 export type Tab = { key: string; label: string; count?: number; icon?: LucideIcon };
 
@@ -17,7 +18,8 @@ type Props = {
  */
 export function Tabs({ tabs, active, hrefFor, label }: Props) {
   return (
-    <nav aria-label={label} className="-mx-[var(--gutter)] overflow-x-auto overflow-y-hidden border-b border-border px-[var(--gutter)] sm:mx-0 sm:px-0">
+    <nav aria-label={label} className="-mx-[var(--gutter)] overflow-x-auto overflow-y-hidden border-b border-border px-[var(--gutter)] [scrollbar-width:none] sm:mx-0 sm:px-0">
+      <ActiveTabIntoView />
       <ul className="flex min-w-max gap-1">
         {tabs.map((tab) => {
           const current = tab.key === active;

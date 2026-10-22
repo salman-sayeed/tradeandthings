@@ -46,13 +46,20 @@ const toRow = (c: StatsRow): CustomerRow => ({
 
 const COLUMNS = "id, phone, full_name, email, note, first_order_at, last_order_at, orders, delivered, cancelled, returned, total_spent, blocked";
 
-export async function listCustomers(page: number, q: string): Promise<{ rows: CustomerRow[]; total: number }> {
+export type CustomerSort = "last" | "spent" | "orders";
+const SORT_COLUMN = { last: "last_order_at", spent: "total_spent", orders: "orders" } as const;
+
+export async function listCustomers(
+  page: number, q: string, { sort = "last", blocked }: { sort?: CustomerSort; blocked?: boolean } = {},
+): Promise<{ rows: CustomerRow[]; total: number }> {
   const supabase = await createSessionClient();
   let request = supabase
     .from("customer_stats")
     .select(COLUMNS, { count: "exact" })
-    .order("last_order_at", { ascending: false })
+    .order(SORT_COLUMN[sort], { ascending: false, nullsFirst: false })
+    .order("id", { ascending: false })
     .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
+  if (blocked !== undefined) request = request.eq("blocked", blocked);
   const digits = q.replace(/\D/g, "").replace(/^880?(?=1)/, "0");
   const words = q.replace(/[^\p{L}\p{N} .'-]/gu, " ").replace(/\s+/g, " ").trim();
   if (digits.length >= 4) request = request.ilike("phone", `%${digits}%`);

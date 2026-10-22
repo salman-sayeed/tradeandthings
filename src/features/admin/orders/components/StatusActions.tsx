@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { buttonClass, inputClass, labelClass, primaryButtonClass } from "../../components/classes";
 import { FormMessage } from "../../components/FormMessage";
 import { useActionForm, type FormResult } from "../../components/useActionForm";
@@ -28,12 +28,22 @@ const VERB: Partial<Record<OrderStatus, string>> = {
  */
 export function StatusActions({ orderId, status, items, action }: Props) {
   const [chosen, setChosen] = useState<OrderStatus | null>(null);
+  const root = useRef<HTMLDivElement>(null);
+  // The phone's sticky action bar (OrderActionBar) picks a move here and scrolls to the form.
+  useEffect(() => {
+    const onMove = (event: Event) => {
+      setChosen((event as CustomEvent<OrderStatus>).detail);
+      root.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    };
+    window.addEventListener("admin:order-move", onMove);
+    return () => window.removeEventListener("admin:order-move", onMove);
+  }, []);
   const { state, pending, formRef, onSubmit } = useActionForm(action, { error: null }, { onSaved: () => setChosen(null) });
   const moves = nextStatuses(status);
   if (!moves.length) return <p className="text-sm text-text-muted">No further status changes.</p>;
 
   return (
-    <div className="flex flex-col gap-3">
+    <div ref={root} className="flex scroll-mt-20 flex-col gap-3">
       <div className="flex flex-wrap gap-2">
         {moves.map((s) => (
           <button key={s} type="button" onClick={() => setChosen(s)} aria-pressed={chosen === s}
@@ -43,7 +53,7 @@ export function StatusActions({ orderId, status, items, action }: Props) {
         ))}
       </div>
       {chosen ? (
-        <form ref={formRef} onSubmit={onSubmit} className="flex flex-col gap-3 rounded-sm border border-border p-3">
+        <form ref={formRef} onSubmit={onSubmit} className="flex flex-col gap-3 rounded-md border border-border bg-bg-subtle p-3">
           <input type="hidden" name="orderId" value={orderId} />
           <input type="hidden" name="status" value={chosen} />
           {chosen === "shipped" ? (

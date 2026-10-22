@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { expireShopTags } from "@/lib/shop-cache";
 import { createSessionClient } from "@/lib/supabase/server";
 import { requireStaff } from "../../server/session";
-import { orderNoteSchema, recordPaymentSchema, returnLines, reviewPaymentSchema, statusChangeSchema } from "../schemas";
+import { bulkStatusSchema, orderNoteSchema, recordPaymentSchema, returnLines, reviewPaymentSchema, statusChangeSchema } from "../schemas";
 import { statusLabel } from "../status";
 
 // Order writes (docs/ADMIN.md 4.3). Status and payments change ONLY through the database
@@ -54,6 +54,33 @@ export async function changeOrderStatus(_prev: Result, formData: FormData): Prom
   if (s.status === "cancelled" || s.status === "returned") expireShopTags(["products"]);
   refresh();
   return { error: null, done: `Order is now ${statusLabel(s.status)}.` };
+}
+
+/**
+ * Confirm, Mark packed or Cancel the ticked orders of one list page (ADMIN-UI.md 3.5). Each one
+ * goes through set_order_status like a single click; orders that changed meanwhile are skipped
+ * and named.
+ */
+export async function bulkOrderStatus(_prev: Result, formData: FormData): Promise<Result> {
+  await requireStaff();
+  const parsed = bulkStatusSchema.safeParse({ ids: formData.getAll("ids"), op: formData.get("op"), reason: formData.get("reason") ?? "" });
+  if (!parsed.success) return { error: firstIssue(parsed.error.issues) };
+  const { ids, op, reason } = parsed.data;
+  const supabase = await createSessionClient();
+  const skipped: number[] = [];
+  for (const id of ids) {
+    const { error } = await supabase.rpc("set_order_status", { p_order_id: id, p_status: op, p_note: reason || undefined });
+    if (error) skipped.push(id);
+  }
+  if (op === "cancelled" && skipped.length < ids.length) expireShopTags(["products"]);
+  refresh();
+  const done = ids.length - skipped.length;
+  const verb = { confirmed: "confirmed", packed: "marked packed", cancelled: "cancelled" }[op];
+  if (!skipped.length) return { error: null, done: `${done} order${done === 1 ? "" : "s"} ${verb}.` };
+  const { data } = await supabase.from("orders").select("order_number").in("id", skipped);
+  const names = (data ?? []).map((o) => o.order_number).join(", ");
+  if (!done) return { error: `Nothing changed: ${names} changed in the meantime or cannot move this way.` };
+  return { error: null, done: `${done} ${verb} · ${skipped.length} skipped: ${names} changed in the meantime.` };
 }
 
 export async function reviewOrderPayment(_prev: Result, formData: FormData): Promise<Result> {
