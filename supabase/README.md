@@ -46,6 +46,7 @@ First System Admin: locally `npm run dev:admin` (from `.env.local`). Production:
 | `..._districts_areas` | rows only: 64 districts, 545 upazilas/thanas (Dhaka: 5 upazilas + 50 city thanas). Source and license in the file. No zone mappings (Admins tick city thanas) | |
 | `..._rate_limits` | rate_limit_hits (server only, no policies); settings `checkout.coupon_attempts_per_10min`, `orders.payment_submits_per_10min` | `rate_limit_hit(bucket, key, record = true)` (server): coupon, order_lookup, payment; 10-minute window per IP, limits from settings. `record = false` only checks: coupon and lookup count failed tries only (shared mobile IPs) |
 | `..._admin_settings` | Audit triggers on filter_groups, filter_options, category_size_sets; image paths also `content/<id>/<hero-desktop\|hero-mobile\|card\|logo>.webp` | `staff_mfa_status`, `reset_staff_mfa` (clears factors and sessions, not your own), `record_staff_email` (invite or reset sent) (System Admin) |
+| `..._content_pages` | content_pages (slug fixed to the six routes, Markdown body, published; anon reads published only, Admins with 2FA write; audited) | |
 
 ## Error codes the app maps to messages
 `place_order`: `idempotency_key_required`, `invalid_phone`, `invalid_name`, `invalid_address`, `blocked`, `rate_limited`, `invalid_payment_method`, `cart_problems` (detail = JSON list), `invalid_area`, `coupon_invalid`, `price_changed` (detail = new total), `out_of_stock`.
@@ -61,5 +62,6 @@ Admin functions: `not_authorized`, `staff_not_found`, `cannot_reset_self`, `inva
 `tests/database/07_admin_settings.test.sql`: content image paths, filter edits audited, 2FA status and reset.
 `tests/database/08_districts.test.sql`: 64 districts, every district has areas, Dhaka thanas present, shoppers can read them.
 `tests/database/09_rate_limits.test.sql`: per bucket and IP, over the limit refused, server only.
+`tests/database/10_content_pages.test.sql`: published only for shoppers, 2FA Admins edit, fixed slugs, audit.
 `tests/database/05_staff_logout.test.sql`: log out one or all staff, old tokens refused, new logins work.
 Concurrency (two buyers, last unit) was checked by hand with two sessions: the second gets `out_of_stock`.

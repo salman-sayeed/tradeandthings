@@ -165,6 +165,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"content_pages": {
+                  Row: {
+                    "body": string,"created_at": string,"id": number,"published": boolean,"slug": string,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"created_at"?: string,"id"?: never,"published"?: boolean,"slug": string,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "body"?: string,"created_at"?: string,"id"?: never,"published"?: boolean,"slug"?: string,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"coupon_uses": {
                   Row: {
                     "coupon_id": number,"id": number,"order_id": number,"phone": string,"released_at": string | null,"used_at": string

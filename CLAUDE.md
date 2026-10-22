@@ -20,6 +20,7 @@ Read **only** what the task needs. Do not read whole folders or every doc "for c
 | Cart drawer | `docs/layouts/CART.md` | 8 |
 | Checkout, place order | `docs/layouts/CHECKOUT.md` | 8, 9, 10 |
 | Order page, tracking | `docs/layouts/TRACK-ORDER.md` | 10 |
+| Content pages, Contact, sitemap and SEO | `docs/layouts/CONTENT.md`, `src/features/content/README.md` | 13, 15 |
 | Anything under `/admin` | `docs/ADMIN.md` (+ the layout doc it points to) | 5, 6 |
 | Images and upload | `docs/DESIGN-TOKENS.md` section 5 | 12 |
 | Visual styling pass | `docs/DESIGN-TOKENS.md`, the component's layout doc | 14 |

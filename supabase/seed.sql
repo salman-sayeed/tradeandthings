@@ -144,6 +144,16 @@ insert into public.coupons (code, type, value, max_discount, min_order) values
   ('DEV10', 'percent', 10, 500, 1000),
   ('FLAT200', 'fixed', 200, null, 2000);
 
+-- Content pages: development text only. Production has no rows until an Admin writes them in
+-- /admin/content (a missing or unpublished page is a 404). Privacy stays unpublished to test that.
+insert into public.content_pages (slug, title, body, published) values
+  ('about', 'About Us', E'DEV TEXT. Trade & Things brings quality lifestyle items to every home in Bangladesh.\n\n## What we sell\n\n- Clothing for men and women\n- Jewellery, cosmetics, footwear, bags and gadgets\n\nQuestions? See the [Contact page](/contact).', true),
+  ('terms', 'Terms and Conditions', E'DEV TEXT. By ordering on this site you agree to these terms.\n\n## Orders\n\nPrices are in BDT (**৳**). We confirm every order by phone.', true),
+  ('privacy', 'Privacy Policy', E'DEV TEXT. Unpublished on purpose: /privacy shows 404 locally.', false),
+  ('return-refund', 'Return & Refund', E'DEV TEXT.\n\n## Returns\n\n1. Contact us within 3 days of delivery.\n2. Keep the tags on.\n3. We pick it up or you send it back.', true),
+  ('payment-shipping', 'Payment & Shipping', E'DEV TEXT.\n\n## Payment\n\nCash on delivery, bKash or Nagad.\n\n## Shipping\n\nDelivery charges depend on your area and are shown at checkout.', true),
+  ('faq', 'Frequently Asked Questions', E'DEV TEXT.\n\n### How do I track my order?\n\nUse [Track order](/track-order) with your order number and phone.\n\n### Can I change my order?\n\nCall us *before* it is shipped.', true);
+
 -- Staff for local testing: create the users in local Studio (Authentication > Add user),
 -- then run:  select private.make_staff('you@example.com', 'Your Name', 'system_admin');
 

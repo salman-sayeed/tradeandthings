@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { CONTENT_SLUGS } from "@/config/content-pages";
 import { checkbox, formId, requiredInt, sortOrder } from "../form-fields";
 import { ownImageUrl } from "../products/schemas";
 
@@ -45,3 +46,11 @@ export const brandSchema = z.object({
 });
 
 export const deleteSchema = z.object({ id: formId });
+
+// Content pages (docs/layouts/CONTENT.md). Saved by slug: the first save creates the row.
+export const contentPageSchema = z.object({
+  slug: z.enum(CONTENT_SLUGS, { error: "Unknown page." }),
+  title: z.string().trim().min(2, "Title: at least 2 characters").max(80, "Title: at most 80 characters"),
+  body: z.string().trim().min(1, "Write the page text").max(50000, "Text: at most 50,000 characters"),
+  published: checkbox,
+});

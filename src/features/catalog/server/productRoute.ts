@@ -1,6 +1,7 @@
 import "server-only";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { pageOpenGraph } from "@/lib/seo";
 import { plainSummary } from "../lib/parseDescription";
 import { getProduct, topProductSlugs } from "./getProduct";
 import { getRelatedProducts } from "./getRelatedProducts";
@@ -37,11 +38,11 @@ export async function productMetadata(slug: string): Promise<Metadata> {
     title: p.seoTitle || p.name,
     description,
     alternates: { canonical: `/product/${p.slug}` },
-    openGraph: {
+    openGraph: pageOpenGraph({
       title: p.name,
       description,
       url: `/product/${p.slug}`,
       ...(image ? { images: [{ url: image.src1200, width: 1200, height: 1500, alt: image.alt }] } : {}),
-    },
+    }),
   };
 }

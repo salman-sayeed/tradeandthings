@@ -1,6 +1,6 @@
 # admin
 Implements: docs/ADMIN.md (section 1: panel layout; section 2: staff login and protection). Each area has its own folder and README.
-Routes: (panel) group in AdminShell: /admin (dashboard/), orders/, customers/, blocklist/, products/, stock/, categories/, home (content/), delivery/, coupons/, payments/, settings/, users (staff/), audit/, /admin/password; outside it /admin/login, /admin/login/verify, /admin/login/set-password. Alerts: alerts/
+Routes: (panel) group in AdminShell: /admin (dashboard/), orders/, customers/, blocklist/, products/, stock/, categories/, home and content pages (content/), delivery/, coupons/, payments/, settings/, users (staff/), audit/, /admin/password; outside it /admin/login, /admin/login/verify, /admin/login/set-password. Alerts: alerts/
 Components: AdminShell (server) sidebar from 1024 px, else AdminMobileMenu (client: top bar, badge on the menu button, Dialog drawer that closes on a link tap); AdminMenuPanel (server) logo, links, name and Log out; AdminNavLinks (client) groups with aria-current
 Components: ActionForm (client) form around a server action: keeps input on error, message line, resetOnSave remounts the fields; DeleteButton; ImageUploadField (client) one image through the product pipeline into a hidden input; PageHeader, Pager (server); NoteForm, CopyButton (client); FormMessage; useActionForm; classes.ts
 Components: LoginForm (client) email, password with eye, Turnstile; Turnstile (client); CodeForm (client) 6-digit code; EnrolInstructions (server) QR + key; SignOutButton (server)

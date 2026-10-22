@@ -1,7 +1,7 @@
 import { unstable_cache } from "next/cache";
 
 /** Cache tags for shop data. Admin edits expire them with expireShopTags (lib/shop-cache.ts). */
-export const SHOP_CACHE_TAGS = ["hero", "categories", "products", "brands"] as const;
+export const SHOP_CACHE_TAGS = ["hero", "categories", "products", "brands", "content"] as const;
 export type ShopCacheTag = (typeof SHOP_CACHE_TAGS)[number];
 
 /** Safety-net revalidation for cached shop reads (SPEC section 4: 120 to 300 seconds). */
