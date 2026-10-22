@@ -1,8 +1,8 @@
 # Admin area: screens, permissions and staff login
 
-Last updated: 2026-10-16 (panel layout, settings screens). Read `CLAUDE.md`, `docs/SPEC.md` (sections 5, 6, 10 and 11) and `docs/SKU.md` first. This file collects every admin rule that was spread across the layout files; where a layout file is the detailed source, this file points to it.
+Last updated: 2026-10-22 (layout moved to ADMIN-UI.md). Read `CLAUDE.md`, `docs/SPEC.md` (sections 5, 6, 10 and 11) and `docs/SKU.md` first. This file collects every admin rule that was spread across the layout files; where a layout file is the detailed source, this file points to it.
 
-Scope: everything under `/admin`. **Phase 1.** No visual layout is needed: admin screens are plain and functional, built with the same tokens and shared UI pieces as the shop, and are not part of the styling pass.
+Scope: everything under `/admin`. **Phase 1.** **How the screens look and are organised (shell, shared list, tab and edit patterns, every screen's layout) is in `docs/layouts/ADMIN-UI.md`**; this file stays the source for what each screen does. Admin screens use the same tokens as the shop and are not part of the shop's styling pass.
 
 **Decided Oct 16:** the admin area is the shop's full management panel until the ERP exists (not a temporary stopgap). Admins can do everything except manage staff. Items marked **(after launch)** are agreed but built after launch (Nov 5).
 
@@ -15,7 +15,7 @@ Scope: everything under `/admin`. **Phase 1.** No visual layout is needed: admin
 - **Usable on a phone.** Staff confirm orders from their phones. Tables become stacked rows below 768 px. Plain HTML forms and native inputs; no admin UI kit.
 - **Lists are paginated on the server** (25 rows, offset) with search and simple filters in the URL.
 - Code lives in `src/features/admin/` (one `server/` folder per area), routes in `src/app/admin/`.
-- **Panel layout** (every screen except the login steps): plain tokens, no UI kit, keyboard accessible, current page highlighted (`aria-current`).
+- **Panel layout** (every screen except the login steps): plain tokens, no UI kit, keyboard accessible, current page highlighted (`aria-current`). The detailed shell (group headings, icons, top bar and staff menu) is `ADMIN-UI.md` section 1; the points below are the rules it keeps.
   - **1024 px and wider:** a fixed left sidebar: the logo, then the links in groups. **Sales:** Dashboard, Orders (with the live unconfirmed badge, 4.2), Customers, Blocklist. **Catalog:** Products, Stock, Categories. **Store:** Home content, Delivery, Coupons, Payments, Settings. **System Admin:** Staff, Audit log. At the bottom the signed-in person's name (opens their own password page, `/admin/password`) and **Log out**.
   - **Phone (below 1024 px):** a top bar with the logo and a menu button that carries the order badge. The button opens the same links in a drawer (native `<dialog>`: focus stays inside, Esc closes it); the drawer closes after tapping a link.
   - The System Admin group shows only to System Admins. Hiding it is convenience: those pages still check access themselves (`requireStaff("system_admin")`, then RLS).

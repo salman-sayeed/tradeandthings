@@ -2,6 +2,12 @@
 
 History only. **Do not read this to build anything**: the current decisions are in `docs/SPEC.md` and the layout files. Add a dated section here whenever a decision changes, in the same commit as the doc change. Newest first is not required; dates are in the headings.
 
+## 2026-10-22: admin UI design
+
+| Topic | Before | Now |
+| --- | --- | --- |
+| Admin layout | "No visual layout needed"; long pages with every item's form open, sidebar group names look like links | `docs/layouts/ADMIN-UI.md`: accent group headings and icon links, top bar with staff menu, URL tabs, DataList (cards below 768 px), Toolbar, edit page or side panel with Save bar and unsaved warning, ConfirmDialog, toasts; per-screen layouts; 3-PR build plan; no database change (ADMIN.md, CLAUDE.md read order) |
+
 ## 2026-10-22: launch date, navbar over the hero, cursor, hero shape
 
 | Topic | Before | Now |
