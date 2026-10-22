@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { PageHeader } from "@/features/admin/components/PageHeader";
 import { ProductForm } from "@/features/admin/products/components/ProductForm";
 import { createImageUpload, saveProduct } from "@/features/admin/products/server/actions";
 import { getFormOptions } from "@/features/admin/products/server/queries";
@@ -6,14 +6,16 @@ import { requireStaff } from "@/features/admin/server/session";
 
 export const metadata = { title: "New product" };
 
-export default async function NewProductPage() {
+type Props = { searchParams: Promise<{ tab?: string }> };
+
+export default async function NewProductPage({ searchParams }: Props) {
   await requireStaff();
-  const options = await getFormOptions();
+  const [options, { tab }] = await Promise.all([getFormOptions(), searchParams]);
   return (
-    <div className="flex flex-col gap-4">
-      <Link href="/admin/products" className="text-sm text-text-muted">← Products</Link>
-      <h1 className="text-2xl font-semibold">New product</h1>
-      <ProductForm options={options} product={null} save={saveProduct} createUpload={createImageUpload} />
-    </div>
+    <>
+      <PageHeader title="New product" breadcrumbs={[{ href: "/admin/products", label: "Products" }]}
+        help="Start on Details with the category, style, colour and size set; the SKUs follow from them." />
+      <ProductForm options={options} product={null} save={saveProduct} createUpload={createImageUpload} initialTab={tab} />
+    </>
   );
 }

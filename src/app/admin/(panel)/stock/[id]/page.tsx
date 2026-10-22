@@ -1,5 +1,10 @@
+import { Pencil } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { buttonClass } from "@/features/admin/components/classes";
+import { CopyButton } from "@/features/admin/components/CopyButton";
+import { FormSection } from "@/features/admin/components/FormSection";
+import { StatusBadge } from "@/features/admin/components/StatusBadge";
 import { PageHeader } from "@/features/admin/components/PageHeader";
 import { AdjustForm } from "@/features/admin/stock/components/AdjustForm";
 import { MovementList } from "@/features/admin/stock/components/MovementList";
@@ -20,22 +25,22 @@ export default async function AdminVariantStockPage({ params }: Props) {
   if (!variant) notFound();
 
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader title={`${variant.productName} · ${variant.sizeLabel}`} breadcrumbs={[{ href: "/admin/stock", label: "Stock" }]} />
-      <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1 text-sm">
-        <span className="font-mono">{variant.sku}</span>
-        <span className="text-2xl font-semibold">{variant.stock} in stock</span>
-        {variant.active ? null : <span className="text-warning">This size is switched off</span>}
-        <Link href={`/admin/products/${variant.productId}`} className="text-accent-text underline">Edit product</Link>
-      </div>
-      <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold">Adjust</h2>
+    <>
+      <PageHeader title={`${variant.productName} · ${variant.sizeLabel}`} breadcrumbs={[{ href: "/admin/stock", label: "Stock" }]}
+        badges={variant.active ? null : <StatusBadge tone="warning" label="This size is switched off" />}>
+        <Link href={`/admin/products/${variant.productId}`} className={buttonClass}><Pencil aria-hidden size={16} /> Edit product</Link>
+      </PageHeader>
+      <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+        <span><span className="text-3xl font-semibold tabular-nums">{variant.stock}</span> in stock</span>
+        <span className="flex items-center gap-1 font-mono text-text-muted">{variant.sku}<CopyButton compact value={variant.sku} label={`Copy ${variant.sku}`} /></span>
+      </p>
+      <FormSection title="Adjust" help="+ or − with a reason. Stock in needs a consignment.">
         <AdjustForm variantId={variant.id} options={options} today={todayInDhaka()} action={adjustStock} />
-      </section>
+      </FormSection>
       <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold">Recent movements</h2>
+        <h2 className="text-base font-semibold">Recent movements</h2>
         <MovementList movements={variant.movements} />
       </section>
-    </div>
+    </>
   );
 }

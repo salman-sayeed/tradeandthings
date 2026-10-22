@@ -104,28 +104,6 @@ export async function saveProduct(input: ProductInput): Promise<SaveResult> {
   redirect(`/admin/products/${id}?saved=1`);
 }
 
-async function setRemoved(id: number, removed: boolean) {
-  const supabase = await createSessionClient();
-  const { error } = await supabase
-    .from("products")
-    .update({ deleted_at: removed ? new Date().toISOString() : null })
-    .eq("id", id);
-  if (error) throw new Error(`setRemoved: ${error.message}`);
-  revalidateShop();
-  redirect(`/admin/products/${id}`);
-}
-
-/** Soft delete (SPEC section 11): the product leaves the shop but stays in the database and in orders. */
-export async function removeProduct(id: number) {
-  await requireStaff();
-  await setRemoved(z.number().int().positive().parse(id), true);
-}
-
-export async function restoreProduct(id: number) {
-  await requireStaff();
-  await setRemoved(z.number().int().positive().parse(id), false);
-}
-
 /**
  * Remove or Restore from the list, one row or a ticked page (ADMIN-UI.md 3.5). One update for
  * all of them; the audit trigger records each product.

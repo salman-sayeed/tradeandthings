@@ -54,11 +54,17 @@ export const adjustSchema = z
   .refine((a) => a.kind !== "recount" || a.note !== "", { path: ["note"], message: "Say what the recount found" });
 export type AdjustInput = z.infer<typeof adjustSchema>;
 
-export const stockQuerySchema = z.object({
-  q: z.string().trim().max(60).catch(""),
-  view: z.enum(["search", "low"]).catch("search"),
-  page: z.coerce.number().int().min(1).max(1000).catch(1),
-});
+export const STOCK_TABS = ["all", "low", "consignments"] as const;
+export const stockQuerySchema = z
+  .object({
+    q: z.string().trim().max(60).catch(""),
+    tab: z.enum(STOCK_TABS).optional().catch(undefined),
+    view: z.string().optional().catch(undefined), // old links: ?view=low
+    page: z.coerce.number().int().min(1).max(1000).catch(1),
+    adjust: z.coerce.number().int().positive().optional().catch(undefined),
+    new: z.string().optional().catch(undefined),
+  })
+  .transform(({ view, tab, ...rest }) => ({ ...rest, tab: tab ?? (view === "low" ? "low" : "all") }));
 export type StockQuery = z.infer<typeof stockQuerySchema>;
 
 export const pageQuerySchema = z.object({ page: z.coerce.number().int().min(1).max(1000).catch(1) });
