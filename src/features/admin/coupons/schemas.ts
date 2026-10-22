@@ -40,7 +40,25 @@ export type CouponInput = z.infer<typeof couponSchema>;
 
 export const toggleSchema = z.object({ id: formId, active: checkbox });
 
+export const COUPON_STATES = ["active", "scheduled", "expired", "disabled", "all"] as const;
+export type CouponState = (typeof COUPON_STATES)[number];
+
 export const listQuerySchema = z.object({
   q: z.string().trim().max(30).catch(""),
+  state: z.enum(COUPON_STATES).catch("active"),
   page: z.coerce.number().int().min(1).max(1000).catch(1),
 });
+
+/** Bulk Enable or Disable from the list (ADMIN-UI.md 3.5). */
+export const bulkCouponsSchema = z.object({
+  ids: z.array(z.coerce.number().int().positive()).min(1, "Select coupons first.").max(25),
+  op: z.enum(["enable", "disable"]),
+});
+
+/** What a coupon is right now, for its badge: off, not started, over, or usable. */
+export function couponState(c: { active: boolean; startsAt: string | null; endsAt: string | null }, now = Date.now()): Exclude<CouponState, "all"> {
+  if (!c.active) return "disabled";
+  if (c.endsAt && Date.parse(c.endsAt) <= now) return "expired";
+  if (c.startsAt && Date.parse(c.startsAt) > now) return "scheduled";
+  return "active";
+}

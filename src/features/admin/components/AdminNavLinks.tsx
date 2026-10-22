@@ -1,8 +1,7 @@
 "use client";
 
 import {
-  Ban, Boxes, FileText, FolderTree, House, LayoutDashboard, Package, ScrollText, Settings, ShoppingBag,
-  TicketPercent, Truck, UserCog, Users, Wallet, type LucideIcon,
+  Ban, Boxes, FolderTree, House, LayoutDashboard, Package, ScrollText, Settings, ShoppingBag, UserCog, Users, type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -13,7 +12,7 @@ import { isCurrentLink, type NavGroup, type NavIcon } from "../nav";
 const ICONS: Record<NavIcon, LucideIcon> = {
   dashboard: LayoutDashboard, orders: ShoppingBag, customers: Users, blocklist: Ban,
   products: Package, stock: Boxes, categories: FolderTree,
-  home: House, content: FileText, delivery: Truck, coupons: TicketPercent, payments: Wallet, settings: Settings,
+  home: House, settings: Settings,
   staff: UserCog, audit: ScrollText,
 };
 

@@ -1,4 +1,5 @@
 import "server-only";
+import type { CouponState } from "../schemas";
 import { createSessionClient } from "@/lib/supabase/server";
 
 // Reads for /admin/coupons (docs/ADMIN.md 4.10). Callers have already run requireStaff().
@@ -41,8 +42,9 @@ async function withUses(rows: Row[]): Promise<CouponRow[]> {
   }));
 }
 
-export async function listCoupons(page: number, q: string): Promise<{ rows: CouponRow[]; total: number }> {
+export async function listCoupons(page: number, q: string, state: CouponState = "all"): Promise<{ rows: CouponRow[]; total: number }> {
   const supabase = await createSessionClient();
+  const now = new Date().toISOString();
   let request = supabase
     .from("coupons")
     .select(COLUMNS, { count: "exact" })
@@ -50,6 +52,17 @@ export async function listCoupons(page: number, q: string): Promise<{ rows: Coup
     .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
   const clean = q.replace(/[^A-Za-z0-9-]/g, "");
   if (clean) request = request.ilike("code", `%${clean}%`);
+  // Same rules as couponState in ../schemas.ts.
+  if (state === "disabled") request = request.eq("active", false);
+  if (state === "expired") request = request.eq("active", true).lte("ends_at", now);
+  // Timestamps are quoted inside or(): they hold reserved characters (. and :).
+  const notEnded = `ends_at.is.null,ends_at.gt."${now}"`;
+  if (state === "scheduled") request = request.eq("active", true).gt("starts_at", now).or(notEnded);
+  if (state === "active") {
+    request = request.eq("active", true).or(
+      [`starts_at.is.null`, `starts_at.lte."${now}"`].flatMap((start) => [`and(${start},ends_at.is.null)`, `and(${start},ends_at.gt."${now}")`]).join(","),
+    );
+  }
   const { data, count, error } = await request;
   if (error) throw new Error(`listCoupons: ${error.message}`);
   return { rows: await withUses(data), total: count ?? 0 };

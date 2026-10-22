@@ -5,7 +5,7 @@
 /** Names of the lucide icons, mapped to components in AdminNavLinks (this file stays pure data). */
 export type NavIcon =
   | "dashboard" | "orders" | "customers" | "blocklist" | "products" | "stock" | "categories"
-  | "home" | "content" | "delivery" | "coupons" | "payments" | "settings" | "staff" | "audit";
+  | "home" | "settings" | "staff" | "audit";
 export type NavLink = { href: string; label: string; icon: NavIcon; orderBadge?: boolean };
 export type NavGroup = { label: string; links: NavLink[] };
 
@@ -31,10 +31,7 @@ const GROUPS: (NavGroup & { systemAdminOnly?: boolean })[] = [
     label: "Store",
     links: [
       { href: "/admin/home", label: "Home content", icon: "home" },
-      { href: "/admin/content", label: "Content pages", icon: "content" },
-      { href: "/admin/delivery", label: "Delivery", icon: "delivery" },
-      { href: "/admin/coupons", label: "Coupons", icon: "coupons" },
-      { href: "/admin/payments", label: "Payments", icon: "payments" },
+      // Delivery, Payments, Coupons and Content pages are tabs of Settings (owner, Oct 22).
       { href: "/admin/settings", label: "Settings", icon: "settings" },
     ],
   },
@@ -67,5 +64,6 @@ export function sectionFor(pathname: string): { group: string; label: string } |
     if (link) return { group: group.label, label: link.label };
   }
   if (pathname === "/admin/password") return { group: "Account", label: "Change password" };
+  if (pathname === "/admin/search") return { group: "Search", label: "Results" };
   return null;
 }
