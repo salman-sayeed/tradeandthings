@@ -18,8 +18,10 @@ export function ContactPage({ lines, showSocials }: { lines: ContactLine[]; show
           const content = (
             <>
               <Icon aria-hidden size={20} className="shrink-0 text-primary" />
-              <span className="w-24 shrink-0 text-sm text-text-muted">{line.label}</span>
-              <span className="text-base break-words">{line.value}</span>
+              <span className="flex min-w-0 flex-col">
+                <span className="text-sm text-text-muted">{line.label}</span>
+                <span className="text-base [overflow-wrap:anywhere]">{line.value}</span>
+              </span>
             </>
           );
           return (

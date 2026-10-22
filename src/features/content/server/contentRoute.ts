@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import type { ContentSlug } from "@/config/content-pages";
 import { siteConfig } from "@/config/site";
 import { formatDate } from "@/lib/format-date";
+import { pageOpenGraph } from "@/lib/seo";
 import { firstParagraphText, parseMarkdown } from "../markdown";
 import type { ContentPageData } from "../types";
 import { getContentPage } from "./getContentPage";
@@ -30,6 +31,6 @@ export async function contentMetadata(slug: ContentSlug): Promise<Metadata> {
     title,
     description,
     alternates: { canonical: `/${slug}` },
-    openGraph: { title, description, url: `/${slug}` },
+    openGraph: pageOpenGraph({ title, description, url: `/${slug}` }),
   };
 }

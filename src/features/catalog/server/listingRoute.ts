@@ -1,6 +1,7 @@
 import "server-only";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { pageOpenGraph } from "@/lib/seo";
 import { topCategories, childrenOf } from "../category-scope";
 import { getListing } from "./getListing";
 import { getCategoryTree } from "./lookups";
@@ -31,5 +32,6 @@ export async function listingMetadata(path: string): Promise<Metadata> {
     description: page.intro ?? undefined,
     // Every filtered version points to the base path (section 9)
     alternates: { canonical: page.path },
+    openGraph: pageOpenGraph({ title: page.title, description: page.intro ?? undefined, url: page.path }),
   };
 }
