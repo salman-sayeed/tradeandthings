@@ -17,7 +17,7 @@ export default async function AdminCouponPage({ params }: Props) {
   if (!coupon) notFound();
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title={coupon.code} back={{ href: "/admin/coupons", label: "← Coupons" }} />
+      <PageHeader title={coupon.code} breadcrumbs={[{ href: "/admin/coupons", label: "Coupons" }]} />
       <CouponForm coupon={coupon} action={saveCoupon} />
     </div>
   );

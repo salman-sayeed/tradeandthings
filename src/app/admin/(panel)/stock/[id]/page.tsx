@@ -21,7 +21,7 @@ export default async function AdminVariantStockPage({ params }: Props) {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title={`${variant.productName} · ${variant.sizeLabel}`} back={{ href: "/admin/stock", label: "Stock" }} />
+      <PageHeader title={`${variant.productName} · ${variant.sizeLabel}`} breadcrumbs={[{ href: "/admin/stock", label: "Stock" }]} />
       <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1 text-sm">
         <span className="font-mono">{variant.sku}</span>
         <span className="text-2xl font-semibold">{variant.stock} in stock</span>

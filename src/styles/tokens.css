@@ -35,6 +35,11 @@
   --color-warning: #b54708;
   --color-danger: #d92d20;
   --color-overlay: rgba(43, 44, 46, 0.5);
+  /* Tinted badge backgrounds (admin status badges; dark text on them, ADMIN-UI.md 3.7) */
+  --color-neutral-subtle: #eef0eb;
+  --color-success-subtle: #e8f5d8;
+  --color-warning-subtle: #fdf0e3;
+  --color-danger-subtle: #fdeceb;
   --color-transparent: transparent;
   --color-current: currentColor;
 
@@ -87,6 +92,12 @@
   --grid-gap: 12px;
   --section-gap: 40px;
   --navbar-h: 56px;          /* fixed header height: pages pad their top by this */
+
+  /* Admin panel layout (docs/layouts/ADMIN-UI.md 2.4) */
+  --admin-sidebar-w: 256px;
+  --admin-topbar-h: 56px;
+  --admin-content-max: 1200px;
+  --admin-form-max: 720px;
 
   --z-navbar: 40;
   --z-floating: 45;

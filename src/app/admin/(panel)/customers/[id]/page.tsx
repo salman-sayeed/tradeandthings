@@ -29,7 +29,7 @@ export default async function AdminCustomerPage({ params }: Props) {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title={customer.name} back={{ href: "/admin/customers", label: "Customers" }} />
+      <PageHeader title={customer.name} breadcrumbs={[{ href: "/admin/customers", label: "Customers" }]} />
       <div className="flex flex-col gap-1 text-sm">
         <p className="font-mono">{customer.phone}{customer.email ? ` · ${customer.email}` : ""}</p>
         <p>

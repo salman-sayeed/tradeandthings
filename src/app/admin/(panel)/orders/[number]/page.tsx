@@ -35,7 +35,7 @@ export default async function AdminOrderPage({ params }: Props) {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title={order.orderNumber} back={{ href: "/admin/orders", label: "Orders" }}>
+      <PageHeader title={order.orderNumber} breadcrumbs={[{ href: "/admin/orders", label: "Orders" }]}>
         <span className="text-sm">
           <strong>{statusLabel(order.status)}</strong> · {order.paymentMethodLabel} · {paymentLabel(order.paymentStatus)}
           {order.channel !== "website" ? ` · ${order.channel}` : ""}
