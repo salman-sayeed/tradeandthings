@@ -193,7 +193,7 @@ One summary for every method: **Subtotal, Delivery charge, Coupon discount (only
 - **No device fingerprinting and no device-ID cookie** (decided). Do not add fingerprinting libraries.
 - Order data (name, phone, address) is only written by `place_order`; there is no public insert policy on the tables.
 
-**Meta Pixel and Google Analytics** (not wired yet, Oct 21: added with the pixel and its Content-Security-Policy):
+**Meta Pixel and Google Analytics** (wired Oct 22: `src/features/analytics`, Content-Security-Policy in `src/lib/csp.ts`):
 - `InitiateCheckout` fires when `/checkout` opens with items.
 - `Purchase` fires **once, on the order page, only after the server created the order** (never on button click). Use the order number as the event id so it is not counted twice, and keep a per-order flag in localStorage so refreshing does not repeat it. Value and currency come from the saved order.
 - Never send raw phone or email in custom events.

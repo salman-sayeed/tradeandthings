@@ -66,10 +66,10 @@ function gtag(...args: unknown[]) {
 
 const gaItems = (items: TrackItem[]) =>
   items.map((i) => ({ item_id: i.id, item_name: i.name, price: i.price, quantity: i.qty }));
-const metaContents = (items: TrackItem[]) => ({
+const metaContents = (items: TrackItem[], contentType = "product") => ({
   content_ids: items.map((i) => i.id),
   contents: items.map((i) => ({ id: i.id, quantity: i.qty, item_price: i.price })),
-  content_type: "product",
+  content_type: contentType,
   num_items: items.reduce((n, i) => n + i.qty, 0),
 });
 const total = (items: TrackItem[]) => items.reduce((sum, i) => sum + i.price * i.qty, 0);
@@ -81,10 +81,10 @@ export function pageView(pathname: string) {
   fbq("track", "PageView");
 }
 
-/** Product page opened. */
+/** Product page opened: `id` is the product code (PRODUCT-PAGE.md section 11). */
 export function viewContent(item: Omit<TrackItem, "qty">) {
   const line = { ...item, qty: 1 };
-  fbq("track", "ViewContent", { ...metaContents([line]), content_name: item.name, value: item.price, currency: CURRENCY });
+  fbq("track", "ViewContent", { ...metaContents([line], "product_group"), content_name: item.name, value: item.price, currency: CURRENCY });
   gtag("event", "view_item", { currency: CURRENCY, value: item.price, items: gaItems([line]) });
 }
 
@@ -93,6 +93,12 @@ export function addToCart(item: TrackItem) {
   const value = item.price * item.qty;
   fbq("track", "AddToCart", { ...metaContents([item]), content_name: item.name, value, currency: CURRENCY });
   gtag("event", "add_to_cart", { currency: CURRENCY, value, items: gaItems([item]) });
+}
+
+/** WhatsApp or Call pressed on the product page; `productCode` only, never the shopper's number. */
+export function contact(method: "whatsapp" | "call", productCode: string) {
+  fbq("track", "Contact", { content_ids: [productCode], content_type: "product_group" });
+  gtag("event", "contact", { method, item_id: productCode });
 }
 
 /** /checkout opened with items; `value` is the server quote's subtotal. Once per visit (caller). */

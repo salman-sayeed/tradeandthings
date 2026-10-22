@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { siteConfig } from "@/config/site";
-import { addToCart as trackAddToCart, viewContent } from "@/features/analytics/track";
+import { contact, addToCart as trackAddToCart, viewContent } from "@/features/analytics/track";
 import { LOW_STOCK_THRESHOLD, MAX_QTY_PER_LINE } from "@/features/cart/constants";
 import { useCart, useCartUi } from "@/features/cart/store";
 import { buildWhatsAppLink } from "../../lib/buildWhatsAppLink";
@@ -74,9 +74,9 @@ export function PurchasePanel(props: PurchasePanelProps) {
     if (qty > maxQty) setQty(maxQty);
   }, [qty, maxQty]);
 
-  // ViewContent / view_item once per product: the cached page price, the SKU when there is one size
+  // ViewContent / view_item once per product: product code and the cached page price
   useEffect(() => {
-    viewContent({ id: variants.length === 1 ? variants[0]!.sku : productCode, name, price });
+    viewContent({ id: productCode, name, price });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [productId]);
 
@@ -119,7 +119,11 @@ export function PurchasePanel(props: PurchasePanelProps) {
     available: !outOfStock,
   });
   // Out of stock: ask about a restock without choosing a size
-  const onWhatsApp = () => outOfStock || requireVariant() !== null;
+  const onWhatsApp = () => {
+    const opens = outOfStock || requireVariant() !== null;
+    if (opens) contact("whatsapp", productCode);
+    return opens;
+  };
 
   return (
     <div className="flex flex-col gap-4">
@@ -169,6 +173,7 @@ export function PurchasePanel(props: PurchasePanelProps) {
           onBuyNow={buyNow}
           whatsappHref={whatsappHref}
           onWhatsApp={onWhatsApp}
+          onCall={() => contact("call", productCode)}
         />
       </div>
 

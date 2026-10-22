@@ -119,11 +119,15 @@ In **Settings > Environment Variables**, for each variable: **Key**, **Value**, 
 | `VAPID_SUBJECT` | yes | yes | no | `mailto:` + an email you read, e.g. `mailto:you@example.com` |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | no | yes | no | Part D1 |
 | `TURNSTILE_SECRET_KEY` | no | yes | **secret** | Part D1 |
+| `NEXT_PUBLIC_META_PIXEL_ID` | yes | no | no | `1664215891880481` |
+| `NEXT_PUBLIC_GA_ID` | yes | no | no | `G-CH4SR49M2P` |
 | `CRON_SECRET` | no | yes | **secret** | `openssl rand -hex 32` (a different value from `REVALIDATE_SECRET`) |
 
 Notes:
 - The shop has **no** Turnstile keys: the checkout bot check is off, and the shop builds without them.
 - The shop needs the VAPID keys too: new-order alerts are sent when the order is placed, which happens on the shop.
+- Meta Pixel and GA ids: shop only, Production only. Without them nothing loads (local dev and the admin send nothing).
+- In Meta **Events Manager** > the pixel > **Settings**: turn **off** "Automatic advanced matching" (it would read form fields at checkout). In GA4 **Admin > Data collection**: leave Google signals off; the site turns it off in code too, and the Content-Security-Policy only allows GA's own hosts.
 - `NEXT_PUBLIC_...` values are built into the pages: after changing one, **redeploy** (B8).
 - Never set `LOCAL_ADMIN_EMAIL` or `LOCAL_ADMIN_PASSWORD` in Vercel; they are for your Mac only.
 
@@ -210,13 +214,14 @@ On your phone (4G, not Wi-Fi) where it says so. Tick each one.
 7. [ ] Admin > **Products**: create a test product with a photo and stock. Within a few seconds it shows on the shop (this checks `REVALIDATE_SECRET`). Its image loads (this checks the storage URL, A6).
 8. [ ] Phone: on the admin, **Turn on order alerts** > **Send a test alert**: it arrives.
 9. [ ] Phone (also once inside the Facebook app's browser): on the shop, add the test product to the cart and place a **Cash on Delivery** order. The order page opens. Within a minute the push alert arrives; tapping it opens `https://sysadmin.tradeandthings.com/admin/orders/TT-...`.
-10. [ ] On a computer, open the checkout page, right click > **View Page Source**, search for `challenges.cloudflare.com`: **not found** (no Turnstile script at checkout).
-11. [ ] `https://tradeandthings.com/track-order`: find the test order by number and phone.
-12. [ ] Admin: **cancel** the test order; the product's stock goes back up. Then remove the test product.
-13. [ ] Admin project > **Settings > Cron Jobs** > the job > **Run**. Then **Logs** (or the deployment's **Functions** logs) show `/api/cron/expire-unpaid` with status **200**.
-14. [ ] Push a commit that changes only a file in `docs/`: both projects show the deployment as **Ignored/Canceled**.
-15. [ ] Vercel **Spend Management** is on with pause (B8) and the Supabase **Spend Cap** is on (A1). Take a screenshot of both for your records.
-16. [ ] Tag the launch build so it can be rolled back to: `git tag v1.0-launch && git push origin v1.0-launch`.
+10. [ ] Meta Pixel Helper (Chrome extension) on the shop shows PageView; a product page ViewContent; the test order's page one Purchase, and none after a refresh. GA4 **Admin > DebugView** or **Reports > Realtime** shows the same.
+11. [ ] On a computer, open the checkout page, right click > **View Page Source**, search for `challenges.cloudflare.com`: **not found** (no Turnstile script at checkout).
+12. [ ] `https://tradeandthings.com/track-order`: find the test order by number and phone.
+13. [ ] Admin: **cancel** the test order; the product's stock goes back up. Then remove the test product.
+14. [ ] Admin project > **Settings > Cron Jobs** > the job > **Run**. Then **Logs** (or the deployment's **Functions** logs) show `/api/cron/expire-unpaid` with status **200**.
+15. [ ] Push a commit that changes only a file in `docs/`: both projects show the deployment as **Ignored/Canceled**.
+16. [ ] Vercel **Spend Management** is on with pause (B8) and the Supabase **Spend Cap** is on (A1). Take a screenshot of both for your records.
+17. [ ] Tag the launch build so it can be rolled back to: `git tag v1.0-launch && git push origin v1.0-launch`.
 
 Rolling back a bad deploy: project > **Deployments** > a previous good Production deployment > **...** > **Promote to Production** (instant, per project).
 

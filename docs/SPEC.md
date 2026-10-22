@@ -298,7 +298,7 @@ Colors, font, spacing and image sizes are in `docs/DESIGN-TOKENS.md`. In short:
 - **SEO basics:** server-rendered or ISR output for every indexable page, unique title and description per page, one H1 per page, clean slugs, sitemap and robots, Open Graph images.
 - **Structured data:** Product and Breadcrumb JSON-LD on product and category pages; Organization and WebSite on home.
 - **Canonicals:** filter and sort URLs point to the main category page.
-- **Analytics:** Google Analytics and Meta Pixel, loaded after the page is interactive. Meta Conversions API in phase 2.
+- **Analytics:** Google Analytics 4 and Meta Pixel on the shop only, loaded after the page is interactive (built Oct 22: `src/features/analytics`; events in `CHECKOUT.md` section 9 and `PRODUCT-PAGE.md` section 11). No customer data and no advanced matching in any event. Content-Security-Policy in `src/lib/csp.ts`. Meta Conversions API in phase 2.
 - **Error monitoring:** Sentry free tier (check current event limits), plus Vercel logs and Speed Insights.
 
 ## 16. Email and out of scope
@@ -358,6 +358,7 @@ Not decided. Ask the owner or wait for the layout.
 - [ ] **Brevo setup** (about a week after launch, section 16): verify `tradeandthings.com` (DNS at Name.com) and get SMTP activated (`AUTH.md` section 10)
 - [ ] **Courier to integrate first** in phase 2
 - [ ] **Text for content pages** (About, Terms, Privacy, Return & Refund, Payment & Shipping, FAQ)
+- [ ] **Privacy page must mention Meta Pixel and Google Analytics cookies** (what they collect, how to opt out). The owner writes it in `/admin/content` before ads start
 - [ ] Smaller assumptions are listed at the end of each layout file
 
 ## 19. Working rules for the AI or developer building this

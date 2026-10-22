@@ -5,4 +5,4 @@ Components: Navbar (server: renders desktop and mobile, CSS shows one), NavbarSh
 Hooks: useHoverMenu: hover intent 120/200 ms, click/tap, Esc, outside click
 Server: getNavCategories -> two-level category tree in navbar order (cached, tag `categories`; failure serves the last cached tree, else [])
 Static lists: links.ts (footer columns, tel/WhatsApp hrefs from config/site.ts)
-Gotchas: never read cookies here. Page top padding is `--navbar-h` (on main); the home hero pulls itself up by it. Account / Sign in is Phase 2: not built.
+Gotchas: never read cookies here. Page top padding is `--navbar-h` (on main); the home hero pulls itself up by it. Account / Sign in is Phase 2: not built. Meta Pixel and GA4 are mounted beside the layout from features/analytics.
