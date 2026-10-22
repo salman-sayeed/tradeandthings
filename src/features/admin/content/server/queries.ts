@@ -9,7 +9,7 @@ export type HeroSlideRow = {
   id: number; desktopImageUrl: string; mobileImageUrl: string; alt: string; linkUrl: string | null; sortOrder: number; active: boolean;
 };
 export type HomeCardRow = { id: number; label: string; imageUrl: string; categoryId: number; sortOrder: number; active: boolean };
-export type BrandRow = { id: number; name: string; logoUrl: string | null; sortOrder: number; active: boolean };
+export type BrandRow = { id: number; name: string; logoUrl: string | null; sortOrder: number; active: boolean; products: number };
 export type HomeContent = {
   heroAutoplay: boolean;
   heroIntervalSeconds: number;
@@ -22,14 +22,15 @@ export type HomeContent = {
 
 export async function getHomeContent(): Promise<HomeContent> {
   const supabase = await createSessionClient();
-  const [settings, slides, cards, brands, categories] = await Promise.all([
+  const [settings, slides, cards, brands, categories, branded] = await Promise.all([
     supabase.from("settings").select("key, value").in("key", ["hero.autoplay", "hero.interval_seconds", "hero.navbar_text"]),
     supabase.from("hero_slides").select("id, desktop_image_url, mobile_image_url, alt, link_url, sort_order, active").order("sort_order").order("id"),
     supabase.from("home_category_cards").select("id, label, image_url, category_id, sort_order, active").order("sort_order").order("id"),
     supabase.from("brands").select("id, name, logo_url, sort_order, active").order("sort_order").order("id"),
     supabase.from("categories").select("id, parent_id, name").order("sort_order").order("id"),
+    supabase.from("products").select("brand_id").not("brand_id", "is", null),
   ]);
-  for (const r of [settings, slides, cards, brands, categories]) if (r.error) throw new Error(`getHomeContent: ${r.error.message}`);
+  for (const r of [settings, slides, cards, brands, categories, branded]) if (r.error) throw new Error(`getHomeContent: ${r.error.message}`);
 
   const setting = (key: string) => settings.data!.find((s) => s.key === key)?.value;
   const cats = categories.data!;
@@ -45,7 +46,10 @@ export async function getHomeContent(): Promise<HomeContent> {
     cards: cards.data!.map((c) => ({
       id: c.id, label: c.label, imageUrl: c.image_url, categoryId: c.category_id, sortOrder: c.sort_order, active: c.active,
     })),
-    brands: brands.data!.map((b) => ({ id: b.id, name: b.name, logoUrl: b.logo_url, sortOrder: b.sort_order, active: b.active })),
+    brands: brands.data!.map((b) => ({
+      id: b.id, name: b.name, logoUrl: b.logo_url, sortOrder: b.sort_order, active: b.active,
+      products: branded.data!.filter((p) => p.brand_id === b.id).length,
+    })),
     categories: cats.map((c) => ({ id: c.id, label: c.parent_id ? `${parentName(c.parent_id)} › ${c.name}` : c.name })),
   };
 }
