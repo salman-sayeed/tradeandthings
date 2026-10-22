@@ -2,28 +2,21 @@ import Link from "next/link";
 import { siteConfig } from "@/config/site";
 import type { NavGroup } from "../nav";
 import { AdminNavLinks } from "./AdminNavLinks";
-import { SignOutButton } from "./SignOutButton";
 
-type Props = { groups: NavGroup[]; staffName: string; signOut: () => Promise<void>; showLogo?: boolean };
+type Props = { groups: NavGroup[]; showLogo?: boolean };
 
-/** Contents of the desktop sidebar and the phone drawer: logo, grouped links, who is signed in. */
-export function AdminMenuPanel({ groups, staffName, signOut, showLogo = true }: Props) {
+/** Contents of the desktop sidebar and the phone drawer: logo and the grouped links. */
+export function AdminMenuPanel({ groups, showLogo = true }: Props) {
   return (
     <div className="flex h-full flex-col">
       {showLogo ? (
-        <Link href="/admin" className="flex min-h-14 items-center px-4 text-lg font-bold">
+        <Link href="/admin" className="flex h-[var(--admin-topbar-h)] shrink-0 items-center gap-2 border-b border-border px-5 text-lg font-bold">
           {siteConfig.name}
-          <span className="ml-2 text-sm font-normal text-text-muted">Admin</span>
+          <span className="rounded-sm bg-neutral-subtle px-1.5 text-xs font-semibold text-text-muted">Admin</span>
         </Link>
       ) : null}
-      <div className="flex-1 overflow-y-auto px-2 py-3">
+      <div className="flex-1 overflow-y-auto px-3 py-5">
         <AdminNavLinks groups={groups} />
-      </div>
-      <div className="flex items-center justify-between gap-3 border-t border-border px-4 py-3">
-        <Link href="/admin/password" title="Change your password" className="min-w-0 truncate text-sm font-semibold underline-offset-2 hover:underline">
-          {staffName}
-        </Link>
-        <SignOutButton action={signOut} />
       </div>
     </div>
   );

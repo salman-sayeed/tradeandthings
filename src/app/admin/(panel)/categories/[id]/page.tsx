@@ -24,7 +24,7 @@ export default async function AdminCategoryPage({ params }: Props) {
   if (!category) notFound();
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader title={category.name} back={{ href: "/admin/categories", label: "← Categories" }} />
+      <PageHeader title={category.name} breadcrumbs={[{ href: "/admin/categories", label: "Categories" }]} />
       <CategoryForm category={category} action={updateCategory} createUpload={createImageUpload} />
       {category.isLeaf ? (
         <>

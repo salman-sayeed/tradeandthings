@@ -1,7 +1,7 @@
 # admin/staff
 Implements: docs/ADMIN.md 4.12 (System Admin only)
 Routes: /admin/users (404 for Admins); the email link step is /admin/login/set-password (server/login.ts acceptEmailLink) and passwords are set at /admin/password
-Components: InviteForm, StaffList (per person: log out, reset link, reset 2FA, deactivate or reactivate) (server)
+Components: InviteForm (server, in the ?new=1 side panel); the list is the shared DataList in page.tsx with badges and per-person actions (log out, reset link, reset 2FA, deactivate or reactivate), each behind a ConfirmDialog; Log out all admins asks to type LOG OUT
 Server: queries.ts -> listStaff (2FA from staff_mfa_status); actions.ts -> inviteAdmin, sendPasswordReset, setStaffActive, resetStaffTwoFactor, logOutStaff, logOutAllStaff
 Other: schemas.ts -> invite, new password (12+), email link token
 Cache tags: none

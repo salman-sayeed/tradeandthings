@@ -12,3 +12,14 @@ export const formatDate = (value: string) => dateOnly.format(new Date(value.leng
 
 /** Today's date in Dhaka as yyyy-mm-dd (default for date inputs). */
 export const todayInDhaka = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka" }).format(new Date());
+
+/** "just now", "12 min ago", "3 h ago", "yesterday", then the date (admin lists, ADMIN-UI.md 1). */
+export function formatRelative(iso: string, now = Date.now()): string {
+  const minutes = Math.round((now - new Date(iso).getTime()) / 60_000);
+  if (minutes < 1) return "just now";
+  if (minutes < 60) return `${minutes} min ago`;
+  if (minutes < 24 * 60) return `${Math.floor(minutes / 60)} h ago`;
+  const day = (t: number) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka" }).format(t);
+  if (day(new Date(iso).getTime()) === day(now - 24 * 60 * 60_000)) return "yesterday";
+  return formatDate(iso);
+}

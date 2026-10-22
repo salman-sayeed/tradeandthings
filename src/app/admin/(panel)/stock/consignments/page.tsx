@@ -19,7 +19,7 @@ export default async function AdminConsignmentsPage({ searchParams }: Props) {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Consignments" back={{ href: "/admin/stock", label: "Stock" }} />
+      <PageHeader title="Consignments" breadcrumbs={[{ href: "/admin/stock", label: "Stock" }]} />
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold">New consignment</h2>
         <ConsignmentForm origins={options.origins} today={todayInDhaka()} action={createConsignment} />

@@ -101,3 +101,25 @@ dialog::backdrop {
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+/* Admin (docs/layouts/ADMIN-UI.md): toasts rise in, the edit panel slides in from the right,
+   loading skeletons pulse. None with reduced motion. */
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(8px); }
+}
+@keyframes panel-in {
+  from { transform: translateX(100%); }
+}
+.panel-in[open] {
+  animation: panel-in var(--duration-base) var(--ease-standard);
+}
+@keyframes skeleton {
+  50% { opacity: 0.5; }
+}
+.skeleton {
+  animation: skeleton 1.5s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .panel-in[open], .skeleton { animation: none; }
+  [class*="animate-[toast-in"] { animation: none; }
+}

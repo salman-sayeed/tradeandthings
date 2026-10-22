@@ -1,6 +1,6 @@
 # Design Tokens
 
-Last updated: 2026-10-14. Part of the Trade & Things docs. Read `CLAUDE.md` and `docs/SPEC.md` first.
+Last updated: 2026-10-22 (admin badge tints and layout variables). Part of the Trade & Things docs. Read `CLAUDE.md` and `docs/SPEC.md` first.
 
 **Rule: no hard-coded colors, fonts, sizes or spacing in components.** Every visual value comes from a token. Restyling the site means editing the tokens file, not hunting through components. The brand colors may change later, so nothing may depend on their exact hex values.
 
@@ -39,6 +39,10 @@ Added by us (confirmed by the owner: red and dark text on green; the rest are pr
 | `--color-warning` | `#b54708` | Low stock, notices |
 | `--color-danger` | `#d92d20` | Errors, destructive buttons (same as price red) |
 | `--color-overlay` | `rgba(43,44,46,0.5)` | Modal and drawer backdrop |
+| `--color-neutral-subtle` | `#eef0eb` | Admin: neutral badge background, current sidebar link |
+| `--color-success-subtle` | `#e8f5d8` | Admin: success badge background (dark text on it, 12.3:1) |
+| `--color-warning-subtle` | `#fdf0e3` | Admin: warning badge background (12.5:1) |
+| `--color-danger-subtle` | `#fdeceb` | Admin: danger badge background (12.2:1) |
 
 ### Contrast (WCAG, minimum 4.5:1 for normal text)
 
@@ -111,6 +115,8 @@ Rules that follow:
 | `--gutter` | 16 px below `md`, 24 px from `md`, 32 px from `xl` |
 | `--grid-gap` | 12 px below `md`, 20 px from `md` |
 | `--navbar-h` | 56 px below `lg`, 112 px from `lg`. The fixed header's height: the shop layout pads its top by it; the home hero pulls itself up by it to sit under the transparent navbar |
+| `--admin-sidebar-w`, `--admin-topbar-h` | 256 px, 56 px: admin sidebar width and top bar height |
+| `--admin-content-max`, `--admin-form-max` | 1200 px for admin lists, 720 px for admin edit forms (`docs/layouts/ADMIN-UI.md`) |
 
 Spacing scale (4 px base): 4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80. Section vertical spacing: 40 px on mobile, 64 px on desktop.
 

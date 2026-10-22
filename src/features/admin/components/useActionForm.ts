@@ -13,14 +13,14 @@ export type FormResult = { error: string | null; done?: string };
 export function useActionForm(
   action: (prev: FormResult, formData: FormData) => Promise<FormResult>,
   initial: FormResult,
-  { onSaved, reset = true }: { onSaved?: () => void; reset?: boolean } = {},
+  { onSaved, reset = true }: { onSaved?: (result: FormResult) => void; reset?: boolean } = {},
 ) {
   const formRef = useRef<HTMLFormElement>(null);
   const [state, dispatch, pending] = useActionState(async (prev: FormResult, formData: FormData) => {
     const result = await action(prev, formData);
     if (!result.error) {
       if (reset) formRef.current?.reset();
-      onSaved?.();
+      onSaved?.(result);
     }
     return result;
   }, initial);
