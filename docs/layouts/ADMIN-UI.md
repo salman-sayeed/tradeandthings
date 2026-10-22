@@ -307,8 +307,6 @@ Every page keeps `await requireStaff()` (System Admin pages `requireStaff("syste
 Each PR updates the touched READMEs and `src/features/admin/README.md`, runs `npm test`, `typecheck`, `build` and `check:admin-auth`, and is checked at 360 px before merging. Bulk actions, search and the 7-day chart were added on Oct 22 with five build days left: if time runs short, cut in this order (each can follow after launch): global search, 7-day bars, bulk Cancel, Undo in toasts. Orders and Dashboard go first in PR 3.
 
 ## 8. Decisions (Oct 22, owner)
-Headings in `--color-accent-text`; current page light grey with a green bar; one Settings page with Delivery, Payments, Coupons and Content pages as tabs; no Markdown preview; Sales today on the dashboard; risk badge at 40%; tinted badges; bulk actions at launch; new orders shown with a "Show" bar, never an automatic reload.
+Headings in `--color-accent-text`; current page light grey with a green bar; one Settings page with Delivery, Payments, Coupons and Content pages as tabs; no Markdown preview; Sales today on the dashboard; risk badge at 40%; tinted badges; bulk actions at launch; new orders shown with a "Show" bar, never an automatic reload. Sales today counts every order placed today except cancelled ones (unpaid and undelivered included). Bulk Cancel is allowed for Admins with one shared reason.
 
-## 9. Open questions for the owner
-1. **Sales today:** this doc counts every order placed today except cancelled ones (so it includes unpaid and not yet delivered orders). Is that the number you want, or only confirmed orders?
-2. **Bulk Cancel:** allowed for Admins with one shared reason for all selected orders, or keep cancelling one by one?
+No open questions.

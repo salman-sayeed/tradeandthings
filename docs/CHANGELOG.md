@@ -14,6 +14,7 @@ History only. **Do not read this to build anything**: the current decisions are 
 | Status badges | Outline | Tinted, four new `*-subtle` tokens (added with tokens.css in PR 1) |
 | Bulk actions | Not planned | At launch: orders Confirm, Pack, Cancel; products Remove, Restore; coupons Enable, Disable (ADMIN.md 4.3, 4.6, 4.10) |
 | New orders on an open list | Open question | "N new orders · Show" bar, never an automatic reload |
+| Sales today, bulk Cancel | Open questions | All orders placed today except cancelled; bulk Cancel allowed with one shared reason |
 | Also added | | Global search in the top bar, loading skeletons, copy buttons, Undo toasts, Ctrl/Cmd+S (ADMIN-UI.md 1, 3.9) |
 
 ## 2026-10-22: admin UI design
