@@ -1,5 +1,6 @@
 import { formatDateTime } from "@/lib/format-date";
 import { formatPrice } from "@/lib/format-price";
+import { cardClass } from "../../components/classes";
 import type { OrderDetail } from "../server/queries";
 
 type Props = { order: OrderDetail };
@@ -7,10 +8,10 @@ type Props = { order: OrderDetail };
 /** Items (as saved with the order), totals, shipping details, the customer's note and the IP. */
 export function OrderSummary({ order }: Props) {
   return (
-    <div className="grid gap-6 md:grid-cols-2">
-      <section className="flex flex-col gap-2">
-        <h2 className="text-lg font-semibold">Items</h2>
-        <ul className="flex flex-col divide-y divide-border border-y border-border text-sm">
+    <div className="grid gap-5 md:grid-cols-2">
+      <section className={`${cardClass} flex flex-col gap-2 p-4`}>
+        <h2 className="text-base font-semibold">Items</h2>
+        <ul className="flex flex-col divide-y divide-border text-sm">
           {order.items.map((i) => (
             <li key={i.id} className="flex flex-wrap justify-between gap-x-3 py-2">
               <span className="flex flex-col">
@@ -31,8 +32,8 @@ export function OrderSummary({ order }: Props) {
           <dt>Due</dt><dd>{formatPrice(order.dueAmount)}</dd>
         </dl>
       </section>
-      <section className="flex flex-col gap-2 text-sm">
-        <h2 className="text-lg font-semibold">Shipping</h2>
+      <section className={`${cardClass} flex flex-col gap-2 p-4 text-sm`}>
+        <h2 className="text-base font-semibold">Shipping</h2>
         <p className="font-semibold">{order.customerName}</p>
         <p className="font-mono">{order.phone}</p>
         {order.email ? <p>{order.email}</p> : null}

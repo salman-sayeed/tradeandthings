@@ -2,6 +2,7 @@ import "server-only";
 import { createSessionClient } from "@/lib/supabase/server";
 import { todayInDhaka } from "@/lib/format-date";
 import { ORDER_NUMBER, type OrderListQuery } from "../schemas";
+import { ORDER_STATUSES, type OrderStatus } from "../status";
 
 // Reads for /admin/orders (docs/ADMIN.md 4.3). Session client: admin RLS decides what comes
 // back. Callers have already run requireStaff().
@@ -9,6 +10,7 @@ import { ORDER_NUMBER, type OrderListQuery } from "../schemas";
 export const PAGE_SIZE = 25;
 
 export type OrderRow = {
+  id: number;
   orderNumber: string;
   placedAt: string;
   customerName: string;
@@ -83,7 +85,7 @@ export async function listOrders(query: OrderListQuery): Promise<{ rows: OrderRo
   const pending = query.status === "pending_confirmation";
   let request = supabase
     .from("orders")
-    .select("order_number, placed_at, customer_name, phone, total, payment_method, status, payment_status, channel", { count: "exact" })
+    .select("id, order_number, placed_at, customer_name, phone, total, payment_method, status, payment_status, channel", { count: "exact" })
     // The confirmation queue is worked oldest first; any other view shows the newest first.
     .order("placed_at", { ascending: pending })
     .range((query.page - 1) * PAGE_SIZE, query.page * PAGE_SIZE - 1);
@@ -113,6 +115,7 @@ export async function listOrders(query: OrderListQuery): Promise<{ rows: OrderRo
   return {
     total: count ?? 0,
     rows: (data ?? []).map((o) => ({
+      id: o.id,
       orderNumber: o.order_number,
       placedAt: o.placed_at,
       customerName: o.customer_name,
@@ -124,6 +127,20 @@ export async function listOrders(query: OrderListQuery): Promise<{ rows: OrderRo
       channel: o.channel,
     })),
   };
+}
+
+/** Orders per status for the list's tabs: one small head count each, in parallel (no migration). */
+export async function countOrdersByStatus(): Promise<Record<OrderStatus | "all", number>> {
+  const supabase = await createSessionClient();
+  const head = (status?: OrderStatus) => {
+    const request = supabase.from("orders").select("id", { count: "exact", head: true });
+    return status ? request.eq("status", status) : request;
+  };
+  const results = await Promise.all([...ORDER_STATUSES.map((s) => head(s)), head()]);
+  const failed = results.find((r) => r.error)?.error;
+  if (failed) throw new Error(`countOrdersByStatus: ${failed.message}`);
+  const counts = Object.fromEntries(ORDER_STATUSES.map((s, i) => [s, results[i]!.count ?? 0])) as Record<OrderStatus, number>;
+  return { ...counts, all: results.at(-1)!.count ?? 0 };
 }
 
 /** Payment methods and channels, for the filters and the Record payment form. */

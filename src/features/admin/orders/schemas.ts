@@ -21,6 +21,15 @@ export type OrderListQuery = z.infer<typeof orderListQuerySchema>;
 
 export const ORDER_NUMBER = /^TT-\d{12}$/;
 
+/** Bulk moves from the list (ADMIN-UI.md 3.5): one page, at most 25 orders, one shared cancel reason. */
+export const bulkStatusSchema = z
+  .object({
+    ids: z.array(id).min(1, "Select orders first.").max(25),
+    op: z.enum(["confirmed", "packed", "cancelled"]),
+    reason: z.string().trim().max(300).catch(""),
+  })
+  .refine((b) => b.op !== "cancelled" || b.reason !== "", { path: ["reason"], message: "Give a reason for cancelling" });
+
 const note = (max: number) => z.string().trim().max(max).catch("");
 
 export const statusChangeSchema = z

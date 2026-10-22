@@ -3,6 +3,7 @@ import { createSessionClient } from "@/lib/supabase/server";
 import { todayInDhaka } from "@/lib/format-date";
 import { dhakaDayRange } from "../../orders/server/queries";
 import { countLowStock } from "../../stock/server/queries";
+import { salesByDay, type DaySales } from "../sales";
 
 // Dashboard counts (docs/ADMIN.md 4.1). Each is one indexed count. Callers ran requireStaff().
 
@@ -24,4 +25,14 @@ export async function getDashboardCounts(): Promise<DashboardCounts> {
     countLowStock(),
   ]);
   return { newToday, unconfirmed, awaitingPayment, lowStock };
+}
+
+/** The last 7 Dhaka days of sales (orders placed, cancelled left out). A few hundred rows at most. */
+export async function getWeekSales(): Promise<DaySales[]> {
+  const supabase = await createSessionClient();
+  const today = todayInDhaka();
+  const [from] = dhakaDayRange(new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka" }).format(new Date(Date.parse(`${today}T12:00:00+06:00`) - 6 * 86_400_000)));
+  const { data, error } = await supabase.from("orders").select("placed_at, total").gte("placed_at", from).neq("status", "cancelled").limit(5000);
+  if (error) throw new Error(`getWeekSales: ${error.message}`);
+  return salesByDay(data.map((o) => ({ placedAt: o.placed_at, total: o.total })), today);
 }
