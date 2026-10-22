@@ -18,10 +18,11 @@ export async function getCartLines(body: unknown): Promise<CartResponse> {
   const byId = new Map(quote.lines.map((l) => [l.variant_id, l]));
   const lines: CartLineData[] = ids.map((variantId) => {
     const l = byId.get(variantId);
-    if (!l) return { variantId, available: false, name: "", slug: "", imageUrl: null, sizeLabel: "", unitPrice: 0, stock: 0 };
+    if (!l) return { variantId, available: false, sku: "", name: "", slug: "", imageUrl: null, sizeLabel: "", unitPrice: 0, stock: 0 };
     return {
       variantId,
       available: true,
+      sku: l.sku,
       name: l.name,
       slug: l.slug,
       imageUrl: l.image_url,

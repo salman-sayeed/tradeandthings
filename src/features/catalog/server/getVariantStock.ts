@@ -20,17 +20,19 @@ export async function getVariantStock(productId: string): Promise<VariantStockRe
   const supabase = createPublicClient();
   const [stock, product] = await Promise.all([
     supabase.rpc("get_variant_stock", { p_product_id: id }),
-    supabase.from("products").select("size_chart_url, categories(size_chart_url)").eq("id", id).maybeSingle(),
+    supabase.from("products").select("size_chart_url, categories(size_chart_url), variants(id, sku)").eq("id", id).maybeSingle(),
   ]);
   if (stock.error || product.error) {
     console.error("[getVariantStock]", stock.error ?? product.error);
     return { ok: false };
   }
 
+  const skus = new Map((product.data?.variants ?? []).map((v) => [v.id, v.sku]));
   return {
     ok: true,
     variants: stock.data.map((v) => ({
       id: String(v.variant_id),
+      sku: skus.get(v.variant_id) ?? "",
       sizeLabel: v.size_label,
       stock: v.stock_qty,
       price: v.price,

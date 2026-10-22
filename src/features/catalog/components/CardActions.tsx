@@ -4,7 +4,9 @@ import dynamic from "next/dynamic";
 import { Check, ShoppingCart, ShoppingCartPlus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { addToCart as trackAddToCart } from "@/features/analytics/track";
 import { useCart, useCartUi } from "@/features/cart/store";
+import type { VariantOption } from "../types";
 
 // The popup (and its live stock call) loads only when a product with sizes is clicked.
 const OptionsPopup = dynamic(() => import("./options/OptionsPopup").then((m) => m.OptionsPopup));
@@ -18,6 +20,7 @@ type CardActionsProps = {
   inStock: boolean;
   hasOptions: boolean;
   defaultVariantId: string;
+  defaultSku: string;
 };
 
 const ADDED_MS = 1500;
@@ -27,7 +30,7 @@ const ADDED_MS = 1500;
  * (cart untouched); add puts it in the cart with a toast. Several: both open the size popup.
  */
 export function CardActions(props: CardActionsProps) {
-  const { productId, name, price, imageSrc, popupImageSrc, inStock, hasOptions, defaultVariantId } = props;
+  const { productId, name, price, imageSrc, popupImageSrc, inStock, hasOptions, defaultVariantId, defaultSku } = props;
   const router = useRouter();
   const add = useCart((s) => s.add);
   const showAdded = useCartUi((s) => s.showAdded);
@@ -40,9 +43,15 @@ export function CardActions(props: CardActionsProps) {
     return () => clearTimeout(t);
   }, [added]);
 
-  const buyNow = (variantId: string) => router.push(`/checkout?buy=${encodeURIComponent(variantId)}`);
-  const addToCart = (variantId: string) => {
-    add(variantId);
+  // The one variant of a card without options, priced as the card shows it
+  const single: VariantOption = { id: defaultVariantId, sku: defaultSku, sizeLabel: "", stock: 1, price };
+  const buyNow = (variant: VariantOption) => {
+    trackAddToCart({ id: variant.sku, name, price: variant.price, qty: 1 });
+    router.push(`/checkout?buy=${encodeURIComponent(variant.id)}`);
+  };
+  const addToCart = (variant: VariantOption) => {
+    add(variant.id);
+    trackAddToCart({ id: variant.sku, name, price: variant.price, qty: 1 });
     showAdded({ name, imageSrc });
     setAdded(true);
   };
@@ -52,7 +61,7 @@ export function CardActions(props: CardActionsProps) {
       <button
         type="button"
         disabled={!inStock}
-        onClick={() => (hasOptions ? setPopupOpen(true) : buyNow(defaultVariantId))}
+        onClick={() => (hasOptions ? setPopupOpen(true) : buyNow(single))}
         className="flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-md bg-accent px-2 text-sm font-semibold text-on-accent hover:bg-primary disabled:cursor-not-allowed disabled:opacity-50"
       >
         {/* Narrow cards (360 px phones) drop the icon so "Buy now" fits (PRODUCT-CARD.md section 3) */}
@@ -62,7 +71,7 @@ export function CardActions(props: CardActionsProps) {
       <button
         type="button"
         disabled={!inStock}
-        onClick={() => (hasOptions ? setPopupOpen(true) : addToCart(defaultVariantId))}
+        onClick={() => (hasOptions ? setPopupOpen(true) : addToCart(single))}
         aria-label={added ? `Added ${name} to cart` : `Add ${name} to cart`}
         className="flex size-11 shrink-0 items-center justify-center rounded-full border border-border hover:border-accent hover:bg-accent hover:text-on-accent disabled:cursor-not-allowed disabled:opacity-50"
       >
@@ -76,9 +85,9 @@ export function CardActions(props: CardActionsProps) {
           name={name}
           price={price}
           imageSrc={popupImageSrc}
-          onBuyNow={(variant) => buyNow(variant.id)}
+          onBuyNow={buyNow}
           onAddToCart={(variant) => {
-            addToCart(variant.id);
+            addToCart(variant);
             setPopupOpen(false);
           }}
         />
