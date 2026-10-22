@@ -25,8 +25,8 @@ export default async function AdminHomeContentPage() {
 
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold">Hero slides</h2>
-        <p className="text-sm text-text-muted">The home page shows the first 6 shown slides in sort order. Desktop 1920 x 800 px, mobile 900 x 1125 px.</p>
-        <HeroSettingsForm autoplay={content.heroAutoplay} intervalSeconds={content.heroIntervalSeconds} action={saveHeroSettings} />
+        <p className="text-sm text-text-muted">The home page shows the first 6 shown slides in sort order. Desktop 1920 x 900 px, mobile 900 x 1125 px.</p>
+        <HeroSettingsForm autoplay={content.heroAutoplay} intervalSeconds={content.heroIntervalSeconds} navbarText={content.heroNavbarText} action={saveHeroSettings} />
         {content.slides.map((s) => (
           <HeroSlideForm key={s.id} slide={s} save={saveHeroSlide} remove={deleteHeroSlide} createUpload={createImageUpload} />
         ))}

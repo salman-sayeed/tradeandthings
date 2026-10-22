@@ -7,7 +7,7 @@ import { SearchForm } from "../SearchForm";
 export function MobileSearchBar({ onClose }: { onClose: () => void }) {
   return (
     <div
-      className="container-page flex items-center gap-2 border-t border-border bg-bg py-2"
+      className="container-page flex items-center gap-2 border-t border-border bg-bg py-2 text-text"
       onKeyDown={(event) => event.key === "Escape" && onClose()}
     >
       <SearchForm autoFocus onSubmitted={onClose} className="flex-1" />

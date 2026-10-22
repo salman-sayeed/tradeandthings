@@ -108,13 +108,17 @@ Opens on hover (about 120 ms delay) and also on click or tap, closes on Esc or o
 
 | Where | At the top of the page | After scrolling more than about 10 px |
 | --- | --- | --- |
-| **Home page only** | Navbar is transparent and sits on top of the hero image. A white-to-transparent gradient (about 130 px tall) behind it keeps the dark text readable | Solid white at about 95% opacity, bottom border `--shadow-navbar`. **No backdrop blur** (it is slow on cheap Android phones and looks almost the same) |
-| All other pages | Solid white from the start, no transition | Same |
+| **Home page with hero slides** | Navbar is **fully transparent** (no gradient) and sits on top of the hero image. Logo, links and icons use the admin's **"Navbar text over the hero"** setting: dark (`--color-text`, default) or light (`--color-on-dark`) | Solid white at about 95% opacity, dark text, bottom border `--shadow-navbar`. **No backdrop blur** (it is slow on cheap Android phones and looks almost the same) |
+| Home page with no slides, all other pages | Solid white from the start, no transition | Same |
 
 - The navbar is fixed to the top. On the home page the hero starts at the top of the page, under the navbar. On other pages, add top padding equal to the navbar height.
 - Background change uses `--duration-base`. Reduced motion: no transition.
 - Both rows stay visible while scrolling (assumption 5).
-- Designers must keep the top strip of every hero image light and clean (see tokens, section 5).
+- The setting is one public settings row, `hero.navbar_text` (`dark` or `light`), saved with the hero settings in `/admin/home`. The navbar gets it as a prop from the cached hero query (tag `hero`); it never reads cookies or headers.
+- Text colour is set once on the header; everything inherits it (`currentColor`), focus outlines included. Panels with their own white background (category dropdown, More menu, search box, mobile search bar, mobile drawer) set dark text themselves.
+- The logo follows the navbar text colour. While it is text this is automatic; an image logo must be an inline SVG using `currentColor` or have a light version shown when `header[data-navbar-text="light"]`.
+- The same applies to the mobile header (below 1024 px).
+- Designers keep the top strip of every hero image clean and choose dark or light navbar text per hero set (see tokens, section 5).
 
 ## 5. Mobile layout (below 1024 px)
 
@@ -181,7 +185,7 @@ Top to bottom:
 
 ## 10. Acceptance checks
 
-- [ ] Home page: transparent over the hero, solid white after scrolling about 10 px; other pages are solid from the start.
+- [ ] Home page: fully transparent over the hero with the admin's dark or light text (logo, links, icons, desktop and mobile), solid white with dark text after scrolling about 10 px; no slides and other pages are solid from the start.
 - [ ] Hover menus work with a mouse; the same menus open by tap on a tablet; keyboard works.
 - [ ] Moving the pointer diagonally from "Men" into its panel does not close it.
 - [ ] Badge shows the right count after adding, removing and reloading, with no layout jump.

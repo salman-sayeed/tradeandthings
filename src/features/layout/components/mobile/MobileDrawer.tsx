@@ -16,7 +16,7 @@ type MobileDrawerProps = {
 /** Slide-in menu from the left: 85% wide up to 360 px. Closes on any link tap. */
 export function MobileDrawer({ open, onClose, categories }: MobileDrawerProps) {
   return (
-    <Dialog open={open} onClose={onClose} label="Menu" className="h-dvh w-[85vw] max-w-[360px]">
+    <Dialog open={open} onClose={onClose} label="Menu" className="h-dvh w-[85vw] max-w-[360px] text-text">
       <div className="flex h-14 items-center justify-between border-b border-border pl-4">
         <Logo />
         <button type="button" onClick={onClose} aria-label="Close menu" className="flex min-h-11 min-w-11 items-center justify-center">

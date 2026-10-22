@@ -16,7 +16,7 @@ export function SearchForm({ autoFocus, onSubmitted, className = "" }: SearchFor
     <form
       role="search"
       action="/search"
-      className={`flex items-center rounded-md border border-border bg-bg ${className}`}
+      className={`flex items-center rounded-md border border-border bg-bg text-text ${className}`}
       onSubmit={(event) => {
         event.preventDefault();
         const q = String(new FormData(event.currentTarget).get("q") ?? "").trim();

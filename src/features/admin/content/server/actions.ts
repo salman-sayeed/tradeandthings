@@ -8,7 +8,7 @@ import { requireStaff } from "../../server/session";
 import { brandSchema, deleteSchema, heroSettingsSchema, heroSlideSchema, homeCardSchema } from "../schemas";
 
 // Writes for /admin/home (docs/ADMIN.md 4.9). hero_slides, home_category_cards, brands and
-// settings have audit triggers. Tags: hero (slides and autoplay), categories (home cards are
+// settings have audit triggers. Tags: hero (slides, autoplay and navbar text), categories (home cards are
 // read with the category tree), brands (+ products, which show the brand name).
 
 const fields = (formData: FormData) => Object.fromEntries(formData);
@@ -22,6 +22,7 @@ export async function saveHeroSettings(_prev: FormResult, formData: FormData): P
   const results = await Promise.all([
     supabase.from("settings").update({ value: parsed.data.autoplay }).eq("key", "hero.autoplay"),
     supabase.from("settings").update({ value: parsed.data.intervalSeconds }).eq("key", "hero.interval_seconds"),
+    supabase.from("settings").update({ value: parsed.data.navbarText }).eq("key", "hero.navbar_text"),
   ]);
   const error = results.find((r) => r.error)?.error ?? null;
   if (error) return { error: dbErrorMessage(error, {}, "Could not save the slider settings.") };

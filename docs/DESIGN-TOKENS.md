@@ -34,7 +34,7 @@ Added by us (confirmed by the owner: red and dark text on green; the rest are pr
 | `--color-accent-text` | `#3b7f05` | Green used as **text** or a thin icon on white (links, "See all") |
 | `--color-on-accent` | `#2b2c2e` | Text and icons placed on `--color-accent` or `--color-primary` |
 | `--color-on-price` | `#ffffff` | Text on the red badge |
-| `--color-on-dark` | `#ffffff` | Text and icons on a dark background: the dark Buy now button (`--color-text` background, 13.98:1) and the out-of-stock label (`--color-text-muted` background, 5.17:1) |
+| `--color-on-dark` | `#ffffff` | Text and icons on a dark background: the dark Buy now button (`--color-text` background, 13.98:1) and the out-of-stock label (`--color-text-muted` background, 5.17:1), and the transparent home navbar when the admin picks light text over a dark hero |
 | `--color-success` | `#3b7f05` | Success messages |
 | `--color-warning` | `#b54708` | Low stock, notices |
 | `--color-danger` | `#d92d20` | Errors, destructive buttons (same as price red) |
@@ -134,7 +134,7 @@ All images are delivered as **WebP** (hero images and logos may be delivered rea
 
 | Image | Ratio | Design size | Max file size | Notes |
 | --- | --- | --- | --- | --- |
-| Hero, desktop | 12:5 | 1920 x 800 px | about 200 KB | Keep text and buttons inside the central 1400 px and below the top 130 px. No important content at the far left and right edges (they get cropped on wide screens). Keep the top strip clean so the navbar stays readable |
+| Hero, desktop | 32:15 | 1920 x 900 px | about 200 KB | Keep text and buttons inside the central 1400 px and below the top 130 px. No important content at the far left and right edges (they get cropped on wide screens). Keep the top strip clean so the navbar stays readable; the admin picks dark or light navbar text for the hero |
 | Hero, mobile | 4:5 | 900 x 1125 px | about 100 KB | Separate crop, not a squeezed desktop image. Keep the subject in the middle and clear of the top 70 px |
 | Category card | 1:1 | 600 x 600 px | about 40 KB | One image per home category card |
 | Product (1 to 5 per product) | 4:5 | 1200 x 1500 px | about 180 KB | The tool creates 400x500, 800x1000 and 1200x1500 versions. Same background style across the catalog. Non-model products: 4:5 canvas, product centered, about 10% margin. Image 1 is the main image, image 2 shows on hover in listings |

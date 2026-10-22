@@ -14,7 +14,7 @@ export async function HeroSection() {
 
   return (
     <section aria-roledescription="carousel" aria-label="Featured" className="-mt-[var(--navbar-h)]">
-      <HeroCarousel {...hero} />
+      <HeroCarousel slides={hero.slides} autoplay={hero.autoplay} intervalSeconds={hero.intervalSeconds} />
     </section>
   );
 }

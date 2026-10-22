@@ -2,6 +2,15 @@
 
 History only. **Do not read this to build anything**: the current decisions are in `docs/SPEC.md` and the layout files. Add a dated section here whenever a decision changes, in the same commit as the doc change. Newest first is not required; dates are in the headings.
 
+## 2026-10-22: launch date, navbar over the hero, cursor, hero shape
+
+| Topic | Before | Now |
+| --- | --- | --- |
+| Launch date | Oct 25 | **Nov 5**. Oct 22 to 24 storefront fixes and admin UX design, Oct 25 to 30 admin redesign build (content, logos, styling in parallel), Nov 1 to 4 QA on real phones, Nov 5 launch; cut list unchanged (SPEC 17, CLAUDE.md) |
+| Home navbar at the top | Transparent with a white-to-transparent gradient, dark text | Fully transparent; admin setting `hero.navbar_text` (dark or light, default dark, migration `20261022000300`); solid white with dark text after 10 px; no slides = solid (NAVBAR.md 4, LANDING.md 2) |
+| Pointer cursor | Missing on buttons (Tailwind v4 default) | One base rule in `globals.css`: buttons, `[role=button]`, summary, checkbox and radio labels, select; disabled = not-allowed |
+| Desktop hero | 12:5, 1920 x 800 px | 32:15, 1920 x 900 px; 85% viewport-height cap, cover crop (LANDING.md 2, DESIGN-TOKENS.md 5) |
+
 ## 2026-10-21: deployment, Turnstile and Brevo timing
 
 | Topic | Before | Now |
