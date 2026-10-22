@@ -67,7 +67,7 @@ export function CategoryDropdown({ category }: { category: NavCategory }) {
         hidden={!open}
         onKeyDown={onPanelKeyDown}
         onClick={(event) => (event.target as HTMLElement).closest("a") && close()}
-        className="absolute inset-x-[var(--gutter)] top-full z-[var(--z-dropdown)] rounded-b-md bg-bg p-6 shadow-popover"
+        className="absolute inset-x-[var(--gutter)] top-full z-[var(--z-dropdown)] rounded-b-md bg-bg p-6 text-text shadow-popover"
       >
         <div className="flex flex-wrap gap-x-12 gap-y-6">
           {groups.map((group) => (

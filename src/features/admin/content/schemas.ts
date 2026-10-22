@@ -9,10 +9,14 @@ import { ownImageUrl } from "../products/schemas";
 const emptyToNull = (v: unknown) => (v === "" ? null : v);
 
 export const HERO_INTERVAL = { min: 3, max: 10 } as const;
+/** Same values as the shop's NAVBAR_TEXT_OPTIONS (admin code imports no shop feature); the database checks them too. */
+export const NAVBAR_TEXT_OPTIONS = ["dark", "light"] as const;
+export type NavbarText = (typeof NAVBAR_TEXT_OPTIONS)[number];
 
 export const heroSettingsSchema = z.object({
   autoplay: checkbox,
   intervalSeconds: requiredInt(HERO_INTERVAL.min, HERO_INTERVAL.max),
+  navbarText: z.enum(NAVBAR_TEXT_OPTIONS, { error: "Choose dark or light navbar text." }),
 });
 
 export const heroSlideSchema = z.object({

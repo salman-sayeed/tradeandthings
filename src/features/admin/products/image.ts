@@ -100,7 +100,7 @@ type ContentSpec = { width: number; height: number | null; maxBytes: number; nam
 
 /** Home content images (DESIGN-TOKENS.md section 5). height null = keep the logo's own ratio. */
 export const CONTENT_SPECS: Record<ContentFile, ContentSpec> = {
-  "hero-desktop": { width: 1920, height: 800, maxBytes: 200 * 1024, name: "Desktop hero images" },
+  "hero-desktop": { width: 1920, height: 900, maxBytes: 200 * 1024, name: "Desktop hero images" },
   "hero-mobile": { width: 900, height: 1125, maxBytes: 100 * 1024, name: "Mobile hero images" },
   card: { width: 600, height: 600, maxBytes: 40 * 1024, name: "Category card images" },
   logo: { width: 300, height: 120, maxBytes: 10 * 1024, name: "Brand logos" },

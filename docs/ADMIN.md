@@ -4,7 +4,7 @@ Last updated: 2026-10-16 (panel layout, settings screens). Read `CLAUDE.md`, `do
 
 Scope: everything under `/admin`. **Phase 1.** No visual layout is needed: admin screens are plain and functional, built with the same tokens and shared UI pieces as the shop, and are not part of the styling pass.
 
-**Decided Oct 16:** the admin area is the shop's full management panel until the ERP exists (not a temporary stopgap). Admins can do everything except manage staff. Items marked **(after launch)** are agreed but built after Oct 25.
+**Decided Oct 16:** the admin area is the shop's full management panel until the ERP exists (not a temporary stopgap). Admins can do everything except manage staff. Items marked **(after launch)** are agreed but built after launch (Nov 5).
 
 ## 1. Rules for every admin screen
 
@@ -118,7 +118,7 @@ Routes: `/admin/stock` (search, `?view=low`), `/admin/stock/[variant]`, `/admin/
 Name, slug (checked against the reserved list, `SPEC.md` section 7), parent (fixed after creation), sort order, `group_label`, intro text (max 240 characters), SEO title, size chart image, shown or hidden. Under each category that holds products (a subcategory, or a top level with none): the **size sets** its products may use, the first being the default (`SKU.md` 5.2), and the **filter groups and options** (`CATEGORY-LISTING.md` section 11). Deleting a filter group or option removes it from every product. Category and subcategory codes for SKUs are shown read-only once used.
 
 ### 4.9 Home (`/admin/home`)
-- **Hero slides:** desktop image, mobile image, alt text, link, sort order, active; autoplay and seconds per slide (`LANDING.md` section 2).
+- **Hero slides:** desktop image, mobile image, alt text, link, sort order, active; autoplay, seconds per slide, and navbar text over the hero (dark or light) (`LANDING.md` section 2, `NAVBAR.md` section 4).
 - **Home category cards:** label, image, target category, sort order, show on home (`LANDING.md` section 3).
 - **Brand logos:** name, logo, sort order, active (`LANDING.md` section 5).
 - Images go through the product image pipeline (resized to WebP in the browser, signed upload) into `content/<random>/<hero-desktop|hero-mobile|card|logo>.webp` at the sizes in `DESIGN-TOKENS.md` section 5; replaced files are deleted. Saves expire the `hero`, `categories` or `brands` cache tag.

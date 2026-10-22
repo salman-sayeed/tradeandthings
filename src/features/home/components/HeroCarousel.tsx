@@ -11,7 +11,7 @@ const DRAG_THRESHOLD_PX = 5;
  * devices, dots, and optional autoplay that pauses on hover, touch, focus, hidden tab and the
  * pause button, and never runs with reduced motion (LANDING.md section 2).
  */
-export function HeroCarousel({ slides, autoplay, intervalSeconds }: HeroData) {
+export function HeroCarousel({ slides, autoplay, intervalSeconds }: Omit<HeroData, "navbarText">) {
   const scroller = useRef<HTMLDivElement>(null);
   const drag = useRef<{ x: number; left: number; moved: boolean } | null>(null);
   const [active, setActive] = useState(0);
@@ -120,7 +120,7 @@ export function HeroCarousel({ slides, autoplay, intervalSeconds }: HeroData) {
               role="group"
               aria-roledescription="slide"
               aria-label={`${i + 1} of ${slides.length}`}
-              className="aspect-[4/5] w-full shrink-0 snap-start bg-bg-subtle md:aspect-[12/5] md:max-h-[85vh]"
+              className="aspect-[4/5] w-full shrink-0 snap-start bg-bg-subtle md:aspect-[32/15] md:max-h-[85vh]"
             >
               {slide.href ? <a href={slide.href} className="block size-full">{image}</a> : image}
             </div>

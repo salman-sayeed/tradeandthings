@@ -5,7 +5,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 grant execute on all functions in schema extensions to anon, authenticated;
 set search_path = public, extensions;
-select plan(16);
+select plan(19);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000d1', 'sys-as@test.local'),
@@ -29,6 +29,18 @@ select ok(private.product_image_path_ok('content/0f8c2c1e-aaaa-bbbb/logo.webp'),
 select ok(private.product_image_path_ok('products/0f8c2c1e-aaaa-bbbb/800.webp'), 'product paths still work');
 select ok(not private.product_image_path_ok('content/0f8c2c1e-aaaa-bbbb/other.webp'), 'other content names are refused');
 select ok(not private.product_image_path_ok('content/../x/logo.webp'), 'odd folders are refused');
+
+-- Navbar text over the hero: public, dark by default, only dark or light
+set local role anon;
+select is((select value from public.settings where key = 'hero.navbar_text'), '"dark"'::jsonb,
+  'shoppers read the navbar text setting');
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000d2');
+select lives_ok($$ update public.settings set value = '"light"' where key = 'hero.navbar_text' $$,
+  'an Admin sets light navbar text');
+select throws_ok($$ update public.settings set value = '"blue"' where key = 'hero.navbar_text' $$,
+  '23514', null, 'other navbar text values are refused');
+reset role;
 
 -- Filter edits are audited
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000d2');

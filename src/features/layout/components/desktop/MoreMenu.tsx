@@ -29,7 +29,7 @@ export function MoreMenu() {
       <div
         id={panelId}
         hidden={!open}
-        className="absolute right-0 top-full z-[var(--z-dropdown)] w-56 rounded-md bg-bg py-2 shadow-popover"
+        className="absolute right-0 top-full z-[var(--z-dropdown)] w-56 rounded-md bg-bg py-2 text-text shadow-popover"
       >
         <ul onClick={close}>
           <li><Link href="/about" className={item}>About Us</Link></li>

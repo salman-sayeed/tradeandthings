@@ -22,7 +22,7 @@ export function HeroSlideForm({ slide, save, remove, createUpload, nextSortOrder
       <ActionForm action={save} resetOnSave={!slide}>
         {slide ? <input type="hidden" name="id" value={slide.id} /> : null}
         <div className="grid gap-3 sm:grid-cols-2">
-          <ImageUploadField name="desktopImageUrl" label="Desktop image (12:5)" kind="hero-desktop" required
+          <ImageUploadField name="desktopImageUrl" label="Desktop image (32:15)" kind="hero-desktop" required
             defaultUrl={slide?.desktopImageUrl ?? null} createUpload={createUpload} />
           <ImageUploadField name="mobileImageUrl" label="Mobile image (4:5)" kind="hero-mobile" required
             defaultUrl={slide?.mobileImageUrl ?? null} createUpload={createUpload} />

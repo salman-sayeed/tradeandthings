@@ -66,16 +66,16 @@ Two images per slide. Use `<picture>` so a phone only downloads the mobile image
 
 | Image | Ratio | Design size | Max size | Shown |
 | --- | --- | --- | --- | --- |
-| Desktop | 12:5 | 1920 x 800 px | about 200 KB | 768 px and wider |
+| Desktop | 32:15 | 1920 x 900 px | about 200 KB | 768 px and wider |
 | Mobile | 4:5 | 900 x 1125 px | about 100 KB | below 768 px |
 
-- The slide box uses `aspect-ratio` so there is no layout shift. On very tall desktop screens do not exceed 85% of the viewport height.
-- Designer rules: keep text and buttons inside the central 1400 px and below the top 130 px on desktop; no important content at the far left and right edges; keep the top strip clean for the navbar.
+- The slide box uses `aspect-ratio` (4:5 below 768 px, 32:15 from 768 px) so there is no layout shift. On very tall desktop screens do not exceed 85% of the viewport height; the box stays full width (no side gaps) and the image is cropped with `object-fit: cover`. Slides uploaded at the old 1920 x 800 size still fill the box (cover crops them).
+- Designer rules: keep text and buttons inside the central 1400 px and below the top 130 px on desktop (1920 x 900 canvas); no important content at the far left and right edges; keep the top strip clean for the navbar.
 - First slide: `priority`, with a preload that matches the media query. Other slides lazy-load.
 
 ### Data (per slide)
 `desktop image URL`, `mobile image URL`, `alt text`, `link URL` (optional, the whole slide is a link when set), `sort order`, `active` flag. Optional stretch (only if time allows): `start date` and `end date` so a sale banner switches itself on and off.
-Settings (one row): `autoplay`, `interval seconds`.
+Settings (one row each): `autoplay`, `interval seconds`, `navbar text` (dark or light, default dark: the colour of the transparent navbar over the hero, `NAVBAR.md` section 4).
 
 ### Empty state
 No active slides: render nothing, and the page starts with the first section under the navbar. (Add top padding equal to the navbar height in that case, because the navbar is not over an image.)

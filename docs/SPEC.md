@@ -4,13 +4,13 @@ Last updated: 2026-10-21. This file replaces the Google Doc "Trade & Things: Pro
 
 **Read order for any AI or developer:** `CLAUDE.md`, then this file, then the layout file for the thing you are building (`docs/ADMIN.md` for anything under `/admin`).
 
-**Two phases (decided Oct 14).** **Phase 1** (launch, Oct 25) is a guest-only store plus the staff admin area: there are **no customer accounts**. **Phase 2** (after launch) adds customer accounts. Anything marked **Phase 2** in these docs must not be built yet. Scope lists are in section 17.
+**Two phases (decided Oct 14).** **Phase 1** (launch, Nov 5) is a guest-only store plus the staff admin area: there are **no customer accounts**. **Phase 2** (after launch) adds customer accounts. Anything marked **Phase 2** in these docs must not be built yet. Scope lists are in section 17.
 
 **How to read this file:** everything here is decided unless it appears in section 18 (Open questions) or is marked *proposed*. Do not assume an answer to an open question. Ask the owner.
 
 ## 1. Project overview
 
-Trade & Things is a medium-large e-commerce website for a lifestyle brand in Bangladesh. It must launch on **October 25, 2026**. One developer builds it with Claude Code Pro and other AI assistants.
+Trade & Things is a medium-large e-commerce website for a lifestyle brand in Bangladesh. It must launch on **November 5, 2026** (moved from Oct 25 on Oct 22, section 17). One developer builds it with Claude Code Pro and other AI assistants.
 
 - **Users:** most customers are on phones, the rest on tablet, laptop and desktop. Mobile is designed first.
 - **Traffic:** unknown. The company plans aggressive marketing and Meta ad boosting.
@@ -322,13 +322,15 @@ Rewritten Oct 14 (the first plan assumed the backend was built Oct 11 to 14; no 
 | Oct 16 to 18 | **Storefront, bare UI** | Navbar, footer, home sections, listing and search, product page, size popup, cart drawer |
 | Oct 18 to 19 | **Ordering** | Checkout, `place_order`, anti-fraud, order page and tracking, payment panel. Admin orders, zones, coupons, banners, unpaid-order expiry job |
 | Oct 19 (end of day) | **Feature freeze** | Everything works with plain styling |
-| Oct 19 to 22 | **Styling and content** | Another AI or the designers style the bare UI. Meanwhile: content and contact pages, SEO, Meta Pixel, GA, Sentry, security and RLS tests, owner enters products |
-| Oct 23 to 24 | **QA** | Real phone tests, Lighthouse, k6 load test, bug fixes, backup restore test |
-| Oct 25 | **Launch** | Soft launch with low volume. Ads start a few days later |
+| Oct 19 to 22 | **Content pages, SEO, analytics** | Content and contact pages, SEO, Meta Pixel, GA, security and RLS tests |
+| Oct 22 to 24 | **Storefront fixes, admin UX design** | Navbar, hero and cursor fixes. Admin screens redesigned on paper first |
+| Oct 25 to 30 | **Admin redesign build** | The admin screens rebuilt to the new design. **In parallel:** content, logos and styling of the bare storefront UI (another AI or the designers); owner enters products |
+| Nov 1 to 4 | **QA** | Real phone tests, Lighthouse, k6 load test, bug fixes, backup restore test |
+| Nov 5 | **Launch** | Soft launch with low volume. Ads start a few days later |
 
-This plan has no slack. Check progress against it every evening and cut early (list below) rather than late.
+Launch moved from Oct 25 to **Nov 5** on Oct 22 (owner decision) to fit the admin redesign and real-phone QA. This plan has no slack. Check progress against it every evening and cut early (list below) rather than late.
 
-**Phase 1 (by Oct 25):** storefront, categories, variants and size popup, search, filters, **guest checkout only**, COD and manual payments, order page and tracking, admin area with staff login and 2FA, order management, temporary admin product entry, on-site inventory, roles (System Admin, Admin), basic security, Meta Pixel, Google Analytics, SEO basics, content and contact pages.
+**Phase 1 (by Nov 5):** storefront, categories, variants and size popup, search, filters, **guest checkout only**, COD and manual payments, order page and tracking, admin area with staff login and 2FA, order management, temporary admin product entry, on-site inventory, roles (System Admin, Admin), basic security, Meta Pixel, Google Analytics, SEO basics, content and contact pages.
 
 **Phase 2 (after launch):** customer accounts (register, login, Google login, forgot and reset password, `/complete-profile`, the "release phone" tool, `/account` with order list and saved addresses, logged-in checkout with prefill), analytics dashboard, courier API, Meta Conversions API, reviews.
 

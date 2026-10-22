@@ -1,6 +1,6 @@
 # CLAUDE.md: Trade & Things
 
-E-commerce site for a lifestyle brand in Bangladesh. **Launch: October 25, 2026.** One developer plus AI assistants.
+E-commerce site for a lifestyle brand in Bangladesh. **Launch: November 5, 2026.** One developer plus AI assistants.
 
 ## Read order (do this at the start of every session)
 Read **only** what the task needs. Do not read whole folders or every doc "for context": it wastes usage and mixes up rules.
