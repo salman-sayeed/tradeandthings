@@ -2,6 +2,20 @@
 
 History only. **Do not read this to build anything**: the current decisions are in `docs/SPEC.md` and the layout files. Add a dated section here whenever a decision changes, in the same commit as the doc change. Newest first is not required; dates are in the headings.
 
+## 2026-10-22: admin UI, owner's answers
+
+| Topic | Before | Now |
+| --- | --- | --- |
+| Sidebar current page | Accent background | Light grey (`--color-neutral-subtle`) with a green bar; headings `--color-accent-text` (ADMIN-UI.md 2.1) |
+| Store screens | Delivery, Coupons, Payments, Content pages, Settings as separate links | One Settings page with tabs General, Delivery, Payments, Coupons, Content pages; old routes redirect (ADMIN-UI.md 4, ADMIN.md 1, 4.9, 4.10) |
+| Content pages preview | Open question | None |
+| Dashboard | Four counts | Sales today vs yesterday and last 7 days added (ADMIN.md 4.1) |
+| Customer risk badge | Placeholder 30% | 40% cancelled and returned |
+| Status badges | Outline | Tinted, four new `*-subtle` tokens (added with tokens.css in PR 1) |
+| Bulk actions | Not planned | At launch: orders Confirm, Pack, Cancel; products Remove, Restore; coupons Enable, Disable (ADMIN.md 4.3, 4.6, 4.10) |
+| New orders on an open list | Open question | "N new orders · Show" bar, never an automatic reload |
+| Also added | | Global search in the top bar, loading skeletons, copy buttons, Undo toasts, Ctrl/Cmd+S (ADMIN-UI.md 1, 3.9) |
+
 ## 2026-10-22: admin UI design
 
 | Topic | Before | Now |

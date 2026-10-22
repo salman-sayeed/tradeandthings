@@ -16,7 +16,7 @@ Scope: everything under `/admin`. **Phase 1.** **How the screens look and are or
 - **Lists are paginated on the server** (25 rows, offset) with search and simple filters in the URL.
 - Code lives in `src/features/admin/` (one `server/` folder per area), routes in `src/app/admin/`.
 - **Panel layout** (every screen except the login steps): plain tokens, no UI kit, keyboard accessible, current page highlighted (`aria-current`). The detailed shell (group headings, icons, top bar and staff menu) is `ADMIN-UI.md` section 1; the points below are the rules it keeps.
-  - **1024 px and wider:** a fixed left sidebar: the logo, then the links in groups. **Sales:** Dashboard, Orders (with the live unconfirmed badge, 4.2), Customers, Blocklist. **Catalog:** Products, Stock, Categories. **Store:** Home content, Delivery, Coupons, Payments, Settings. **System Admin:** Staff, Audit log. At the bottom the signed-in person's name (opens their own password page, `/admin/password`) and **Log out**.
+  - **1024 px and wider:** a fixed left sidebar: the logo, then the links in groups. **Sales:** Dashboard, Orders (with the live unconfirmed badge, 4.2), Customers, Blocklist. **Catalog:** Products, Stock, Categories. **Store:** Home content, Settings (with Delivery, Payments, Coupons and Content pages as tabs, decided Oct 22). **System Admin:** Staff, Audit log. The signed-in person's name, their password page (`/admin/password`) and **Log out** are in the top bar's staff menu (`ADMIN-UI.md` 2.3).
   - **Phone (below 1024 px):** a top bar with the logo and a menu button that carries the order badge. The button opens the same links in a drawer (native `<dialog>`: focus stays inside, Esc closes it); the drawer closes after tapping a link.
   - The System Admin group shows only to System Admins. Hiding it is convenience: those pages still check access themselves (`requireStaff("system_admin")`, then RLS).
   - One 30-second order-count check feeds both badges and the tab title.
@@ -73,7 +73,7 @@ System Admin accounts are **seeded at setup** (one per developer), cannot be rem
 ## 4. Screens (Phase 1)
 
 ### 4.1 Dashboard (`/admin`): landing page after login
-Counts that link to filtered lists: new orders today, **unconfirmed orders**, awaiting payment verification, products at or below the low-stock threshold. The order alert switch (section 4.2).
+**Sales today** (orders placed today except cancelled, compared with yesterday) and the last 7 days (decided Oct 22), then counts that link to filtered lists: new orders today, **unconfirmed orders**, awaiting payment verification, products at or below the low-stock threshold. The order alert switch (section 4.2).
 
 ### 4.2 New-order alerts
 Two free alerts when a website order is placed. No SMS, no paid service.
@@ -94,6 +94,7 @@ Two free alerts when a website order is placed. No SMS, no paid service.
 - **Payment:** the TrxID or bank reference the customer sent; **Mark paid** or **Reject** (with a note the customer sees). **Record payment** for cash or part payments (`record_payment`).
 - **Block:** one click adds the phone or IP to the blocklist, with a reason.
 - **Admin note** (internal, never shown to the customer).
+- **Bulk (decided Oct 22, for launch):** select rows on one list page (max 25) and Confirm, Mark packed, or Cancel with one shared reason. Each order still goes through `set_order_status`; orders that changed in the meantime are skipped and named (`ADMIN-UI.md` 3.5).
 - **(after launch)** Edit items or address before packing; print invoice or packing slip; create orders for WhatsApp, phone and Facebook sales (`channel`); send the parcel to a courier through its API.
 
 ### 4.4 Customers (`/admin/customers`)
@@ -108,7 +109,7 @@ The product manager until the ERP exists (`SPEC.md` section 11). List with searc
 - Shows the SKUs it will create before saving.
 - Images: resized and converted to WebP in the browser, three sizes, blur placeholder, uploaded with a signed URL (`SPEC.md` section 12). Drag to reorder (image 1 is the main image, image 2 the hover image) or the arrow buttons on a phone. Sources are centre-cropped to 4:5 and must be at least 1200 x 1500 px. Bucket `product-images`: public read, WebP only, 256 KB per file; only an Admin with 2FA uploads or deletes. A product only accepts image and size chart URLs from this bucket, never another host. Upload works in Chrome, Edge and Firefox.
 - Saving is one database call (`admin_save_product`): product, variants, images, filters and opening stock together or not at all. Opening stock is a `stock_in` with a consignment. On an existing product, category, style, colour and size set are locked; sizes can be added or switched off, and stock changes on the stock screen.
-- **Remove** is a soft delete. Price changes are written to the price history.
+- **Remove** is a soft delete. Price changes are written to the price history. **Bulk Remove and Restore** from the list (decided Oct 22, for launch).
 - **(after launch)** Duplicate as a new colour of the same style; bulk price edit; spreadsheet import and export; cleanup of images uploaded but never saved.
 
 ### 4.7 Stock (`/admin/stock`)
@@ -122,13 +123,13 @@ Name, slug (checked against the reserved list, `SPEC.md` section 7), parent (fix
 - **Home category cards:** label, image, target category, sort order, show on home (`LANDING.md` section 3).
 - **Brand logos:** name, logo, sort order, active (`LANDING.md` section 5).
 - Images go through the product image pipeline (resized to WebP in the browser, signed upload) into `content/<random>/<hero-desktop|hero-mobile|card|logo>.webp` at the sizes in `DESIGN-TOKENS.md` section 5; replaced files are deleted. Saves expire the `hero`, `categories` or `brands` cache tag.
-- **Content pages (`/admin/content`, decided Oct 22, for launch):** title, Markdown text and Published for About, Terms, Privacy, Return & Refund, Payment & Shipping and FAQ (`docs/layouts/CONTENT.md`). The first save creates the page; unpublished pages are a 404 on the shop. Saves are audited and expire the `content` tag.
+- **Content pages (Settings tab `/admin/settings?tab=content`, edit at `/admin/settings/content/[slug]`; decided Oct 22, for launch):** title, Markdown text and Published for About, Terms, Privacy, Return & Refund, Payment & Shipping and FAQ (`docs/layouts/CONTENT.md`). The first save creates the page; unpublished pages are a 404 on the shop. Saves are audited and expire the `content` tag.
 
 ### 4.10 Selling settings
-- **Delivery (`/admin/delivery`):** two zones, **Inside Dhaka city** and **Outside Dhaka city** (`CHECKOUT.md` section 5): charge and optional free-over amount per zone, and the list of Dhaka thanas that count as "city" (ticked from the Dhaka district's areas). Everything else, including the rest of Dhaka district, is Outside.
-- **Coupons (`/admin/coupons`):** create, edit, disable (`CHECKOUT.md` section 7); uses so far.
-- **Payments (`/admin/payments`):** payment methods (enabled, label, sort order, instructions). The bKash number and bank account details customers see are written in each method's instructions; the screen warns while they still hold the placeholder values. At least one method stays enabled. Code and "needs a TrxID" are fixed (`CHECKOUT.md` section 6).
-- **Settings (`/admin/settings`):** orders per phone and per IP per day, lookup rate limits, unpaid-order expiry (hours, default 24), low-stock threshold, Turnstile on or off for checkout (off by default, `SPEC.md` section 6).
+- **Delivery (Settings tab `delivery`):** two zones, **Inside Dhaka city** and **Outside Dhaka city** (`CHECKOUT.md` section 5): charge and optional free-over amount per zone, and the list of Dhaka thanas that count as "city" (ticked from the Dhaka district's areas). Everything else, including the rest of Dhaka district, is Outside.
+- **Coupons (Settings tab `coupons`):** create, edit, disable, bulk enable or disable (`CHECKOUT.md` section 7); uses so far.
+- **Payments (Settings tab `payments`):** payment methods (enabled, label, sort order, instructions). The bKash number and bank account details customers see are written in each method's instructions; the screen warns while they still hold the placeholder values. At least one method stays enabled. Code and "needs a TrxID" are fixed (`CHECKOUT.md` section 6).
+- **General settings (`/admin/settings`, first tab):** orders per phone and per IP per day, lookup rate limits, unpaid-order expiry (hours, default 24), low-stock threshold, Turnstile on or off for checkout (off by default, `SPEC.md` section 6).
 
 ### 4.11 Courier checks (built when the merchant accounts exist)
 - **Courier history:** the delivered and cancelled counts and success rate the courier holds for a phone number, shown in the order and customer screens. Steadfast first, through the merchant account (free), then Pathao and RedX.
