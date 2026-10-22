@@ -16,6 +16,7 @@ export type VariantRow = {
   sizeLabel: string;
   stock: number;
   active: boolean;
+  thumbUrl: string | null;
 };
 
 export type Movement = {
@@ -53,8 +54,9 @@ const range = (page: number) => [(page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1] a
 
 type VariantSelect = {
   id: number; sku: string; product_id: number; size_label: string; stock_qty: number; active: boolean;
-  products: { name: string } | null;
+  products: { name: string; product_images?: { url_400: string; position: number }[] } | null;
 };
+const VARIANT_COLUMNS = "id, sku, product_id, size_label, stock_qty, active, products(name, product_images(url_400, position))";
 const toRow = (v: VariantSelect): VariantRow => ({
   id: v.id,
   sku: v.sku,
@@ -63,24 +65,22 @@ const toRow = (v: VariantSelect): VariantRow => ({
   sizeLabel: v.size_label,
   stock: v.stock_qty,
   active: v.active,
+  thumbUrl: [...(v.products?.product_images ?? [])].sort((a, b) => a.position - b.position)[0]?.url_400 ?? null,
 });
 
-/** Variants whose SKU or product name matches. Empty search: nothing (the page shows a prompt). */
-export async function searchVariants(query: StockQuery): Promise<{ rows: VariantRow[]; total: number }> {
+/** Every size by SKU, or those whose SKU or product name matches the search. */
+export async function searchVariants(query: Pick<StockQuery, "q" | "page">): Promise<{ rows: VariantRow[]; total: number }> {
   const q = cleanSearch(query.q);
-  if (!q) return { rows: [], total: 0 };
   const supabase = await createSessionClient();
-  const { data: byName } = await supabase.from("products").select("id").ilike("name", `%${q}%`).limit(200);
-  const ids = (byName ?? []).map((p) => p.id);
-  const filters = [`sku.ilike.%${q}%`];
-  if (ids.length) filters.push(`product_id.in.(${ids.join(",")})`);
-
-  const { data, count, error } = await supabase
-    .from("variants")
-    .select("id, sku, product_id, size_label, stock_qty, active, products(name)", { count: "exact" })
-    .or(filters.join(","))
-    .order("sku")
-    .range(...range(query.page));
+  let request = supabase.from("variants").select(VARIANT_COLUMNS, { count: "exact" });
+  if (q) {
+    const { data: byName } = await supabase.from("products").select("id").ilike("name", `%${q}%`).limit(200);
+    const ids = (byName ?? []).map((p) => p.id);
+    const filters = [`sku.ilike.%${q}%`];
+    if (ids.length) filters.push(`product_id.in.(${ids.join(",")})`);
+    request = request.or(filters.join(","));
+  }
+  const { data, count, error } = await request.order("sku").range(...range(query.page));
   if (error) throw new Error(`searchVariants: ${error.message}`);
   return { rows: (data ?? []).map(toRow), total: count ?? 0 };
 }
@@ -99,7 +99,7 @@ export async function listLowStock(page: number): Promise<{ rows: VariantRow[]; 
   const supabase = await createSessionClient();
   const { data, count, error } = await supabase
     .from("variants")
-    .select("id, sku, product_id, size_label, stock_qty, active, products!inner(name)", { count: "exact" })
+    .select("id, sku, product_id, size_label, stock_qty, active, products!inner(name, product_images(url_400, position))", { count: "exact" })
     .eq("active", true)
     .lte("stock_qty", threshold)
     .eq("products.active", true)
@@ -123,7 +123,7 @@ export async function getVariantStock(variantId: number): Promise<VariantStock |
   const [variant, movements] = await Promise.all([
     supabase
       .from("variants")
-      .select("id, sku, product_id, size_label, stock_qty, active, products(name, product_code)")
+      .select("id, sku, product_id, size_label, stock_qty, active, products(name, product_code, product_images(url_400, position))")
       .eq("id", variantId)
       .maybeSingle(),
     supabase

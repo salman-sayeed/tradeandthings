@@ -72,8 +72,16 @@ export type ProductInput = z.infer<typeof productInputSchema>;
 export const listQuerySchema = z.object({
   q: z.string().trim().max(60).catch(""),
   category: z.coerce.number().int().positive().optional().catch(undefined),
-  status: z.enum(["active", "removed"]).catch("active"),
+  status: z.enum(["active", "removed", "all"]).catch("active"),
+  stock: z.enum(["", "out", "low"]).catch(""),
+  sort: z.enum(["newest", "name", "price", "price-desc"]).catch("newest"),
   page: z.coerce.number().int().min(1).max(1000).catch(1),
+});
+
+/** Bulk Remove or Restore from the list (ADMIN-UI.md 3.5): one page, at most 25 ids. */
+export const bulkProductsSchema = z.object({
+  ids: z.array(z.coerce.number().int().positive()).min(1, "Select products first.").max(25),
+  op: z.enum(["remove", "restore"]),
 });
 export type ListQuery = z.infer<typeof listQuerySchema>;
 

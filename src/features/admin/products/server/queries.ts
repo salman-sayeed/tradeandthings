@@ -1,5 +1,6 @@
 import "server-only";
 import { createSessionClient } from "@/lib/supabase/server";
+import { lowStockThreshold } from "../../stock/server/queries";
 import type { ListQuery, ProductImage } from "../schemas";
 
 // Reads for /admin/products. The session client runs as the signed-in staff member, so the
@@ -9,11 +10,14 @@ export const PAGE_SIZE = 25;
 
 export type ProductRow = {
   id: number;
+  slug: string;
   name: string;
   productCode: string;
   categoryName: string;
   price: number;
   inStock: boolean;
+  /** Active sizes at or below the low-stock setting (still selling, but few left) */
+  lowSizes: number;
   removed: boolean;
   thumbUrl: string | null;
   sizes: string[];
@@ -38,6 +42,7 @@ export type FormOptions = {
 
 export type ProductForEdit = {
   id: number;
+  slug: string;
   categoryId: number;
   colourCode: string;
   sizeSet: string;
@@ -58,6 +63,13 @@ export type ProductForEdit = {
   removed: boolean;
 };
 
+const SORTS: Record<ListQuery["sort"], { column: "created_at" | "name" | "price"; ascending: boolean }> = {
+  newest: { column: "created_at", ascending: false },
+  name: { column: "name", ascending: true },
+  price: { column: "price", ascending: true },
+  "price-desc": { column: "price", ascending: false },
+};
+
 /** Letters, digits, spaces and hyphens only: enough for names and SKUs, safe inside a filter. */
 const cleanSearch = (q: string) => q.replace(/[^A-Za-z0-9 -]/g, " ").replace(/\s+/g, " ").trim();
 
@@ -66,13 +78,22 @@ export async function listProducts(query: ListQuery): Promise<{ rows: ProductRow
   let request = supabase
     .from("products")
     .select(
-      "id, name, product_code, price, in_stock, deleted_at, categories(name), variants(size_label, sort_order), product_images(url_400, position)",
+      "id, slug, name, product_code, price, in_stock, deleted_at, categories(name), variants(size_label, sort_order, stock_qty, active), product_images(url_400, position)",
       { count: "exact" },
-    )
-    .order("created_at", { ascending: false })
-    .range((query.page - 1) * PAGE_SIZE, query.page * PAGE_SIZE - 1);
+    );
+  const sort = SORTS[query.sort];
+  request = request.order(sort.column, { ascending: sort.ascending }).order("id", { ascending: false }).range((query.page - 1) * PAGE_SIZE, query.page * PAGE_SIZE - 1);
 
-  request = query.status === "removed" ? request.not("deleted_at", "is", null) : request.is("deleted_at", null);
+  if (query.status === "removed") request = request.not("deleted_at", "is", null);
+  else if (query.status === "active") request = request.is("deleted_at", null);
+
+  const threshold = await lowStockThreshold();
+  if (query.stock === "out") request = request.eq("in_stock", false);
+  if (query.stock === "low") {
+    // Products still in stock with at least one active size at or below the setting.
+    const { data: low } = await supabase.from("variants").select("product_id").eq("active", true).lte("stock_qty", threshold).gt("stock_qty", 0).limit(1000);
+    request = request.eq("in_stock", true).in("id", [...new Set((low ?? []).map((v) => v.product_id))]);
+  }
 
   if (query.category) {
     // A top-level category includes its subcategories.
@@ -96,11 +117,13 @@ export async function listProducts(query: ListQuery): Promise<{ rows: ProductRow
     total: count ?? 0,
     rows: (data ?? []).map((p) => ({
       id: p.id,
+      slug: p.slug,
       name: p.name,
       productCode: p.product_code,
       categoryName: p.categories?.name ?? "",
       price: p.price,
       inStock: p.in_stock,
+      lowSizes: p.variants.filter((v) => v.active && v.stock_qty > 0 && v.stock_qty <= threshold).length,
       removed: p.deleted_at !== null,
       thumbUrl: p.product_images.sort((a, b) => a.position - b.position)[0]?.url_400 ?? null,
       sizes: p.variants.sort((a, b) => a.sort_order - b.sort_order).map((v) => v.size_label),
@@ -178,6 +201,7 @@ export async function getProduct(id: number): Promise<ProductForEdit | null> {
   if (!p) return null;
   return {
     id: p.id,
+    slug: p.slug,
     categoryId: p.category_id,
     colourCode: p.colour_code,
     sizeSet: p.size_set,

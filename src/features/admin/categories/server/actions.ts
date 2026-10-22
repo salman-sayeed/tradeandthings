@@ -3,7 +3,8 @@
 import { redirect } from "next/navigation";
 import { createSessionClient } from "@/lib/supabase/server";
 import type { FormResult } from "../../components/useActionForm";
-import { firstIssue } from "../../form-fields";
+import { firstIssue, moveSchema } from "../../form-fields";
+import { moveInOrder } from "../../reorder";
 import { dbErrorMessage, refreshAfterSave, removeReplacedImages } from "../../server/save";
 import { requireStaff } from "../../server/session";
 import {
@@ -144,4 +145,25 @@ export async function deleteFilterOption(_prev: FormResult, formData: FormData):
   if (error) return { error: dbErrorMessage(error, {}, "Could not delete the option.") };
   refreshAfterSave([...TAGS]);
   return { error: null, done: "Deleted." };
+}
+
+/** Up or down among its siblings (the navbar order), re-spacing them 10, 20, 30 (ADMIN-UI.md 3.3). */
+export async function moveCategory(_prev: FormResult, formData: FormData): Promise<FormResult> {
+  await requireStaff();
+  const parsed = moveSchema.safeParse(fields(formData));
+  if (!parsed.success) return { error: "Unknown category." };
+  const supabase = await createSessionClient();
+  const { data: me } = await supabase.from("categories").select("parent_id").eq("id", parsed.data.id).maybeSingle();
+  if (!me) return { error: "Unknown category." };
+  const siblings = me.parent_id === null
+    ? await supabase.from("categories").select("id, sort_order").is("parent_id", null)
+    : await supabase.from("categories").select("id, sort_order").eq("parent_id", me.parent_id);
+  if (siblings.error) return { error: "Could not move the category. Try again." };
+  const changes = moveInOrder(siblings.data.map((c) => ({ id: c.id, sortOrder: c.sort_order })), parsed.data.id, parsed.data.direction);
+  for (const change of changes) {
+    const { error } = await supabase.from("categories").update({ sort_order: change.sortOrder }).eq("id", change.id);
+    if (error) return { error: "Could not move the category. Try again." };
+  }
+  refreshAfterSave([...TAGS]);
+  return { error: null };
 }

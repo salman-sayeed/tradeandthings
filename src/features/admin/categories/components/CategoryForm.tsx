@@ -1,5 +1,5 @@
 import { ActionForm } from "../../components/ActionForm";
-import { inputClass, labelClass, primaryButtonClass } from "../../components/classes";
+import { inputClass, labelClass } from "../../components/classes";
 import { ImageUploadField } from "../../components/ImageUploadField";
 import type { FormResult } from "../../components/useActionForm";
 import type { UploadKind, UploadTarget } from "../../products/server/actions";
@@ -14,7 +14,7 @@ type Props = {
 /** Name, slug, code, order, group label, intro, SEO title, size chart, shown or hidden. */
 export function CategoryForm({ category: c, action, createUpload }: Props) {
   return (
-    <ActionForm action={action} className="flex max-w-2xl flex-col gap-4">
+    <ActionForm action={action} saveBar={{ label: "Save category" }} className="flex max-w-[var(--admin-form-max)] flex-col gap-4">
       <input type="hidden" name="id" value={c.id} />
       <p className="text-sm text-text-muted">
         {c.parentName ? `Subcategory of ${c.parentName}. ` : "Top-level category. "}
@@ -61,7 +61,6 @@ export function CategoryForm({ category: c, action, createUpload }: Props) {
         <input type="checkbox" name="active" defaultChecked={c.active} className="size-5" />
         Shown in the shop
       </label>
-      <div><button type="submit" className={primaryButtonClass}>Save category</button></div>
     </ActionForm>
   );
 }

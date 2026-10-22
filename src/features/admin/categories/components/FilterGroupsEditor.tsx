@@ -42,7 +42,7 @@ export function FilterGroupsEditor({ category, saveGroup, deleteGroup, saveOptio
               </label>
               <button type="submit" className={smallButtonClass}>Save</button>
             </ActionForm>
-            <ActionForm action={deleteGroup} confirm={`Delete ${g.name} and its options? Products lose these choices.`} className="flex items-end">
+            <ActionForm action={deleteGroup} confirm={{ title: `Delete ${g.name}?`, body: "Its options are deleted too, and every product loses these choices.", confirmLabel: "Delete group", tone: "danger", typeToConfirm: "DELETE" }} className="flex items-end">
               <input type="hidden" name="id" value={g.id} />
               <button type="submit" className={`${smallButtonClass} text-danger`}>Delete group</button>
             </ActionForm>

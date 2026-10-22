@@ -55,6 +55,16 @@ export async function listCategories(): Promise<CategoryRow[]> {
   return data.map(toRow);
 }
 
+/** Live products per category id (the tree's count column); a few hundred rows at most. */
+export async function productCounts(): Promise<Map<number, number>> {
+  const supabase = await createSessionClient();
+  const { data, error } = await supabase.from("products").select("category_id").is("deleted_at", null);
+  if (error) throw new Error(`productCounts: ${error.message}`);
+  const counts = new Map<number, number>();
+  for (const p of data) counts.set(p.category_id, (counts.get(p.category_id) ?? 0) + 1);
+  return counts;
+}
+
 export async function getCategory(id: number): Promise<CategoryDetail | null> {
   const supabase = await createSessionClient();
   const { data: c } = await supabase

@@ -1,13 +1,16 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { expireShopTags } from "@/lib/shop-cache";
 import { createSessionClient } from "@/lib/supabase/server";
 import { requireStaff } from "../../server/session";
 import { CONTENT_FILES, storagePathOf } from "../image-url";
-import { IMAGE_BUCKET, IMAGE_URL_PREFIX, productInputSchema, type ProductInput, type SaveResult } from "../schemas";
+import type { FormResult } from "../../components/useActionForm";
+import { firstIssue } from "../../form-fields";
+import { bulkProductsSchema, IMAGE_BUCKET, IMAGE_URL_PREFIX, productInputSchema, type ProductInput, type SaveResult } from "../schemas";
 
 // Writes for the temporary product form (docs/ADMIN.md 4.2). Every action checks the staff
 // session itself; the database checks role and 2FA again (RLS, admin_save_product).
@@ -101,26 +104,26 @@ export async function saveProduct(input: ProductInput): Promise<SaveResult> {
   redirect(`/admin/products/${id}?saved=1`);
 }
 
-async function setRemoved(id: number, removed: boolean) {
+/**
+ * Remove or Restore from the list, one row or a ticked page (ADMIN-UI.md 3.5). One update for
+ * all of them; the audit trigger records each product.
+ */
+export async function setProductsRemoved(_prev: FormResult, formData: FormData): Promise<FormResult> {
+  await requireStaff();
+  const parsed = bulkProductsSchema.safeParse({ ids: formData.getAll("ids"), op: formData.get("op") });
+  if (!parsed.success) return { error: firstIssue(parsed.error) };
+  const { ids, op } = parsed.data;
   const supabase = await createSessionClient();
-  const { error } = await supabase
-    .from("products")
-    .update({ deleted_at: removed ? new Date().toISOString() : null })
-    .eq("id", id);
-  if (error) throw new Error(`setRemoved: ${error.message}`);
+  let request = supabase.from("products").update({ deleted_at: op === "remove" ? new Date().toISOString() : null }).in("id", ids);
+  // Only rows that change, so the count and the audit log stay honest.
+  request = op === "remove" ? request.is("deleted_at", null) : request.not("deleted_at", "is", null);
+  const { data, error } = await request.select("id");
+  if (error) return { error: "Could not update the products. Try again." };
   revalidateShop();
-  redirect(`/admin/products/${id}`);
-}
-
-/** Soft delete (SPEC section 11): the product leaves the shop but stays in the database and in orders. */
-export async function removeProduct(id: number) {
-  await requireStaff();
-  await setRemoved(z.number().int().positive().parse(id), true);
-}
-
-export async function restoreProduct(id: number) {
-  await requireStaff();
-  await setRemoved(z.number().int().positive().parse(id), false);
+  revalidatePath("/admin/products", "layout");
+  const n = data.length;
+  const noun = n === 1 ? "product" : "products";
+  return { error: null, done: op === "remove" ? `Removed ${n} ${noun} from the shop.` : `Restored ${n} ${noun} to the shop.` };
 }
 
 export type UploadTarget = { size: string; path: string; token: string; publicUrl: string };

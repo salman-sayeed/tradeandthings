@@ -1,8 +1,8 @@
 # admin/stock
 Implements: docs/ADMIN.md 4.7 (stock screen, consignments, low-stock list)
-Routes: /admin/stock (?q= SKU or product name, ?view=low, ?page=), /admin/stock/[variantId], /admin/stock/consignments
-Components: StockSearch, VariantList, MovementList, ConsignmentList (server); AdjustForm, ConsignmentForm (client); ConsignmentFields (shared new-consignment inputs)
-Server: queries.ts -> searchVariants, listLowStock (+ lowStockThreshold), getVariantStock (last 50 movements), getStockOptions, listConsignments
+Routes: /admin/stock (?tab=low|consignments, ?q= SKU or product name, ?page=, ?adjust=<variant> opens the Adjust panel, ?new=1 on Consignments), /admin/stock/[variantId] (full history); old ?view=low and /admin/stock/consignments redirect
+Components: MovementList (server, compact in the panel); AdjustForm, ConsignmentForm (client); ConsignmentFields (shared new-consignment inputs); lists are the shared DataList in page.tsx
+Server: queries.ts -> searchVariants (all sizes when the search is empty), listLowStock (+ lowStockThreshold), getVariantStock (last 50 movements), getStockOptions, listConsignments
 Server: actions.ts -> adjustStock (one rpc to adjust_stock; creates the consignment first if "New"), createConsignment
 Other: schemas.ts -> the Adjust kinds (Stock in, Recount, WhatsApp sale, Phone sale, Damaged) and the movement type and sign each writes (unit-tested)
 Cache tags: adjustStock expires `products` (in-stock badges)

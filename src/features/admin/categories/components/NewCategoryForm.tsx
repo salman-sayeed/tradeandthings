@@ -1,5 +1,5 @@
 import { ActionForm } from "../../components/ActionForm";
-import { buttonClass, inputClass, labelClass } from "../../components/classes";
+import { helpClass, inputClass, labelClass, primaryButtonClass } from "../../components/classes";
 import type { FormResult } from "../../components/useActionForm";
 import type { CategoryRow } from "../server/queries";
 
@@ -8,8 +8,8 @@ type Props = { parents: CategoryRow[]; action: (prev: FormResult, formData: Form
 /** Add a top-level category or a subcategory. The SKU code is fixed once products use it. */
 export function NewCategoryForm({ parents, action }: Props) {
   return (
-    <ActionForm action={action} className="flex flex-wrap items-end gap-3">
-      <label className={labelClass}>
+    <ActionForm action={action} className="grid gap-4 sm:grid-cols-2">
+      <label className={`${labelClass} sm:col-span-2`}>
         Parent
         <select name="parentId" defaultValue="" className={inputClass}>
           <option value="">None (top level)</option>
@@ -26,7 +26,8 @@ export function NewCategoryForm({ parents, action }: Props) {
       </label>
       <label className={labelClass}>
         SKU code
-        <input name="code" required minLength={2} maxLength={3} pattern="[A-Za-z]{2,3}" className={`${inputClass} w-24 uppercase`} />
+        <input name="code" required minLength={2} maxLength={3} pattern="[A-Za-z]{2,3}" className={`${inputClass} uppercase`} />
+        <span className={helpClass}>2 or 3 letters, part of every SKU; locked once a product uses it.</span>
       </label>
       <label className={labelClass}>
         Group label
@@ -34,9 +35,9 @@ export function NewCategoryForm({ parents, action }: Props) {
       </label>
       <label className={labelClass}>
         Sort order
-        <input name="sortOrder" type="number" min={0} max={9999} defaultValue={0} className={`${inputClass} w-24`} />
+        <input name="sortOrder" type="number" min={0} max={9999} defaultValue={0} className={inputClass} />
       </label>
-      <button type="submit" className={buttonClass}>Add category</button>
+      <button type="submit" className={`${primaryButtonClass} justify-self-start sm:col-span-2`}>Add category</button>
     </ActionForm>
   );
 }

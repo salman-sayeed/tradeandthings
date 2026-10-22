@@ -1,14 +1,21 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import Link from "next/link";
+import { useRef, useState, useTransition } from "react";
+import { cardClass } from "../../components/classes";
+import { FormMessage } from "../../components/FormMessage";
+import { FormTabs } from "../../components/FormTabs";
+import { SaveBar } from "../../components/SaveBar";
+import { useUnsavedForm } from "../../components/UnsavedChanges";
 import { productInputSchema, type ProductImage, type ProductInput, type SaveResult } from "../schemas";
 import type { UploadTarget } from "../server/actions";
 import type { FormOptions, ProductForEdit } from "../server/queries";
 import { nextStyleNumber, variantSkus } from "../sku";
-import { inputClass, labelClass } from "./classes";
 import { ConsignmentField, type ConsignmentChoice } from "./ConsignmentField";
 import { IdentityFields, type Identity } from "./IdentityFields";
 import { ImageField } from "./ImageField";
+import { ProductDetailsFields, type Details } from "./ProductDetailsFields";
+import { ProductSeoFields } from "./ProductSeoFields";
 import { SizeChartField } from "./SizeChartField";
 import { SizeStockField, type SizeRow } from "./SizeStockField";
 import { SkuPreview } from "./SkuPreview";
@@ -19,6 +26,16 @@ type Props = {
   product: ProductForEdit | null; // null = new product
   save: (input: ProductInput) => Promise<SaveResult>;
   createUpload: (kind: "product" | "size-chart") => Promise<UploadTarget[]>;
+  initialTab?: string;
+};
+
+export const PRODUCT_TABS = ["details", "sizes", "images", "filters", "seo"] as const;
+type TabKey = (typeof PRODUCT_TABS)[number];
+
+// Which tab holds each field, so a failed check opens the right one (ADMIN-UI.md 3.2).
+const TAB_OF: Partial<Record<keyof ProductInput, TabKey>> = {
+  sizes: "sizes", consignmentId: "sizes", newConsignment: "sizes",
+  images: "images", sizeChartUrl: "images", filterOptionIds: "filters", seoTitle: "seo", seoDescription: "seo",
 };
 
 function sizeRows(labels: string[], variants: ProductForEdit["variants"] = []): SizeRow[] {
@@ -29,9 +46,15 @@ function sizeRows(labels: string[], variants: ProductForEdit["variants"] = []): 
 }
 
 const toInt = (v: string) => (v.trim() === "" ? null : Math.round(Number(v)));
+const card = `${cardClass} flex flex-col gap-4 p-4 md:p-5`;
 
-/** The temporary product form (docs/ADMIN.md 4.2): one plain form for create and edit. */
-export function ProductForm({ options, product, save, createUpload }: Props) {
+/** The product form (docs/ADMIN.md 4.6): one form and one save, in five tabs. Discard remounts it. */
+export function ProductForm(props: Props) {
+  const [generation, setGeneration] = useState(0);
+  return <ProductFormBody key={generation} {...props} onDiscard={() => setGeneration((g) => g + 1)} />;
+}
+
+function ProductFormBody({ options, product, save, createUpload, initialTab, onDiscard }: Props & { onDiscard: () => void }) {
   const category = options.categories.find((c) => c.id === product?.categoryId);
   const [identity, setIdentity] = useState<Identity>({
     topId: category ? (category.parentId ?? category.id) : null,
@@ -42,11 +65,10 @@ export function ProductForm({ options, product, save, createUpload }: Props) {
   });
   const labelsOf = (set: string) => options.sizeSets.find((s) => s.code === set)?.labels ?? [];
   const [sizes, setSizes] = useState<SizeRow[]>(sizeRows(labelsOf(identity.sizeSet), product?.variants));
-  const [name, setName] = useState(product?.name ?? "");
-  const [price, setPrice] = useState(product ? String(product.price) : "");
-  const [oldPrice, setOldPrice] = useState(product?.oldPrice ? String(product.oldPrice) : "");
-  const [brandId, setBrandId] = useState(product?.brandId ? String(product.brandId) : "");
-  const [description, setDescription] = useState(product?.description ?? "");
+  const [details, setDetails] = useState<Details>({
+    name: product?.name ?? "", price: product ? String(product.price) : "", oldPrice: product?.oldPrice ? String(product.oldPrice) : "",
+    brandId: product?.brandId ? String(product.brandId) : "", description: product?.description ?? "",
+  });
   const [specs, setSpecs] = useState<Spec[]>(product?.specs ?? []);
   const [filterIds, setFilterIds] = useState<number[]>(product?.filterOptionIds ?? []);
   const [images, setImages] = useState<ProductImage[]>(product?.images ?? []);
@@ -55,7 +77,11 @@ export function ProductForm({ options, product, save, createUpload }: Props) {
   const [seoDescription, setSeoDescription] = useState(product?.seoDescription ?? "");
   const [consignment, setConsignment] = useState<ConsignmentChoice>({ selected: "", number: "", originId: "" });
   const [error, setError] = useState<string | null>(null);
+  const [errorTabs, setErrorTabs] = useState<TabKey[]>([]);
+  const [tab, setTab] = useState<TabKey>((PRODUCT_TABS as readonly string[]).includes(initialTab ?? "") ? (initialTab as TabKey) : "details");
   const [pending, startTransition] = useTransition();
+  const formRef = useRef<HTMLFormElement>(null);
+  const { dirty, markClean } = useUnsavedForm(formRef, true);
 
   const top = options.categories.find((c) => c.id === identity.topId);
   const hasSubs = options.categories.some((c) => c.parentId !== null && c.parentId === identity.topId);
@@ -63,6 +89,7 @@ export function ProductForm({ options, product, save, createUpload }: Props) {
   const nextStyle = leaf ? nextStyleNumber(options.lastStyleNumbers[leaf.id]) : null;
   const newSizes = sizes.filter((s) => s.checked && !s.existing);
   const needsConsignment = newSizes.some((s) => s.openingStock > 0);
+  const groups = options.filterGroups.filter((g) => g.categoryId === leaf?.id);
 
   const skus =
     product ? newSizes.map((s) => `${product.productCode}-${s.label}`)
@@ -94,11 +121,11 @@ export function ProductForm({ options, product, save, createUpload }: Props) {
       colourCode: identity.colourCode,
       sizeSet: identity.sizeSet,
       styleNumber: identity.styleNumber,
-      brandId: brandId ? Number(brandId) : null,
-      name,
-      price: toInt(price) ?? 0,
-      oldPrice: toInt(oldPrice),
-      description,
+      brandId: details.brandId ? Number(details.brandId) : null,
+      name: details.name,
+      price: toInt(details.price) ?? 0,
+      oldPrice: toInt(details.oldPrice),
+      description: details.description,
       specs: specs.filter((s) => s.label.trim() || s.value.trim()),
       sizeChartUrl,
       seoTitle,
@@ -115,95 +142,89 @@ export function ProductForm({ options, product, save, createUpload }: Props) {
       },
     } satisfies Record<keyof ProductInput, unknown>);
     if (!parsed.success) {
+      const tabs = [...new Set(parsed.error.issues.map((i) => TAB_OF[i.path[0] as keyof ProductInput] ?? "details"))];
+      setErrorTabs(tabs);
+      setTab(PRODUCT_TABS.find((t) => tabs.includes(t)) ?? "details");
       setError(parsed.error.issues[0]?.message ?? "Check the fields.");
       return;
     }
+    setErrorTabs([]);
     startTransition(async () => {
-      const result = await save(parsed.data); // redirects on success
+      markClean(); // the save redirects to the saved product
+      const result = await save(parsed.data);
       if (result?.error) setError(result.error);
     });
   }
 
-  return (
-    <form onSubmit={submit} className="flex max-w-3xl flex-col gap-6">
-      {product ? (
-        <p className="text-sm">
-          <span className="font-semibold">{product.productCode}</span>
-          <span className="text-text-muted"> · category, style, colour and size set are locked once created</span>
-        </p>
-      ) : (
-        <IdentityFields options={options} value={identity} onChange={changeIdentity} nextStyle={nextStyle} />
-      )}
-
-      {identity.sizeSet ? <SizeStockField rows={sizes} onChange={setSizes} /> : null}
-
-      {needsConsignment ? <ConsignmentField options={options} value={consignment} onChange={setConsignment} /> : null}
-
-      <SkuPreview skus={skus} note={styleNote} />
-
-      <fieldset className="grid gap-3 sm:grid-cols-2">
-        <legend className="mb-2 text-sm font-semibold">Product</legend>
-        <label className={`${labelClass} sm:col-span-2`}>
-          Name
-          <input required minLength={2} maxLength={120} value={name} onChange={(e) => setName(e.target.value)}
-            placeholder="Polo T-Shirt - Green" className={inputClass} />
-        </label>
-        <label className={labelClass}>
-          Price (৳)
-          <input required type="number" min={1} step={1} inputMode="numeric" value={price} onChange={(e) => setPrice(e.target.value)} className={inputClass} />
-        </label>
-        <label className={labelClass}>
-          Old price (৳, optional)
-          <input type="number" min={1} step={1} inputMode="numeric" value={oldPrice} onChange={(e) => setOldPrice(e.target.value)} className={inputClass} />
-        </label>
-        <label className={labelClass}>
-          Brand
-          <select value={brandId} onChange={(e) => setBrandId(e.target.value)} className={inputClass}>
-            <option value="">None</option>
-            {options.brands.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
-          </select>
-        </label>
-        <label className={`${labelClass} sm:col-span-2`}>
-          Description
-          <textarea rows={5} maxLength={5000} value={description} onChange={(e) => setDescription(e.target.value)} className={inputClass} />
-        </label>
-      </fieldset>
-
-      <SpecsField specs={specs} onChange={setSpecs} />
-
-      {options.filterGroups.filter((g) => g.categoryId === leaf?.id).map((group) => (
-        <fieldset key={group.id} className="flex flex-col gap-1">
-          <legend className="text-sm font-semibold">{group.name}</legend>
-          {group.options.map((o) => (
-            <label key={o.id} className="flex items-center gap-2 text-sm">
-              <input type="checkbox" checked={filterIds.includes(o.id)}
-                onChange={(e) => setFilterIds(e.target.checked ? [...filterIds, o.id] : filterIds.filter((x) => x !== o.id))} />
-              {o.label}
-            </label>
+  const panels: Record<TabKey, React.ReactNode> = {
+    details: (
+      <>
+        <div className={card}>
+          {product ? (
+            <p className="text-sm">
+              <span className="font-semibold">{product.productCode}</span>
+              <span className="text-text-muted"> · category, style, colour and size set are locked once created</span>
+            </p>
+          ) : (
+            <IdentityFields options={options} value={identity} onChange={changeIdentity} nextStyle={nextStyle} />
+          )}
+        </div>
+        <div className={card}><ProductDetailsFields value={details} onChange={setDetails} brands={options.brands} /></div>
+        <div className={card}><SpecsField specs={specs} onChange={setSpecs} /></div>
+      </>
+    ),
+    sizes: (
+      <>
+        <div className={card}>
+          {identity.sizeSet ? <SizeStockField rows={sizes} onChange={setSizes} /> : <p className="text-sm text-text-muted">Choose the size set on the Details tab first.</p>}
+          {product ? <p className="text-sm text-text-muted">Stock of existing sizes changes on the <Link href={`/admin/stock?q=${encodeURIComponent(product.productCode)}`} className="text-accent-text underline">Stock screen</Link>, where every change is logged.</p> : null}
+        </div>
+        {needsConsignment ? <div className={card}><ConsignmentField options={options} value={consignment} onChange={setConsignment} /></div> : null}
+        <SkuPreview skus={skus} note={styleNote} />
+      </>
+    ),
+    images: (
+      <>
+        <div className={card}><ImageField images={images} onChange={setImages} createUpload={createUpload} /></div>
+        <div className={card}><SizeChartField url={sizeChartUrl} onChange={setSizeChartUrl} createUpload={createUpload} /></div>
+      </>
+    ),
+    filters: (
+      <div className={card}>
+        {!leaf ? <p className="text-sm text-text-muted">Choose the category on the Details tab first.</p>
+          : !groups.length ? <p className="text-sm text-text-muted">{leaf.name} has no filter groups. Add them on the category.</p>
+          : groups.map((group) => (
+            <fieldset key={group.id} className="flex flex-col gap-1">
+              <legend className="mb-1 text-sm font-semibold">{group.name}</legend>
+              <div className="flex flex-wrap gap-x-5 gap-y-1">
+                {group.options.map((o) => (
+                  <label key={o.id} className="flex min-h-10 items-center gap-2 text-sm">
+                    <input type="checkbox" checked={filterIds.includes(o.id)} className="size-4 accent-[var(--color-accent-text)]"
+                      onChange={(e) => setFilterIds(e.target.checked ? [...filterIds, o.id] : filterIds.filter((x) => x !== o.id))} />
+                    {o.label}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
           ))}
-        </fieldset>
-      ))}
+      </div>
+    ),
+    seo: <ProductSeoFields name={details.name} title={seoTitle} description={seoDescription} onTitle={setSeoTitle} onDescription={setSeoDescription} />,
+  };
 
-      <ImageField images={images} onChange={setImages} createUpload={createUpload} />
-      <SizeChartField url={sizeChartUrl} onChange={setSizeChartUrl} createUpload={createUpload} />
-
-      <fieldset className="flex flex-col gap-3">
-        <legend className="mb-2 text-sm font-semibold">Search engines (optional)</legend>
-        <label className={labelClass}>
-          SEO title
-          <input maxLength={70} value={seoTitle} onChange={(e) => setSeoTitle(e.target.value)} className={inputClass} />
-        </label>
-        <label className={labelClass}>
-          SEO description
-          <textarea rows={2} maxLength={300} value={seoDescription} onChange={(e) => setSeoDescription(e.target.value)} className={inputClass} />
-        </label>
-      </fieldset>
-
-      {error ? <p role="alert" className="text-sm text-danger">{error}</p> : null}
-      <button type="submit" disabled={pending}
-        className="self-start rounded-sm bg-accent px-4 py-2 font-semibold text-on-accent disabled:opacity-50">
-        {pending ? "Saving…" : product ? "Save changes" : "Create product"}
-      </button>
+  return (
+    <form ref={formRef} onSubmit={submit} noValidate className="flex max-w-[var(--admin-form-max)] flex-col gap-5">
+      <FormMessage state={{ error }} />
+      <FormTabs label="Product sections" active={tab} onChange={(k) => setTab(k as TabKey)} panels={panels}
+        tabs={[
+          { key: "details", label: "Details", hasError: errorTabs.includes("details") },
+          { key: "sizes", label: "Sizes and stock", hasError: errorTabs.includes("sizes") },
+          { key: "images", label: "Images", count: images.length, hasError: errorTabs.includes("images") },
+          { key: "filters", label: "Filters", count: filterIds.length || undefined, hasError: errorTabs.includes("filters") },
+          { key: "seo", label: "SEO", hasError: errorTabs.includes("seo") },
+        ]} />
+      <SaveBar dirty={dirty} pending={pending} saveLabel={product ? "Save changes" : "Create product"} onDiscard={onDiscard}
+        summary={skus.length ? `Will create ${skus.length} SKU${skus.length === 1 ? "" : "s"}` : undefined} />
     </form>
   );
 }

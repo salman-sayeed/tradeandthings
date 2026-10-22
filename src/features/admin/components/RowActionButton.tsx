@@ -30,6 +30,8 @@ export function RowActionButton({ item, variant }: Props) {
       {item.label}
     </>
   );
+  // A full URL (the shop, a courier site) opens in a new tab.
+  if (item.href?.startsWith("http")) return <a href={item.href} target="_blank" rel="noreferrer" className={className}>{content}</a>;
   if (item.href) return <Link href={item.href} className={className}>{content}</Link>;
   if (!item.action) return null;
   return (
