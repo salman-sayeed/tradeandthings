@@ -9,9 +9,9 @@ type Props = { coupon?: CouponRow; action: (prev: FormResult, formData: FormData
 /** Create or edit a coupon (CHECKOUT.md 7). Empty optional fields mean "no limit". */
 export function CouponForm({ coupon: c, action }: Props) {
   return (
-    <ActionForm action={action} className="flex max-w-2xl flex-col gap-4">
+    <ActionForm action={action} className="flex flex-col gap-4">
       {c ? <input type="hidden" name="id" value={c.id} /> : null}
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2">
         <label className={labelClass}>
           Code
           <input name="code" required minLength={3} maxLength={30} pattern="[A-Za-z0-9\-]{3,30}" defaultValue={c?.code} className={`${inputClass} uppercase`} />

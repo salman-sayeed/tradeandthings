@@ -30,3 +30,9 @@ test("the top bar names the group and page, also on pages under a link", () => {
 test("every link has an icon", () => {
   for (const link of navGroupsFor(["system_admin"]).flatMap((g) => g.links)) assert.ok(link.icon, link.href);
 });
+
+test("Store holds Home content and Settings; Delivery, Payments, Coupons and Content pages are Settings tabs", () => {
+  const store = navGroupsFor(["admin"]).find((g) => g.label === "Store")!;
+  assert.deepEqual(store.links.map((l) => l.href), ["/admin/home", "/admin/settings"]);
+  assert.deepEqual(sectionFor("/admin/settings/content/about"), { group: "Store", label: "Settings" });
+});

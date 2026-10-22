@@ -2,7 +2,8 @@
 
 import { createSessionClient } from "@/lib/supabase/server";
 import type { FormResult } from "../../components/useActionForm";
-import { firstIssue } from "../../form-fields";
+import { firstIssue, moveSchema } from "../../form-fields";
+import { moveInOrder } from "../../reorder";
 import { dbErrorMessage, refreshAfterSave, removeReplacedImages } from "../../server/save";
 import { requireStaff } from "../../server/session";
 import { brandSchema, deleteSchema, heroSettingsSchema, heroSlideSchema, homeCardSchema } from "../schemas";
@@ -112,4 +113,36 @@ export async function deleteBrand(_prev: FormResult, formData: FormData): Promis
   await removeReplacedImages([old?.logo_url], []);
   refreshAfterSave(["brands", "products"]);
   return { error: null, done: "Deleted." };
+}
+
+type Ordered = "hero_slides" | "home_category_cards" | "brands";
+
+/** Up or down in one of the home lists, re-spacing it 10, 20, 30 (ADMIN-UI.md 3.3). */
+async function moveRow(table: Ordered, formData: FormData, tags: Parameters<typeof refreshAfterSave>[0]): Promise<FormResult> {
+  const parsed = moveSchema.safeParse(fields(formData));
+  if (!parsed.success) return { error: "Unknown row." };
+  const supabase = await createSessionClient();
+  const { data, error } = await supabase.from(table).select("id, sort_order");
+  if (error) return { error: "Could not move it. Try again." };
+  for (const change of moveInOrder(data.map((r) => ({ id: r.id, sortOrder: r.sort_order })), parsed.data.id, parsed.data.direction)) {
+    const { error: e } = await supabase.from(table).update({ sort_order: change.sortOrder }).eq("id", change.id);
+    if (e) return { error: "Could not move it. Try again." };
+  }
+  refreshAfterSave(tags);
+  return { error: null };
+}
+
+export async function moveHeroSlide(_prev: FormResult, formData: FormData): Promise<FormResult> {
+  await requireStaff();
+  return moveRow("hero_slides", formData, ["hero"]);
+}
+
+export async function moveHomeCard(_prev: FormResult, formData: FormData): Promise<FormResult> {
+  await requireStaff();
+  return moveRow("home_category_cards", formData, ["categories"]);
+}
+
+export async function moveBrand(_prev: FormResult, formData: FormData): Promise<FormResult> {
+  await requireStaff();
+  return moveRow("brands", formData, ["brands", "products"]);
 }
