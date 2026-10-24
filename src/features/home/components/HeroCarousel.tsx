@@ -11,8 +11,8 @@ const DRAG_THRESHOLD_PX = 5;
  * Hero carousel: native scroll-snap (touch swipes natively), mouse drag, arrows on pointer
  * devices, dots, and optional autoplay that pauses on hover, touch, focus, hidden tab and the
  * pause button, and never runs with reduced motion (LANDING.md section 2). Each slide is the full
- * screen height (100svh) under the navbar; from 768 px capped at 56.25vw, the height of a 16:9
- * image at full width, so screens taller than 16:9 show the whole photo instead of cropping its sides.
+ * screen height (100svh) under the navbar; from 768 px capped at 16:9 (the height of a 16:9
+ * image at full width), so screens taller than 16:9 show the whole photo instead of cropping its sides.
  */
 export function HeroCarousel({ slides, autoplay, intervalSeconds }: Omit<HeroData, "navbarText">) {
   const scroller = useRef<HTMLDivElement>(null);
@@ -118,7 +118,7 @@ export function HeroCarousel({ slides, autoplay, intervalSeconds }: Omit<HeroDat
               role="group"
               aria-roledescription="slide"
               aria-label={`${i + 1} of ${slides.length}`}
-              className="h-svh w-full shrink-0 snap-start bg-bg-subtle md:max-h-[56.25vw]"
+              className="h-svh w-full shrink-0 snap-start bg-bg-subtle md:aspect-video md:h-auto md:max-h-svh"
             >
               {slide.href ? <a href={slide.href} className="block size-full">{image}</a> : image}
             </div>

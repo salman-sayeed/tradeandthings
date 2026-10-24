@@ -2,6 +2,14 @@
 
 History only. **Do not read this to build anything**: the current decisions are in `docs/SPEC.md` and the layout files. Add a dated section here whenever a decision changes, in the same commit as the doc change. Newest first is not required; dates are in the headings.
 
+## 2026-10-24: full-screen hero for full-body photos
+
+| Topic | Before | Now |
+| --- | --- | --- |
+| Hero upload | Centre-cropped to 32:15 (1920 x 900) and 4:5 (900 x 1125); "too small" without the detected size | No crop: ratio kept, resized down to 1920 + 1280 (desktop, about 250 KB) and 1080 + 720 (mobile, about 150 KB). Recommended 1920 x 1080 landscape and 1080 x 1920 portrait; refused under 1600 / 900 px wide, warning below the recommended size; every message shows the detected size; wrong orientation names the right slot (LANDING.md 2, DESIGN-TOKENS.md 5) |
+| Hero display | Box 4:5 / 32:15, at most 85vh | Full screen (`100svh`) under the transparent navbar; from 768 px a 16:9 cap so taller screens show the whole photo. `object-position` from a focal point per image; `<picture>` with two-width `srcset` (owner, Oct 24; reference bioxin.com) |
+| Admin hero form | Two upload fields | Original size, focal point (drag or X/Y fields) and a live crop preview on laptop 16:10, wide 21:9, tablet 4:3 and phone 9:19.5 frames (migration `..._hero_fullscreen`) |
+
 ## 2026-10-24: optional address, logo files, navbar text size
 
 | Topic | Before | Now |

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { clampFocal, type FocalPoint } from "@/lib/focal-point";
 import { inputClass, labelClass } from "../../components/classes";
 
@@ -20,10 +20,13 @@ type Props = {
  */
 export function FocalPointPicker({ src, focal, onChange, names, size }: Props) {
   const box = useRef<HTMLDivElement>(null);
+  // While a field is being typed in it may be empty; the focal point updates on every valid value.
+  const [draft, setDraft] = useState<{ axis: "x" | "y"; text: string } | null>(null);
 
   function pick(clientX: number, clientY: number) {
     const rect = box.current?.getBoundingClientRect();
     if (!rect?.width || !rect.height) return;
+    setDraft(null);
     onChange({ x: clampFocal(((clientX - rect.left) / rect.width) * 100), y: clampFocal(((clientY - rect.top) / rect.height) * 100) });
   }
 
@@ -50,16 +53,18 @@ export function FocalPointPicker({ src, focal, onChange, names, size }: Props) {
       </div>
       {size ? <p className="text-center text-xs text-text-muted">{size.width} x {size.height} px</p> : null}
       <div className="grid grid-cols-2 gap-3">
-        <label className={labelClass}>
-          Focal point X (%)
-          <input type="number" name={names.x} min={0} max={100} step={1} required value={focal.x} className={inputClass}
-            onChange={(e) => onChange({ ...focal, x: clampFocal(e.target.valueAsNumber) })} />
-        </label>
-        <label className={labelClass}>
-          Focal point Y (%)
-          <input type="number" name={names.y} min={0} max={100} step={1} required value={focal.y} className={inputClass}
-            onChange={(e) => onChange({ ...focal, y: clampFocal(e.target.valueAsNumber) })} />
-        </label>
+        {(["x", "y"] as const).map((axis) => (
+          <label key={axis} className={labelClass}>
+            Focal point {axis.toUpperCase()} (%)
+            <input type="number" name={names[axis]} min={0} max={100} step={1} required inputMode="numeric" className={inputClass}
+              value={draft?.axis === axis ? draft.text : focal[axis]}
+              onChange={(e) => {
+                setDraft({ axis, text: e.target.value });
+                if (e.target.value !== "") onChange({ ...focal, [axis]: clampFocal(e.target.valueAsNumber) });
+              }}
+              onBlur={() => setDraft(null)} />
+          </label>
+        ))}
       </div>
     </div>
   );

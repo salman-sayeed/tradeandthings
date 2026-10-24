@@ -136,12 +136,12 @@ Motion: `--duration-fast` 150 ms (hovers), `--duration-base` 250 ms (drawers, sh
 
 ## 5. Image specifications (give this table to designers)
 
-All images are delivered as **WebP** (hero images and logos may be delivered ready-made). Admins upload; the upload screen creates the smaller sizes and rejects files over the limit. See `docs/SPEC.md` section 12 for the upload flow.
+All images are delivered as **WebP** (logos may be delivered ready-made). Hero images keep the source ratio and are only resized down; everything else is cropped as listed. Admins upload; the upload screen creates the smaller sizes and rejects files over the limit. See `docs/SPEC.md` section 12 for the upload flow.
 
 | Image | Ratio | Design size | Max file size | Notes |
 | --- | --- | --- | --- | --- |
-| Hero, desktop | 32:15 | 1920 x 900 px | about 200 KB | Keep text and buttons inside the central 1400 px and below the top 130 px. No important content at the far left and right edges (they get cropped on wide screens). Keep the top strip clean so the navbar stays readable; the admin picks dark or light navbar text for the hero |
-| Hero, mobile | 4:5 | 900 x 1125 px | about 100 KB | Separate crop, not a squeezed desktop image. Keep the subject in the middle and clear of the top 70 px |
+| Hero, desktop | 16:9, landscape required (ratio kept, never cropped at upload) | 1920 x 1080 px; refused under 1600 px wide, warning under 1920 | about 250 KB at 1920 (plus a 1280 wide file) | Full-body photos welcome: the admin sets a focal point that stays in view. On 21:9 screens the top and bottom are cropped around it. Keep the top strip clean so the navbar stays readable; the admin picks dark or light navbar text for the hero |
+| Hero, mobile | 9:16, portrait required (ratio kept, never cropped at upload) | 1080 x 1920 px; refused under 900 px wide, warning under 1080 | about 150 KB at 1080 (plus a 720 wide file) | Separate photo, not a squeezed desktop image. Shown full screen on phones (taller than 9:16), so the sides are cropped around the focal point |
 | Category card | 1:1 | 600 x 600 px | about 40 KB | One image per home category card |
 | Product (1 to 5 per product) | 4:5 | 1200 x 1500 px | about 180 KB | The tool creates 400x500, 800x1000 and 1200x1500 versions. Same background style across the catalog. Non-model products: 4:5 canvas, product centered, about 10% margin. Image 1 is the main image, image 2 shows on hover in listings |
 | Brand logo | free ratio | about 300 x 120 px | about 10 KB | Transparent background, shown for display only |

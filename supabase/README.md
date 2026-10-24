@@ -48,6 +48,7 @@ First System Admin: locally `npm run dev:admin` (from `.env.local`). Production:
 | `..._admin_settings` | Audit triggers on filter_groups, filter_options, category_size_sets; image paths also `content/<id>/<hero-desktop\|hero-mobile\|card\|logo>.webp` | `staff_mfa_status`, `reset_staff_mfa` (clears factors and sessions, not your own), `record_staff_email` (invite or reset sent) (System Admin) |
 | `..._optional_address` | `orders.address` nullable | `place_order` redefined: address optional, at most 1000 characters, empty stored as null |
 | `..._content_pages` | content_pages (slug fixed to the six routes, Markdown body, published; anon reads published only, Admins with 2FA write; audited) | |
+| `..._hero_fullscreen` | hero_slides: `desktop_focal_x/y`, `mobile_focal_x/y` (0 to 100, default 50), `desktop_image_url_1280`, `mobile_image_url_720` (null on older slides); image paths also `content/<id>/<hero-desktop-1280\|hero-mobile-720>.webp` | |
 
 ## Error codes the app maps to messages
 `place_order`: `idempotency_key_required`, `invalid_phone`, `invalid_name`, `invalid_address`, `blocked`, `rate_limited`, `invalid_payment_method`, `cart_problems` (detail = JSON list), `invalid_area`, `coupon_invalid`, `price_changed` (detail = new total), `out_of_stock`.

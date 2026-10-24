@@ -38,7 +38,7 @@ export function HeroCropPreview({ src, focal, device }: Props) {
         return (
           <figure key={frame.label} className="flex flex-col items-center gap-1">
             <div
-              className={`flex flex-col overflow-hidden border-2 border-text bg-bg-subtle ${portrait ? "w-24 rounded-lg" : "w-36 rounded-sm"}`}
+              className={`flex flex-col overflow-hidden border-2 border-text bg-bg-subtle ${portrait ? "w-24 rounded-lg" : "w-32 rounded-sm"}`}
               style={{ aspectRatio: frame.screen }}
             >
               {/* eslint-disable-next-line @next/next/no-img-element -- admin preview of an uploaded file */}

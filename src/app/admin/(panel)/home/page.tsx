@@ -43,7 +43,7 @@ export default async function AdminHomeContentPage({ searchParams }: Props) {
   });
 
   const header = {
-    slides: { help: `The home page shows the first ${SHOWN_SLIDES} shown slides in this order. Desktop 1920 x 900 px, mobile 900 x 1125 px.`, action: "New slide" },
+    slides: { help: `The home page shows the first ${SHOWN_SLIDES} shown slides in this order. Desktop 1920 x 1080 px (landscape), mobile 1080 x 1920 px (portrait); not cropped, set a focal point.`, action: "New slide" },
     settings: { help: "How the slider moves, and the navbar text colour over it.", action: null },
     cards: { help: "Shop by Category: desktop shows 12 cards, phones the first 6. Image 600 x 600 px.", action: "New card" },
     brands: { help: "Brands with a logo show in the home page brand row; brands are also chosen on the product form.", action: "New brand" },
