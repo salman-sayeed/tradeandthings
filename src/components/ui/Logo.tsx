@@ -12,7 +12,7 @@ const SIZES = {
 type LogoProps = {
   /** header: desktop main bar; compact: mobile header, drawer, admin; footer: with tagline */
   size: keyof typeof SIZES;
-  /** In the navbar: show the light file when header[data-navbar-text="light"] (CSS only) */
+  /** In the navbar: show the light file while the navbar has light text over the hero (CSS only) */
   followsNavbar?: boolean;
   /** Above the fold (navbar): fetchpriority high */
   priority?: boolean;
@@ -36,8 +36,8 @@ export function Logo({ size, followsNavbar = false, priority = false, href = "/"
   );
   return (
     <Link href={href} className={`inline-flex min-h-11 shrink-0 items-center ${className}`}>
-      {img(`/brand/${file}.png`, followsNavbar ? "[header[data-navbar-text=light]_&]:hidden" : "")}
-      {followsNavbar ? img(`/brand/${file}-light.png`, "hidden [header[data-navbar-text=light]_&]:block") : null}
+      {img(`/brand/${file}.png`, followsNavbar ? "navbar-light:hidden" : "")}
+      {followsNavbar ? img(`/brand/${file}-light.png`, "hidden navbar-light:block") : null}
     </Link>
   );
 }

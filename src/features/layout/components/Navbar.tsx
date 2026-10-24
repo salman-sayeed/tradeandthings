@@ -1,4 +1,3 @@
-import { getHeroSlides } from "@/features/home/server/getHeroSlides";
 import { NavbarShell } from "./NavbarShell";
 import { getNavCategories } from "../server/getNavCategories";
 import { CategoryBar } from "./desktop/CategoryBar";
@@ -6,13 +5,13 @@ import { MainBar } from "./desktop/MainBar";
 import { MobileHeader } from "./mobile/MobileHeader";
 
 /**
- * Desktop and mobile parts are both rendered; CSS shows one. Reads no cookies or session: the
- * hero's navbar colour comes from the same cached query as the hero (tag `hero`).
+ * Desktop and mobile parts are both rendered; CSS shows one. Reads no cookies or session. The look
+ * over the home hero comes from CSS keyed off the hero's data-navbar-over marker.
  */
 export async function Navbar() {
-  const [categories, hero] = await Promise.all([getNavCategories(), getHeroSlides()]);
+  const categories = await getNavCategories();
   return (
-    <NavbarShell heroText={hero.slides.length > 0 ? hero.navbarText : null}>
+    <NavbarShell>
       <nav aria-label="Main">
         <div className="hidden lg:block">
           <MainBar />
