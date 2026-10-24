@@ -14,7 +14,7 @@ export function CartButton({ showLabel }: { showLabel: boolean }) {
       type="button"
       onClick={openCart}
       aria-label={`Cart, ${count} ${count === 1 ? "item" : "items"}`}
-      className="flex min-h-11 min-w-11 flex-col items-center justify-center gap-0.5 text-xs"
+      className="flex min-h-11 min-w-11 flex-col items-center justify-center gap-0.5 text-sm"
     >
       <span className="relative">
         <ShoppingBag aria-hidden size={22} strokeWidth={1.75} />

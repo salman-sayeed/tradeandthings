@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { policiesHref, telHref, whatsappHref } from "../../links";
 
-const row = "flex min-h-11 items-center px-4 text-sm";
+const row = "flex min-h-11 items-center px-4 text-base";
 
 /** Track Order, About Us, Policies, Call Us, WhatsApp (NAVBAR.md section 5). */
 export function DrawerQuickLinks() {

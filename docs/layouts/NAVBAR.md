@@ -1,6 +1,6 @@
 # Navbar and Floating Elements
 
-Last updated: 2026-10-14. Read `CLAUDE.md`, `docs/SPEC.md` and `docs/DESIGN-TOKENS.md` first. The owner's original layout notes are the source; decisions made in discussion are merged in. Items not yet confirmed by the owner are in section 12.
+Last updated: 2026-10-24. Read `CLAUDE.md`, `docs/SPEC.md` and `docs/DESIGN-TOKENS.md` first. The owner's original layout notes are the source; decisions made in discussion are merged in. Items not yet confirmed by the owner are in section 12.
 
 Scope: desktop navbar, mobile header and menu drawer, floating cart, scroll-to-top.
 
@@ -60,9 +60,9 @@ Two rows, about 112 px total (main bar about 72 px, category bar about 40 px). C
 ```
 
 ### Main bar
-- Left: logo and logo text, linking to `/`.
+- Left: the logo image (`public/brand/logo.png`, about 40 px tall), linking to `/`.
 - Center: search box, wide (flex grow, max about 560 px).
-- Right: action buttons, each **icon on top and a small text label below**.
+- Right: action buttons, each **icon on top and a text label below** (`--text-sm`).
 
 | Button | Label | Target | Notes |
 | --- | --- | --- | --- |
@@ -87,6 +87,7 @@ Opens on hover (about 120 ms delay) and also on click or tap, closes on Esc or o
 - Items, left to right: **Home, Men, Women, Jewellery, Cosmetics, Footwear, Bags, Gadgets.** Home is fixed; the rest come from the category tree in its sort order.
 - Categories **with** subcategories (Men, Women, Footwear) open a dropdown panel on hover and on click or tap. Categories **without** subcategories (Jewellery, Cosmetics, Bags, Gadgets) are plain links with no dropdown.
 - The top-level label also links to its category page.
+- Links use `--text-base`. At 1024 px all eight must fit on one row; if they stop fitting, reduce the gaps, not the text size.
 
 ### Dropdown panel contents
 
@@ -116,7 +117,8 @@ Opens on hover (about 120 ms delay) and also on click or tap, closes on Esc or o
 - Both rows stay visible while scrolling (assumption 5).
 - The setting is one public settings row, `hero.navbar_text` (`dark` or `light`), saved with the hero settings in `/admin/home`. The navbar gets it as a prop from the cached hero query (tag `hero`); it never reads cookies or headers.
 - Text colour is set once on the header; everything inherits it (`currentColor`), focus outlines included. Panels with their own white background (category dropdown, More menu, search box, mobile search bar, mobile drawer) set dark text themselves.
-- The logo follows the navbar text colour. While it is text this is automatic; an image logo must be an inline SVG using `currentColor` or have a light version shown when `header[data-navbar-text="light"]`.
+- The logo follows the navbar text colour: `logo.png` normally, `logo-light.png` when `header[data-navbar-text="light"]`. Both are in the HTML and CSS shows one (no client JavaScript).
+- The header lives in the layout and survives navigation, so it re-measures the scroll position on every route change (and on the next frame, after the router scrolls), on `pageshow` (back/forward cache) and on scroll. The hero carousel scrolls only its own strip, never the window. At the top of `/` the navbar is transparent from the first paint.
 - The same applies to the mobile header (below 1024 px).
 - Designers keep the top strip of every hero image clean and choose dark or light navbar text per hero set (see tokens, section 5).
 
@@ -130,7 +132,7 @@ Header height about 56 px. Fixed, same transparent-then-white behavior on the ho
 +--------------------------------------+
 ```
 
-- **Left:** menu button. **Center:** logo (centered, logo text hidden if it does not fit). **Right:** search icon, then cart icon with the same badge as desktop.
+- **Left:** menu button. **Center:** logo image, about 32 px tall. **Right:** search icon, then cart icon with the same badge as desktop.
 - Search icon opens a full-width search bar directly under the header with the input focused. Submitting goes to `/search?q=`. Close button and Esc dismiss it.
 - Tablets in portrait (768 to 1023 px) use this mobile layout.
 
@@ -144,6 +146,8 @@ Top to bottom:
    - **Not logged in:** "Hello There" and below it a **Sign in** link to `/login`.
 2. **Categories.** Home, then each top-level category in order. Men, Women and Footwear expand as an accordion to show subcategories (Footwear in its two groups). Others are plain links.
 3. **Quick links:** Track Order, About Us, Policies, Call Us (`tel:`), WhatsApp. (Track Order is on this list because COD customers need it and the mobile header has no room for it.)
+
+The drawer header shows the logo (about 32 px, always the dark file: the drawer is white). Category rows use `--text-lg`, subcategory rows and quick links `--text-base`.
 
 ## 6. Floating elements (all pages)
 
@@ -180,7 +184,7 @@ Top to bottom:
 ## 9. Performance
 
 - The navbar is part of every page, so keep its JavaScript small: server-render everything except the client parts listed in section 1.
-- Logo is an inline SVG or a small WebP with fixed width and height (no layout shift).
+- Logo is a plain `<img>` of the PNG in `public/brand` with width and height set (no layout shift, no image optimization: CLAUDE.md rule 1), `fetchpriority="high"` in the navbar.
 - No icon font. Use inline SVG icons.
 
 ## 10. Acceptance checks
