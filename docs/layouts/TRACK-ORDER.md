@@ -111,7 +111,7 @@ Payment status values: **Unpaid, Awaiting verification, Paid, Refunded.** (Parti
 
 - **Products:** same as the cart lines but locked: thumbnail, name, size, `unit × qty`, line total. Data is the **copy saved on the order** (name, size, SKU, price at the time), so later price or product changes never alter an old order. The thumbnail uses the product's first image when the product still exists.
 - **Order summary:** Subtotal, Delivery fee, Coupon discount (only when used), Grand total, Total paid, Amount due, Payment status. All values come from the saved order, never recalculated.
-- **Shipping details:** customer name, phone **partly masked** (`01*****995`), address, district and area, order note, payment method. The full phone is never sent to the browser.
+- **Shipping details:** customer name, phone **partly masked** (`01*****995`), address (row left out when the customer gave none), district and area, order note, payment method. The full phone is never sent to the browser.
 - **Reorder / help:** a "Need help?" line with the site phone and WhatsApp from `config/site.ts`.
 
 ## 7. Who changes the status (admin now, ERP later)

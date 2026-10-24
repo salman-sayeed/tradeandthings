@@ -32,7 +32,12 @@ test("shipping rules match CHECKOUT.md section 4", () => {
   assert.ok(shippingSchema.safeParse({ ...shipping, customerName: "O'Neil-Rahman Jr." }).success);
   assert.ok(!shippingSchema.safeParse({ ...shipping, customerName: "<script>" }).success);
   assert.ok(!shippingSchema.safeParse({ ...shipping, customerName: "A" }).success);
-  assert.ok(!shippingSchema.safeParse({ ...shipping, address: "Dhaka" }).success, "address needs 10 characters");
+  assert.ok(shippingSchema.safeParse({ ...shipping, address: "Dhaka" }).success, "a short address is fine");
+  const noAddress = shippingSchema.safeParse({ ...shipping, address: "  " });
+  assert.ok(noAddress.success, "address is optional");
+  assert.equal(noAddress.data.address, undefined, "an empty address is sent as nothing");
+  assert.ok(shippingSchema.safeParse({ ...shipping, address: undefined }).success);
+  assert.ok(!shippingSchema.safeParse({ ...shipping, address: "x".repeat(1001) }).success, "address is capped at 1000");
   assert.ok(!shippingSchema.safeParse({ ...shipping, areaId: "" }).success, "area is required");
   assert.ok(!shippingSchema.safeParse({ ...shipping, email: "not-an-email" }).success);
   assert.ok(!shippingSchema.safeParse({ ...shipping, note: "x".repeat(301) }).success);

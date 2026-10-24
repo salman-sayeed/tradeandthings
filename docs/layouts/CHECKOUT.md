@@ -87,10 +87,11 @@ Checkout
 | Email | Optional. Valid format if given. Never verified |
 | District | Required. Dropdown of the 64 districts |
 | Area / Thana | Required. Dropdown filtered to the chosen district (disabled until a district is chosen) |
-| Address | Required. 10 to 250 characters (house, road, locality) |
+| Address | **Optional** (owner, Oct 24: staff call the customer when it is missing). No minimum; at most 1000 characters (abuse protection). Empty is stored as `null`; the admin order list and detail show "No address, call the customer" |
 | Order note | Optional. Up to 300 characters |
 
 - **District and Area/Thana come from database tables** (`districts`, `areas`), seeded once by the migration `..._districts_areas.sql` (decided Oct 21): districts and upazilas from the MIT-licensed `bangladesh-geojson` dataset, plus the 50 Dhaka Metropolitan Police thanas under Dhaka (55 Dhaka areas in all). Source, license and corrections are noted in the migration. Dhaka localities that are not thanas (for example Lalmatia) go in the free-text Address.
+- District and Area/Thana stay required even without an address: they set the delivery charge.
 - The delivery charge depends on this choice (section 5). Until both are chosen the summary shows "Calculated after you choose your area".
 - **Logged-in users (Phase 2):** name, phone and email are prefilled from the profile. `SavedAddressPicker` appears above the form and fills it when one is chosen. Saved addresses are managed in Account.
 - **Guests:** the last used details are prefilled from the browser (localStorage). A guest gives only a phone number as identity (SPEC section 8).

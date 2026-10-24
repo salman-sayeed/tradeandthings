@@ -46,6 +46,7 @@ First System Admin: locally `npm run dev:admin` (from `.env.local`). Production:
 | `..._districts_areas` | rows only: 64 districts, 545 upazilas/thanas (Dhaka: 5 upazilas + 50 city thanas). Source and license in the file. No zone mappings (Admins tick city thanas) | |
 | `..._rate_limits` | rate_limit_hits (server only, no policies); settings `checkout.coupon_attempts_per_10min`, `orders.payment_submits_per_10min` | `rate_limit_hit(bucket, key, record = true)` (server): coupon, order_lookup, payment; 10-minute window per IP, limits from settings. `record = false` only checks: coupon and lookup count failed tries only (shared mobile IPs) |
 | `..._admin_settings` | Audit triggers on filter_groups, filter_options, category_size_sets; image paths also `content/<id>/<hero-desktop\|hero-mobile\|card\|logo>.webp` | `staff_mfa_status`, `reset_staff_mfa` (clears factors and sessions, not your own), `record_staff_email` (invite or reset sent) (System Admin) |
+| `..._optional_address` | `orders.address` nullable | `place_order` redefined: address optional, at most 1000 characters, empty stored as null |
 | `..._content_pages` | content_pages (slug fixed to the six routes, Markdown body, published; anon reads published only, Admins with 2FA write; audited) | |
 
 ## Error codes the app maps to messages

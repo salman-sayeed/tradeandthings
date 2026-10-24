@@ -40,11 +40,13 @@ export const shippingSchema = z.object({
     .transform((v) => v || undefined),
   districtId: idSchema.refine(Boolean, "Choose your district"),
   areaId: idSchema.refine(Boolean, "Choose your area or thana"),
+  // Optional (owner, Oct 24): staff call when it is missing. The cap only stops abuse.
   address: z
     .string()
     .trim()
-    .min(10, "Enter house, road and area (at least 10 characters)")
-    .max(250, "Address is too long (250 characters at most)"),
+    .max(1000, "Address is too long (1000 characters at most)")
+    .optional()
+    .transform((v) => v || undefined),
   note: z.string().trim().max(300, "Note is too long (300 characters at most)").optional().transform((v) => v || undefined),
 });
 export type ShippingInput = z.input<typeof shippingSchema>;

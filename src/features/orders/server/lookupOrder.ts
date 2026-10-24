@@ -21,7 +21,7 @@ const orderSchema = z.object({
   subtotal: z.number(), delivery_charge: z.number(), discount: z.number(), total: z.number(),
   paid_amount: z.number(), due_amount: z.number(),
   customer_name: z.string(), phone_masked: z.string(),
-  address: z.string(), district_name: z.string(), area_name: z.string(), note: z.string().nullable(),
+  address: z.string().nullable(), district_name: z.string(), area_name: z.string(), note: z.string().nullable(),
   courier_name: z.string().nullable(), tracking_number: z.string().nullable(), tracking_url: z.string().nullable(),
   placed_at: z.string(),
   payment_deadline: z.string().nullable(),

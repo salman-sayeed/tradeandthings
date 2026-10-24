@@ -13,7 +13,7 @@ export function orderErrorMessage(code: string, detail: string | null, shopPhone
     case "invalid_name":
       return { ok: false, field: "customerName", message: "Enter your full name (2 to 80 characters)" };
     case "invalid_address":
-      return { ok: false, field: "address", message: "Enter house, road and area (10 to 250 characters)" };
+      return { ok: false, field: "address", message: "Address is too long (1000 characters at most)" };
     case "invalid_note":
       return { ok: false, field: "note", message: "Note is too long (300 characters at most)" };
     case "invalid_area":

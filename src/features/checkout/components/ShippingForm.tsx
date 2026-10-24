@@ -59,8 +59,8 @@ export function ShippingForm({ values, errors, districts, areas, areasLoading, o
           </select>
         </Field>
       </div>
-      <Field id="address" label="Address" required error={errors.address} hint="House, road, block, locality">
-        <textarea {...a11y("address")} className={inputClass} rows={2} autoComplete="street-address" maxLength={250}
+      <Field id="address" label="Address (optional)" error={errors.address} hint="House, road, block, locality. If you leave it empty, we will call you for it.">
+        <textarea {...a11y("address")} className={inputClass} rows={2} autoComplete="street-address" maxLength={1000}
           value={values.address} onChange={(e) => onChange("address", e.target.value)} />
       </Field>
       <Field id="note" label="Order note (optional)" error={errors.note}>

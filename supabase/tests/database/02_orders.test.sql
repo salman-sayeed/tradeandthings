@@ -1,12 +1,12 @@
 -- Order flow: price calculation, stock, idempotency, limits, coupons, status changes,
--- returns, units sold, payments, unpaid expiry and the customer view.
+-- returns, units sold, payments, unpaid expiry, the customer view and the optional address.
 -- Runs as the website server (service_role), which is how the app calls these functions.
 -- Needs the dev seed (supabase db reset). Run: supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
 grant execute on all functions in schema extensions to anon, authenticated, service_role;
 set search_path = public, extensions;
-select plan(37);
+select plan(40);
 
 create temp table t (k text primary key, v text) on commit drop;
 grant all on t to service_role;
@@ -169,6 +169,23 @@ select is(get_customer_order((select v from t where k = 'o2'), '01711000003') ->
   'the customer view masks the phone');
 select ok(get_customer_order((select v from t where k = 'o2'), '01711000099') is null,
   'a wrong phone returns nothing (no hint which part was wrong)');
+
+-- ---------------- optional address (owner, Oct 24) ----------------
+-- Any variant still in stock with room for two orders (earlier tests used up the named ones).
+insert into t select 'spare', v.id::text from variants v join products pr on pr.id = v.product_id
+  where v.stock_qty >= 2 and v.active and pr.active order by v.id limit 1;
+select is((select address from orders where order_number = place_order(pg_temp.order_input(
+  jsonb_build_array(jsonb_build_object('variant_id', pg_temp.v('spare'), 'qty', 1)),
+  '01711000010', 'dddddddd-dddd-dddd-dddd-000000000001', '{"address": "  ", "ip": "10.0.0.10"}')) ->> 'order_number'),
+  null, 'an empty address is allowed and stored as null');
+select is((select address from orders where order_number = place_order(pg_temp.order_input(
+  jsonb_build_array(jsonb_build_object('variant_id', pg_temp.v('spare'), 'qty', 1)),
+  '01711000011', 'dddddddd-dddd-dddd-dddd-000000000002', '{"ip": "10.0.0.11"}') - 'address') ->> 'order_number'),
+  null, 'an order without an address key is allowed too');
+select throws_like($$ select place_order(pg_temp.order_input(
+  jsonb_build_array(jsonb_build_object('variant_id', pg_temp.v('spare'), 'qty', 1)),
+  '01711000012', 'dddddddd-dddd-dddd-dddd-000000000003', jsonb_build_object('address', repeat('a', 1001), 'ip', '10.0.0.12'))) $$,
+  'invalid_address%', 'an address over 1000 characters is refused');
 
 select * from finish();
 rollback;
