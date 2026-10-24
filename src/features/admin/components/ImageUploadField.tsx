@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import type { ContentFile } from "../products/image-url";
 import { CONTENT_SPECS, prepareContentImage, prepareSizeChart } from "../products/image";
 import type { UploadKind, UploadTarget } from "../products/server/actions";
 import { uploadToTargets } from "../products/upload";
@@ -11,7 +10,8 @@ type Props = {
   /** Form field that carries the uploaded URL (a hidden input). */
   name: string;
   label: string;
-  kind: ContentFile | "size-chart";
+  /** Hero images use HeroImageField (no crop, focal point). */
+  kind: keyof typeof CONTENT_SPECS | "size-chart";
   defaultUrl: string | null;
   required?: boolean;
   createUpload: (kind: UploadKind) => Promise<UploadTarget[]>;

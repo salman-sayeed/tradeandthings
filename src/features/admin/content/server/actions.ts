@@ -37,14 +37,21 @@ export async function saveHeroSlide(_prev: FormResult, formData: FormData): Prom
   if (!parsed.success) return { error: firstIssue(parsed.error) };
   const { id, ...s } = parsed.data;
   const row = {
-    desktop_image_url: s.desktopImageUrl, mobile_image_url: s.mobileImageUrl, alt: s.alt,
-    link_url: s.linkUrl, sort_order: s.sortOrder, active: s.active,
+    desktop_image_url: s.desktopImageUrl, desktop_image_url_1280: s.desktopImageUrl1280,
+    mobile_image_url: s.mobileImageUrl, mobile_image_url_720: s.mobileImageUrl720,
+    desktop_focal_x: s.desktopFocalX, desktop_focal_y: s.desktopFocalY, mobile_focal_x: s.mobileFocalX, mobile_focal_y: s.mobileFocalY,
+    alt: s.alt, link_url: s.linkUrl, sort_order: s.sortOrder, active: s.active,
   };
   const supabase = await createSessionClient();
-  const old = id ? (await supabase.from("hero_slides").select("desktop_image_url, mobile_image_url").eq("id", id).maybeSingle()).data : null;
+  const old = id
+    ? (await supabase.from("hero_slides").select("desktop_image_url, desktop_image_url_1280, mobile_image_url, mobile_image_url_720").eq("id", id).maybeSingle()).data
+    : null;
   const { error } = id ? await supabase.from("hero_slides").update(row).eq("id", id) : await supabase.from("hero_slides").insert(row);
   if (error) return { error: dbErrorMessage(error, ERRORS, "Could not save the slide.") };
-  await removeReplacedImages([old?.desktop_image_url, old?.mobile_image_url], [s.desktopImageUrl, s.mobileImageUrl]);
+  await removeReplacedImages(
+    [old?.desktop_image_url, old?.desktop_image_url_1280, old?.mobile_image_url, old?.mobile_image_url_720],
+    [s.desktopImageUrl, s.desktopImageUrl1280, s.mobileImageUrl, s.mobileImageUrl720],
+  );
   refreshAfterSave(["hero"]);
   return { error: null, done: id ? "Saved." : "Slide added." };
 }
@@ -54,9 +61,9 @@ export async function deleteHeroSlide(_prev: FormResult, formData: FormData): Pr
   const parsed = deleteSchema.safeParse(fields(formData));
   if (!parsed.success) return { error: "Unknown slide." };
   const supabase = await createSessionClient();
-  const { data: old, error } = await supabase.from("hero_slides").delete().eq("id", parsed.data.id).select("desktop_image_url, mobile_image_url").maybeSingle();
+  const { data: old, error } = await supabase.from("hero_slides").delete().eq("id", parsed.data.id).select("desktop_image_url, desktop_image_url_1280, mobile_image_url, mobile_image_url_720").maybeSingle();
   if (error) return { error: dbErrorMessage(error, ERRORS, "Could not delete the slide.") };
-  await removeReplacedImages([old?.desktop_image_url, old?.mobile_image_url], []);
+  await removeReplacedImages([old?.desktop_image_url, old?.desktop_image_url_1280, old?.mobile_image_url, old?.mobile_image_url_720], []);
   refreshAfterSave(["hero"]);
   return { error: null, done: "Deleted." };
 }

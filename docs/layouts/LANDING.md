@@ -62,19 +62,23 @@ A full-width image carousel at the top. The images run edge to edge with **no wh
 - Arrows are hidden on touch devices. Dots stay.
 
 ### Size and images
-Two images per slide. Use `<picture>` so a phone only downloads the mobile image.
+Full screen, like a fashion lookbook (owner, Oct 24; reference bioxin.com): the image fills the screen edge to edge under the transparent navbar. Full-body photos are **never cropped at upload**; the admin sets a focal point per image and the shop keeps it in view.
 
-| Image | Ratio | Design size | Max size | Shown |
+| Image | Recommended source | Refused below | Files made at upload (WebP, ratio kept, never upscaled) | Shown |
 | --- | --- | --- | --- | --- |
-| Desktop | 32:15 | 1920 x 900 px | about 200 KB | 768 px and wider |
-| Mobile | 4:5 | 900 x 1125 px | about 100 KB | below 768 px |
+| Desktop | 1920 x 1080 px (16:9), landscape required | 1600 px wide | 1920 wide (about 250 KB) and 1280 wide | 768 px and wider |
+| Mobile | 1080 x 1920 px (9:16), portrait required | 900 px wide | 1080 wide (about 150 KB) and 720 wide | below 768 px |
 
-- The slide box uses `aspect-ratio` (4:5 below 768 px, 32:15 from 768 px) so there is no layout shift. On very tall desktop screens do not exceed 85% of the viewport height; the box stays full width (no side gaps) and the image is cropped with `object-fit: cover`. Slides uploaded at the old 1920 x 800 size still fill the box (cover crops them).
-- Designer rules: keep text and buttons inside the central 1400 px and below the top 130 px on desktop (1920 x 900 canvas); no important content at the far left and right edges; keep the top strip clean for the navbar.
-- First slide: `priority`, with a preload that matches the media query. Other slides lazy-load.
+- Between the minimum and the recommended width the image saves with a visible warning. Every message shows the detected size ("Got 1500 x 844 px; desktop needs at least 1600 px wide"); the wrong orientation says which slot to use. Sizes are read after EXIF orientation.
+- **Height:** below 768 px the slide is `100svh` (full screen on every phone; a 9:16 image on a taller phone is cropped at the sides around the focal point). From 768 px the slide is full width with `aspect-ratio: 16/9` and `max-height: 100svh`: on screens taller than 16:9 (laptops at 16:10, tablets at 4:3) the hero is exactly a 16:9 image and nothing is cropped; on wider screens (21:9) it fills the screen height and the focal point decides what is cropped top and bottom. No layout shift: the box size never depends on the image.
+- `object-fit: cover`, `object-position` from the focal point (X and Y in percent, 50/50 = centre), set separately for the desktop and mobile image. No gradient or overlay.
+- `<picture>`: a mobile `<source>` (`max-width: 767px`) and a desktop `<source>`, each with a `srcset` of its two widths and `sizes="100vw"`. Slides uploaded before Oct 24 have one file per image and use it alone.
+- Plain `<img>`: no `next/image` optimization or Vercel image transformation (CLAUDE.md rule 1).
+- First slide: `loading="eager"`, `fetchpriority="high"`, and a preload per media query with the same `srcset` and `sizes`. Other slides are lazy; the next slide is switched to eager after the page `load` event so autoplay never shows a blank frame.
+- Designer rules: keep the subject and any text away from the top strip (navbar) and from the edges that crop on other screen shapes; the admin preview shows the crop on a 16:10 laptop, 21:9 wide screen, 4:3 tablet and 9:19.5 phone.
 
 ### Data (per slide)
-`desktop image URL`, `mobile image URL`, `alt text`, `link URL` (optional, the whole slide is a link when set), `sort order`, `active` flag. Optional stretch (only if time allows): `start date` and `end date` so a sale banner switches itself on and off.
+`desktop image URL` (+ the 1280 wide URL), `mobile image URL` (+ the 720 wide URL), desktop and mobile `focal point` (X, Y: 0 to 100, default 50), `alt text`, `link URL` (optional, the whole slide is a link when set), `sort order`, `active` flag. Optional stretch (only if time allows): `start date` and `end date` so a sale banner switches itself on and off.
 Settings (one row each): `autoplay`, `interval seconds`, `navbar text` (dark or light, default dark: the colour of the transparent navbar over the hero, `NAVBAR.md` section 4).
 
 ### Empty state
@@ -127,7 +131,7 @@ Two instances of the same component: `<CategoryProductSection slug="men" title="
 
 ## 7. Performance and loading
 
-- Hero first image is the Largest Contentful Paint element. Keep it at or below 200 KB.
+- Hero first image is the Largest Contentful Paint element: about 150 KB on a phone (1080 wide), about 250 KB at 1920 wide (the 1280 file on smaller laptops).
 - Below-the-fold sections lazy-load images with correct `sizes` and a blur placeholder.
 - Client JavaScript on this page is limited to: hero carousel, category strip buttons, product card actions, and the navbar's client parts.
 - Loading states: sections are server-rendered and cached, so there are no skeletons. Product card actions load after the page and must not shift layout.
@@ -141,7 +145,7 @@ Two instances of the same component: `<CategoryProductSection slug="men" title="
 
 ## 9. Acceptance checks
 
-- [ ] Hero fills the screen width with no side gaps at 360, 768, 1280 and 1920 px.
+- [ ] Hero fills the screen width with no side gaps at 360, 768, 1280 and 1920 px; full height on phones; a 16:9 box on 16:10 and 4:3 screens; full height on 21:9.
 - [ ] Hero shows the mobile image on a phone and the desktop image on a laptop (check the network tab).
 - [ ] Autoplay on, off, paused on hover, stopped on hidden tab, stopped with reduced motion.
 - [ ] One slide: no arrows or dots. Zero slides: nothing renders and the page is not broken.

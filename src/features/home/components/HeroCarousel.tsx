@@ -3,19 +3,22 @@
 import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { HeroData } from "../types";
+import { HeroSlideImage } from "./HeroSlideImage";
 
 const DRAG_THRESHOLD_PX = 5;
 
 /**
  * Hero carousel: native scroll-snap (touch swipes natively), mouse drag, arrows on pointer
  * devices, dots, and optional autoplay that pauses on hover, touch, focus, hidden tab and the
- * pause button, and never runs with reduced motion (LANDING.md section 2).
+ * pause button, and never runs with reduced motion (LANDING.md section 2). Each slide is the full
+ * screen height (100svh) under the navbar; from 768 px capped at 16:9 (the height of a 16:9
+ * image at full width), so screens taller than 16:9 show the whole photo instead of cropping its sides.
  */
 export function HeroCarousel({ slides, autoplay, intervalSeconds }: Omit<HeroData, "navbarText">) {
   const scroller = useRef<HTMLDivElement>(null);
   const drag = useRef<{ x: number; left: number; moved: boolean } | null>(null);
   const [active, setActive] = useState(0);
-  const [loadedUpTo, setLoadedUpTo] = useState(1); // current + next slide load eagerly
+  const [loadedUpTo, setLoadedUpTo] = useState(0); // slides up to here load eagerly; the next one after page load
   const [playing, setPlaying] = useState(autoplay);
   const [held, setHeld] = useState(false); // hover, touch or focus
   const [hidden, setHidden] = useState(false);
@@ -30,6 +33,15 @@ export function HeroCarousel({ slides, autoplay, intervalSeconds }: Omit<HeroDat
     // scroll would flip the home navbar from transparent to solid.
     el.scrollTo({ left: target * el.clientWidth, top: 0, behavior: smooth && !reducedMotion ? "smooth" : "auto" });
   }, [slides.length, reducedMotion]);
+
+  useEffect(() => {
+    // Only slide 1 competes with the page for bandwidth; the next slide loads once the page has,
+    // so the first autoplay step or swipe never shows a blank frame.
+    const loadNext = () => setLoadedUpTo((n) => Math.max(n, 1));
+    if (document.readyState === "complete") loadNext();
+    else window.addEventListener("load", loadNext, { once: true });
+    return () => window.removeEventListener("load", loadNext);
+  }, []);
 
   useEffect(() => {
     const query = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -99,30 +111,14 @@ export function HeroCarousel({ slides, autoplay, intervalSeconds }: Omit<HeroDat
         onDragStart={(e) => e.preventDefault()}
       >
         {slides.map((slide, i) => {
-          const image = (
-            <picture>
-              <source media="(min-width: 768px)" srcSet={slide.desktopSrc} />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={slide.mobileSrc}
-                alt={slide.alt}
-                width={900}
-                height={1125}
-                loading={i <= loadedUpTo ? "eager" : "lazy"}
-                fetchPriority={i === 0 ? "high" : "low"}
-                decoding={i === 0 ? "sync" : "async"}
-                draggable={false}
-                className="size-full object-cover"
-              />
-            </picture>
-          );
+          const image = <HeroSlideImage slide={slide} priority={i === 0} eager={i > 0 && i <= loadedUpTo} />;
           return (
             <div
               key={slide.id}
               role="group"
               aria-roledescription="slide"
               aria-label={`${i + 1} of ${slides.length}`}
-              className="aspect-[4/5] w-full shrink-0 snap-start bg-bg-subtle md:aspect-[32/15] md:max-h-[85vh]"
+              className="h-svh w-full shrink-0 snap-start bg-bg-subtle md:aspect-video md:h-auto md:max-h-svh"
             >
               {slide.href ? <a href={slide.href} className="block size-full">{image}</a> : image}
             </div>

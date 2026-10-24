@@ -6,10 +6,13 @@ export const IMAGE_BUCKET = "product-images";
 /** Home content images (hero slides, home cards, brand logos), stored under content/<random>/. */
 export const CONTENT_FILES = ["hero-desktop", "hero-mobile", "card", "logo"] as const;
 export type ContentFile = (typeof CONTENT_FILES)[number];
-export type ImageFile = "400" | "800" | "1200" | "full" | ContentFile;
+/** The smaller hero widths for srcset, made in the same upload folder as hero-desktop / hero-mobile. */
+export const HERO_SMALL_FILES = { "hero-desktop": "hero-desktop-1280", "hero-mobile": "hero-mobile-720" } as const;
+export type HeroSmallFile = (typeof HERO_SMALL_FILES)[keyof typeof HERO_SMALL_FILES];
+export type ImageFile = "400" | "800" | "1200" | "full" | ContentFile | HeroSmallFile;
 
 // The paths the upload step creates (same pattern as private.product_image_path_ok).
-const PATH = /^(products\/[a-z0-9-]{8,64}\/(400|800|1200)|size-charts\/[a-z0-9-]{8,64}\/full|content\/[a-z0-9-]{8,64}\/(hero-desktop|hero-mobile|card|logo))\.webp$/;
+const PATH = /^(products\/[a-z0-9-]{8,64}\/(400|800|1200)|size-charts\/[a-z0-9-]{8,64}\/full|content\/[a-z0-9-]{8,64}\/(hero-desktop|hero-desktop-1280|hero-mobile|hero-mobile-720|card|logo))\.webp$/;
 
 /** Public URL prefix of the bucket for a Supabase project URL. */
 export function imageUrlPrefix(supabaseUrl: string): string {

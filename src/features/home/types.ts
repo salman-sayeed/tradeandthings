@@ -1,7 +1,14 @@
 export type HeroSlide = {
   id: string;
+  /** Largest file; also the fallback for slides uploaded before srcset (no small width) */
   desktopSrc: string;
   mobileSrc: string;
+  /** "small 1280w, large 1920w", or null on old slides */
+  desktopSrcSet: string | null;
+  mobileSrcSet: string | null;
+  /** CSS object-position from the admin's focal point, e.g. "50% 30%" */
+  desktopPosition: string;
+  mobilePosition: string;
   alt: string;
   href: string | null;
 };

@@ -1,7 +1,8 @@
 # admin/content
 Implements: docs/ADMIN.md 4.9, LANDING.md 2, 3, 5, CONTENT.md
 Routes: /admin/home (?tab=settings|cards|brands, ?edit=<id> / ?new=1 side panel), Settings tab /admin/settings?tab=content, edit at /admin/settings/content/[slug]; /admin/content redirects
-Components: HeroSettingsForm (Save bar), HeroSlideForm, HomeCardForm, BrandForm (server, side-panel forms that close after saving; images via ImageUploadField, kinds hero-desktop, hero-mobile, card, logo); lists are DataList with up/down in page.tsx
+Components: HeroSettingsForm (Save bar), HeroSlideForm, HomeCardForm, BrandForm (server, side-panel forms that close after saving; card and logo via ImageUploadField); lists are DataList with up/down in page.tsx
+Components: HeroImageField (client) one hero image: uncropped upload at two widths (products/image.ts prepareHeroImage, rules in products/hero-rules.ts), size warning, FocalPointPicker (client: drag the dot or type X/Y) and HeroCropPreview (laptop 16:10, wide 21:9, tablet 4:3, phone 9:19.5; same object-position as the shop, lib/focal-point.ts)
 Components: ContentPageForm (server) title, Markdown text, published, formatting help, Save bar; one page per edit route (config/content-pages.ts)
 Server: page-queries.ts -> getContentPages; page-actions.ts -> saveContentPage (upsert by slug, tag content)
 Server: queries.ts -> getHomeContent (brands with product counts); actions.ts -> moveHeroSlide/moveHomeCard/moveBrand (reorder.ts), saveHeroSettings, saveHeroSlide/deleteHeroSlide, saveHomeCard/deleteHomeCard, saveBrand/deleteBrand

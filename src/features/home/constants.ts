@@ -9,3 +9,7 @@ export const BRAND_MARQUEE_MIN = 5;
 export const HERO_DEFAULTS = { autoplay: true, intervalSeconds: 5, navbarText: "dark" } as const;
 export const NAVBAR_TEXT_OPTIONS = ["dark", "light"] as const;
 export const HERO_INTERVAL_RANGE = { min: 3, max: 10 } as const;
+/** Hero <picture> sources: the mobile image below 768 px (Tailwind md), full viewport width */
+export const HERO_MOBILE_MEDIA = "(max-width: 767px)";
+export const HERO_DESKTOP_MEDIA = "(min-width: 768px)";
+export const HERO_SIZES = "100vw";

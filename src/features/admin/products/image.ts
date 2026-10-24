@@ -1,7 +1,8 @@
 // Browser-side image preparation for the upload screen (docs/SPEC.md section 12,
 // docs/DESIGN-TOKENS.md section 5). No JSX; call only from client components.
 
-import type { ContentFile } from "./image-url";
+import { checkHeroSize, heroOutputSizes, type HeroKind } from "./hero-rules";
+import { HERO_SMALL_FILES } from "./image-url";
 
 export const PRODUCT_WIDTHS = [400, 800, 1200] as const;
 const RATIO = 5 / 4; // height / width (4:5 portrait)
@@ -42,7 +43,8 @@ async function decode(file: File): Promise<ImageBitmap> {
   if (!file.type.startsWith("image/")) throw new ImageError(`${file.name} is not an image.`);
   if (file.size > MAX_SOURCE_BYTES) throw new ImageError(`${file.name} is over 25 MB.`);
   try {
-    return await createImageBitmap(file);
+    // EXIF orientation applied, so the size checks see the photo the way it is shown.
+    return await createImageBitmap(file, { imageOrientation: "from-image" });
   } catch {
     throw new ImageError(`${file.name} could not be read.`);
   }
@@ -96,42 +98,74 @@ export async function prepareSizeChart(file: File): Promise<Blob> {
   }
 }
 
-type ContentSpec = { width: number; height: number | null; maxBytes: number; name: string };
+type ContentKind = "card" | "logo";
+type ContentSpec = { width: number; height: number; maxBytes: number };
 
-/** Home content images (DESIGN-TOKENS.md section 5). height null = keep the logo's own ratio. */
-export const CONTENT_SPECS: Record<ContentFile, ContentSpec> = {
-  "hero-desktop": { width: 1920, height: 900, maxBytes: 200 * 1024, name: "Desktop hero images" },
-  "hero-mobile": { width: 900, height: 1125, maxBytes: 100 * 1024, name: "Mobile hero images" },
-  card: { width: 600, height: 600, maxBytes: 40 * 1024, name: "Category card images" },
-  logo: { width: 300, height: 120, maxBytes: 10 * 1024, name: "Brand logos" },
+/** Home cards and brand logos (DESIGN-TOKENS.md section 5). Hero images: prepareHeroImage. */
+export const CONTENT_SPECS: Record<ContentKind, ContentSpec> = {
+  card: { width: 600, height: 600, maxBytes: 40 * 1024 },
+  logo: { width: 300, height: 120, maxBytes: 10 * 1024 },
 };
 
 /**
- * Hero slides and home cards: centre-cropped to their ratio at the design size; smaller sources
- * are refused, never upscaled. Logos keep their ratio and transparency, fitted into 300 x 120.
+ * Home cards: centre-cropped to 1:1 at 600 x 600; smaller sources are refused, never upscaled.
+ * Logos keep their ratio and transparency, fitted into 300 x 120.
  */
-export async function prepareContentImage(file: File, kind: ContentFile): Promise<Blob> {
+export async function prepareContentImage(file: File, kind: ContentKind): Promise<Blob> {
   const spec = CONTENT_SPECS[kind];
   const bitmap = await decode(file);
   try {
     let c: HTMLCanvasElement;
     if (kind === "logo") {
-      const scale = Math.min(1, spec.width / bitmap.width, spec.height! / bitmap.height);
+      const scale = Math.min(1, spec.width / bitmap.width, spec.height / bitmap.height);
       c = canvas(Math.max(1, Math.round(bitmap.width * scale)), Math.max(1, Math.round(bitmap.height * scale)));
       const ctx = c.getContext("2d")!;
       ctx.imageSmoothingQuality = "high";
       ctx.drawImage(bitmap, 0, 0, c.width, c.height);
     } else {
-      const ratio = spec.height! / spec.width;
-      const cropW = Math.min(bitmap.width, Math.floor(bitmap.height / ratio));
-      const cropH = Math.round(cropW * ratio);
-      if (cropW < spec.width) throw new ImageError(`${file.name} is too small: ${spec.name.toLowerCase()} need at least ${spec.width} x ${spec.height} px.`);
-      c = canvas(spec.width, spec.height!);
+      const side = Math.min(bitmap.width, bitmap.height);
+      if (side < spec.width) throw new ImageError(`Got ${bitmap.width} x ${bitmap.height} px; category card images need at least ${spec.width} x ${spec.height} px.`);
+      c = canvas(spec.width, spec.height);
       const ctx = c.getContext("2d")!;
       ctx.imageSmoothingQuality = "high";
-      ctx.drawImage(bitmap, Math.floor((bitmap.width - cropW) / 2), Math.floor((bitmap.height - cropH) / 2), cropW, cropH, 0, 0, c.width, c.height);
+      ctx.drawImage(bitmap, Math.floor((bitmap.width - side) / 2), Math.floor((bitmap.height - side) / 2), side, side, 0, 0, c.width, c.height);
     }
     return await encode(c, spec.maxBytes);
+  } finally {
+    bitmap.close();
+  }
+}
+
+export type PreparedHeroImage = {
+  /** Keyed by file name: hero-desktop + hero-desktop-1280, or hero-mobile + hero-mobile-720 */
+  blobs: Record<string, Blob>;
+  /** Source size after EXIF orientation */
+  width: number;
+  height: number;
+  warning: string | null;
+};
+
+/**
+ * Hero images keep their own ratio (no crop: full-body photos keep heads and feet) and are
+ * resized down, never up, to two widths (1920 + 1280 desktop, 1080 + 720 mobile). Wrong
+ * orientation and too-narrow sources are refused; below the recommended size saves with a warning.
+ */
+export async function prepareHeroImage(file: File, kind: HeroKind): Promise<PreparedHeroImage> {
+  const bitmap = await decode(file);
+  try {
+    const check = checkHeroSize(kind, bitmap.width, bitmap.height);
+    if (!check.ok) throw new ImageError(check.error);
+    const names = [kind, HERO_SMALL_FILES[kind]];
+    const blobs: Record<string, Blob> = {};
+    const sizes = heroOutputSizes(kind, bitmap.width, bitmap.height);
+    for (const [i, size] of sizes.entries()) {
+      const c = canvas(size.width, size.height);
+      const ctx = c.getContext("2d")!;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(bitmap, 0, 0, c.width, c.height);
+      blobs[names[i]!] = await encode(c, size.maxBytes);
+    }
+    return { blobs, width: bitmap.width, height: bitmap.height, warning: check.warning };
   } finally {
     bitmap.close();
   }
