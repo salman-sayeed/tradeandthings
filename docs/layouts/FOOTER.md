@@ -1,6 +1,6 @@
 # Footer
 
-Last updated: 2026-10-14. Read `CLAUDE.md`, `docs/SPEC.md` and `docs/DESIGN-TOKENS.md` first. Source: the owner's footer notes, updated for the decisions in the spec (Career and Support Center dropped, Cosmetics added to Shop By).
+Last updated: 2026-10-24. Read `CLAUDE.md`, `docs/SPEC.md` and `docs/DESIGN-TOKENS.md` first. Source: the owner's footer notes, updated for the decisions in the spec (Career and Support Center dropped, Cosmetics added to Shop By).
 
 ## 1. Component tree
 
@@ -8,7 +8,7 @@ Last updated: 2026-10-14. Read `CLAUDE.md`, `docs/SPEC.md` and `docs/DESIGN-TOKE
 features/layout/components/
   Footer.tsx                server, fully static
   footer/
-    FooterBrand.tsx         column 1: logo, description, contact lines, socials
+    FooterBrand.tsx         column 1: logo (components/ui/Logo), description, contact lines, socials
     FooterLinkColumn.tsx    columns 2 to 4: heading + list of links (props: title, links)
     SocialIcons.tsx         the 5 network icons from `react-icons/fa6` (FaFacebookF, FaInstagram, FaYoutube, FaXTwitter, FaTiktok; check exact names on install), imported by name so nothing extra ships. Inline SVG is an acceptable alternative. Other footer icons (pin, phone, mail) come from `lucide-react`
     FooterBottom.tsx        divider, copyright, credit
@@ -47,7 +47,7 @@ Four columns with unequal widths: **CSS grid `2fr 1fr 1fr 1fr`**, so about 40% /
 
 ### Column 1: brand
 Top to bottom:
-1. Company logo (links to `/`).
+1. Company logo with tagline, `public/brand/logo-tagline.png`, about 64 px tall (links to `/`). The footer background is light, so the dark file; `logo-tagline-light.png` is for a dark footer.
 2. Short description. Starting text: "Trade & Things is an e-commerce platform dedicated to providing quality and reliable lifestyle items to every home." (Final text from the owner goes in `config/site.ts`.)
 3. Location icon and address.
 4. Call icon and phone number (`tel:` link).

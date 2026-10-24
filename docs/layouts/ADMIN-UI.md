@@ -42,7 +42,7 @@ Calm, modern and dense enough for all-day work, in the spirit of current admin t
 ```
 
 ### 2.1 Sidebar (from 1024 px)
-- Logo (links to `/admin`), then the groups from `nav.ts`: **Sales** (Dashboard, Orders, Customers, Blocklist), **Catalog** (Products, Stock, Categories), **Store** (Home content, Settings), **System Admin** (Staff, Audit log; only for System Admins, as today). Delivery, Coupons, Payments and Content pages move into Settings (section 4).
+- Logo (`public/brand/logo.png`, about 32 px, links to `/admin`; also on `/admin/login`), then the groups from `nav.ts`: **Sales** (Dashboard, Orders, Customers, Blocklist), **Catalog** (Products, Stock, Categories), **Store** (Home content, Settings), **System Admin** (Staff, Audit log; only for System Admins, as today). Delivery, Coupons, Payments and Content pages move into Settings (section 4).
 - **Group heading:** not a link, not focusable. `text-xs`, bold, upper case, letter-spaced, `--color-accent-text` (the brand accent `#82cb27` is unreadable as text on white; owner confirmed Oct 22). Markup: `<p id="nav-sales">` plus `<ul aria-labelledby="nav-sales">`, inside `<nav aria-label="Admin">`. 24 px above each heading.
 - **Links:** indented 12 px under the heading, 40 px tall, `text-sm`, `--radius-md`, a 20 px lucide icon (`aria-hidden`) then the label. Hover: `--color-bg-subtle`.
 - **Current page** (`isCurrentLink`, unchanged): background `--color-neutral-subtle` (light grey), a 4 px `--color-accent-text` bar on the left edge (4.3:1 on that grey, above the 3:1 needed for a marker), label `font-semibold` and `aria-current="page"`.
