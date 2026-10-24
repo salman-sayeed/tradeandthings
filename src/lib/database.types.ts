@@ -303,14 +303,14 @@ isOneToOne: false
                   ]
                 },"hero_slides": {
                   Row: {
-                    "active": boolean,"alt": string,"created_at": string,"desktop_image_url": string,"ends_at": string | null,"id": number,"link_url": string | null,"mobile_image_url": string,"sort_order": number,"starts_at": string | null,"updated_at": string
+                    "active": boolean,"alt": string,"created_at": string,"desktop_focal_x": number,"desktop_focal_y": number,"desktop_image_url": string,"desktop_image_url_1280": string | null,"ends_at": string | null,"id": number,"link_url": string | null,"mobile_focal_x": number,"mobile_focal_y": number,"mobile_image_url": string,"mobile_image_url_720": string | null,"sort_order": number,"starts_at": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "active"?: boolean,"alt": string,"created_at"?: string,"desktop_image_url": string,"ends_at"?: string | null,"id"?: never,"link_url"?: string | null,"mobile_image_url": string,"sort_order"?: number,"starts_at"?: string | null,"updated_at"?: string
+                    "active"?: boolean,"alt": string,"created_at"?: string,"desktop_focal_x"?: number,"desktop_focal_y"?: number,"desktop_image_url": string,"desktop_image_url_1280"?: string | null,"ends_at"?: string | null,"id"?: never,"link_url"?: string | null,"mobile_focal_x"?: number,"mobile_focal_y"?: number,"mobile_image_url": string,"mobile_image_url_720"?: string | null,"sort_order"?: number,"starts_at"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "active"?: boolean,"alt"?: string,"created_at"?: string,"desktop_image_url"?: string,"ends_at"?: string | null,"id"?: never,"link_url"?: string | null,"mobile_image_url"?: string,"sort_order"?: number,"starts_at"?: string | null,"updated_at"?: string
+                    "active"?: boolean,"alt"?: string,"created_at"?: string,"desktop_focal_x"?: number,"desktop_focal_y"?: number,"desktop_image_url"?: string,"desktop_image_url_1280"?: string | null,"ends_at"?: string | null,"id"?: never,"link_url"?: string | null,"mobile_focal_x"?: number,"mobile_focal_y"?: number,"mobile_image_url"?: string,"mobile_image_url_720"?: string | null,"sort_order"?: number,"starts_at"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     
