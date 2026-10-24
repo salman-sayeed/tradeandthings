@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useEffect, useLayoutEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import type { NavbarText } from "@/features/home/types";
 
 type NavbarShellProps = {
@@ -32,13 +32,26 @@ export function NavbarShell({ heroText, children }: NavbarShellProps) {
     };
   }, []);
 
-  // The shell lives in the layout and survives navigation: re-measure on every route change,
-  // and again on the next frame, after the router has scrolled the new page to its place.
-  useLayoutEffect(() => {
+  // The shell lives in the layout and survives navigation, so `scrolled` from the last page would
+  // carry over. A new route starts at the top (no white flash on arrival at /); the effect below
+  // then measures for real (Back may restore a scrolled position).
+  const [lastPath, setLastPath] = useState(pathname);
+  if (lastPath !== pathname) {
+    setLastPath(pathname);
+    setScrolled(false);
+  }
+
+  // A passive effect runs after the router's layout-phase scroll to the new page; the next frame
+  // and a timeout catch a later scroll restore (rAF does not run in a background tab).
+  useEffect(() => {
     const measure = () => setScrolled(window.scrollY > 10);
     measure();
     const frame = requestAnimationFrame(measure);
-    return () => cancelAnimationFrame(frame);
+    const timer = setTimeout(measure, 100);
+    return () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(timer);
+    };
   }, [pathname]);
 
   const overHero = isHome && heroText !== null;
