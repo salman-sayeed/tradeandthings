@@ -7,7 +7,7 @@ import { z } from "zod";
 import { expireShopTags } from "@/lib/shop-cache";
 import { createSessionClient } from "@/lib/supabase/server";
 import { requireStaff } from "../../server/session";
-import { CONTENT_FILES, storagePathOf } from "../image-url";
+import { CONTENT_FILES, HERO_SMALL_FILES, storagePathOf } from "../image-url";
 import type { FormResult } from "../../components/useActionForm";
 import { firstIssue } from "../../form-fields";
 import { bulkProductsSchema, IMAGE_BUCKET, IMAGE_URL_PREFIX, productInputSchema, type ProductInput, type SaveResult } from "../schemas";
@@ -135,7 +135,9 @@ export type UploadKind = z.infer<typeof uploadKindSchema>;
 function uploadFiles(kind: UploadKind, folder: string) {
   if (kind === "product") return ["400", "800", "1200"].map((size) => ({ size, path: `products/${folder}/${size}.webp` }));
   if (kind === "size-chart") return [{ size: "full", path: `size-charts/${folder}/full.webp` }];
-  return [{ size: kind, path: `content/${folder}/${kind}.webp` }];
+  // Hero images: the full width plus a smaller one for srcset, in the same folder.
+  const names = kind === "hero-desktop" || kind === "hero-mobile" ? [kind, HERO_SMALL_FILES[kind]] : [kind];
+  return names.map((size) => ({ size, path: `content/${folder}/${size}.webp` }));
 }
 
 /**

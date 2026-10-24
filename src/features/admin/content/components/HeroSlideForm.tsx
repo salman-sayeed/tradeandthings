@@ -1,9 +1,10 @@
+import { FOCAL_CENTRE } from "@/lib/focal-point";
 import { ActionForm } from "../../components/ActionForm";
 import { inputClass, labelClass, primaryButtonClass } from "../../components/classes";
-import { ImageUploadField } from "../../components/ImageUploadField";
 import type { FormResult } from "../../components/useActionForm";
 import type { UploadKind, UploadTarget } from "../../products/server/actions";
 import type { HeroSlideRow } from "../server/queries";
+import { HeroImageField } from "./HeroImageField";
 
 type Action = (prev: FormResult, formData: FormData) => Promise<FormResult>;
 type Props = {
@@ -15,16 +16,20 @@ type Props = {
   afterSave: string;
 };
 
-/** One hero slide, or a new one: desktop and mobile image, alt text, link, order, shown. */
+/** One hero slide, or a new one: desktop and mobile image with focal points, alt text, link, order, shown. */
 export function HeroSlideForm({ slide, save, createUpload, nextSortOrder = 0, afterSave }: Props) {
   return (
     <ActionForm action={save} resetOnSave={!slide} afterSave={afterSave}>
       {slide ? <input type="hidden" name="id" value={slide.id} /> : null}
       <div className="grid gap-4">
-        <ImageUploadField name="desktopImageUrl" label="Desktop image (32:15)" kind="hero-desktop" required
-          defaultUrl={slide?.desktopImageUrl ?? null} createUpload={createUpload} />
-        <ImageUploadField name="mobileImageUrl" label="Mobile image (4:5)" kind="hero-mobile" required
-          defaultUrl={slide?.mobileImageUrl ?? null} createUpload={createUpload} />
+        <HeroImageField kind="hero-desktop" label="Desktop image (768 px and wider)"
+          names={{ url: "desktopImageUrl", smallUrl: "desktopImageUrl1280", x: "desktopFocalX", y: "desktopFocalY" }}
+          defaultUrl={slide?.desktopImageUrl ?? null} defaultSmallUrl={slide?.desktopImageUrl1280 ?? null}
+          defaultFocal={slide?.desktopFocal ?? FOCAL_CENTRE} createUpload={createUpload} />
+        <HeroImageField kind="hero-mobile" label="Mobile image (phones)"
+          names={{ url: "mobileImageUrl", smallUrl: "mobileImageUrl720", x: "mobileFocalX", y: "mobileFocalY" }}
+          defaultUrl={slide?.mobileImageUrl ?? null} defaultSmallUrl={slide?.mobileImageUrl720 ?? null}
+          defaultFocal={slide?.mobileFocal ?? FOCAL_CENTRE} createUpload={createUpload} />
         <label className={labelClass}>
           Alt text
           <input name="alt" required minLength={3} maxLength={150} defaultValue={slide?.alt} className={inputClass} />
