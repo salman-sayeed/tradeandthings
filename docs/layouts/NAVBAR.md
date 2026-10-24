@@ -115,10 +115,11 @@ Opens on hover (about 120 ms delay) and also on click or tap, closes on Esc or o
 - The navbar is fixed to the top. On the home page the hero starts at the top of the page, under the navbar. On other pages, add top padding equal to the navbar height.
 - Background change uses `--duration-base`. Reduced motion: no transition.
 - Both rows stay visible while scrolling (assumption 5).
-- The setting is one public settings row, `hero.navbar_text` (`dark` or `light`), saved with the hero settings in `/admin/home`. The navbar gets it as a prop from the cached hero query (tag `hero`); it never reads cookies or headers.
+- The setting is one public settings row, `hero.navbar_text` (`dark` or `light`), saved with the hero settings in `/admin/home`. The hero section (only when it has slides) renders it as a marker, `data-navbar-over="dark|light"` on its wrapper. The navbar never reads the pathname, cookies or headers for its look.
+- The look is CSS only (`.navbar` in `globals.css`): `body:has([data-navbar-over]) .navbar:not([data-scrolled])` is transparent, with light text when the marker says `light`; otherwise the solid bar. The header sets `data-scrolled` after about 10 px; it is never set on the server or at the top, so the prerendered HTML already has the right look and hydration changes nothing.
 - Text colour is set once on the header; everything inherits it (`currentColor`), focus outlines included. Panels with their own white background (category dropdown, More menu, search box, mobile search bar, mobile drawer) set dark text themselves.
-- The logo follows the navbar text colour: `logo.png` normally, `logo-light.png` when `header[data-navbar-text="light"]`. Both are in the HTML and CSS shows one (no client JavaScript).
-- The header lives in the layout and survives navigation, so it re-measures the scroll position on every route change (and on the next frame, after the router scrolls), on `pageshow` (back/forward cache) and on scroll. The hero carousel scrolls only its own strip, never the window. At the top of `/` the navbar is transparent from the first paint.
+- The logo follows the navbar text colour: `logo.png` normally, `logo-light.png` under the same condition as the light text (Tailwind variant `navbar-light`). Both are in the HTML and CSS shows one (no client JavaScript).
+- The header lives in the layout and survives navigation, so it re-measures the scroll position on every route change (in a layout effect, after the router scrolls and before paint, then again on the next frame), on `pageshow` (back/forward cache) and on scroll. The hero carousel scrolls only its own strip, never the window. At the top of `/` the navbar is transparent from the first paint.
 - The same applies to the mobile header (below 1024 px).
 - Designers keep the top strip of every hero image clean and choose dark or light navbar text per hero set (see tokens, section 5).
 

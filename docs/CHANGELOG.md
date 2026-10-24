@@ -2,6 +2,10 @@
 
 History only. **Do not read this to build anything**: the current decisions are in `docs/SPEC.md` and the layout files. Add a dated section here whenever a decision changes, in the same commit as the doc change. Newest first is not required; dates are in the headings.
 
+## 2026-10-24: navbar first paint over the hero
+- The home navbar arrived solid white on the live site: the pathname check in the layout was false at prerender, and hydration kept the solid classes until a scroll. The look no longer depends on the pathname or a prop.
+- The hero (with slides) renders `data-navbar-over="dark|light"`; CSS makes the header transparent until it has `data-scrolled`. The logo's light file uses the same condition (`navbar-light` variant), replacing `data-navbar-text`.
+
 ## 2026-10-24: full-screen hero for full-body photos
 
 | Topic | Before | Now |

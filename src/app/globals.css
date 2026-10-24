@@ -1,6 +1,9 @@
 @import "tailwindcss";
 @import "../styles/tokens.css";
 
+/* Navbar transparent over the home hero: the hero marks itself with data-navbar-over (NAVBAR.md section 4) */
+@custom-variant navbar-light (body:has([data-navbar-over="light"]) .navbar:not([data-scrolled]) &);
+
 /* Base styles only. Everything visual comes from the tokens in src/styles/tokens.css. */
 
 html {
@@ -38,6 +41,28 @@ select:disabled {
 :focus-visible {
   outline: 2px solid var(--color-text);
   outline-offset: 2px;
+}
+
+/* Fixed header (NAVBAR.md section 4). Solid white by default. Over a hero with slides (the
+   hero renders data-navbar-over) it is transparent until NavbarShell sets data-scrolled. CSS only,
+   so the prerendered HTML already has the right look on the first paint. */
+@layer components {
+  .navbar {
+    color: var(--color-text);
+    background: color-mix(in oklab, var(--color-bg) 95%, transparent);
+    box-shadow: var(--shadow-navbar);
+  }
+  body:has([data-navbar-over]) .navbar {
+    transition-property: color, background-color, box-shadow;
+    transition-duration: var(--duration-base);
+  }
+  body:has([data-navbar-over]) .navbar:not([data-scrolled]) {
+    background: transparent;
+    box-shadow: none;
+  }
+  body:has([data-navbar-over="light"]) .navbar:not([data-scrolled]) {
+    color: var(--color-on-dark);
+  }
 }
 
 /* Centered page container with the responsive gutter */
