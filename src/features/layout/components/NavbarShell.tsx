@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import type { NavbarText } from "@/features/home/types";
 
 type NavbarShellProps = {
@@ -17,15 +17,29 @@ type NavbarShellProps = {
  * Panels inside (dropdowns, search box, drawer) set their own dark text.
  */
 export function NavbarShell({ heroText, children }: NavbarShellProps) {
-  const isHome = usePathname() === "/";
+  const pathname = usePathname();
+  const isHome = pathname === "/";
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 10);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    const measure = () => setScrolled(window.scrollY > 10);
+    // pageshow: a back/forward-cache restore brings back old state without a scroll event.
+    window.addEventListener("scroll", measure, { passive: true });
+    window.addEventListener("pageshow", measure);
+    return () => {
+      window.removeEventListener("scroll", measure);
+      window.removeEventListener("pageshow", measure);
+    };
   }, []);
+
+  // The shell lives in the layout and survives navigation: re-measure on every route change,
+  // and again on the next frame, after the router has scrolled the new page to its place.
+  useLayoutEffect(() => {
+    const measure = () => setScrolled(window.scrollY > 10);
+    measure();
+    const frame = requestAnimationFrame(measure);
+    return () => cancelAnimationFrame(frame);
+  }, [pathname]);
 
   const overHero = isHome && heroText !== null;
   const transparent = overHero && !scrolled;
