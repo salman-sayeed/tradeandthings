@@ -20,6 +20,8 @@ export type OrderRow = {
   status: string;
   paymentStatus: string;
   channel: string;
+  /** false: the customer left the address empty; staff call them */
+  hasAddress: boolean;
 };
 
 export type Option = { code: string; label: string };
@@ -53,7 +55,8 @@ export type OrderDetail = {
   customerName: string;
   phone: string;
   email: string | null;
-  address: string;
+  /** null: the customer left it empty */
+  address: string | null;
   areaName: string;
   districtName: string;
   note: string | null;
@@ -85,7 +88,7 @@ export async function listOrders(query: OrderListQuery): Promise<{ rows: OrderRo
   const pending = query.status === "pending_confirmation";
   let request = supabase
     .from("orders")
-    .select("id, order_number, placed_at, customer_name, phone, total, payment_method, status, payment_status, channel", { count: "exact" })
+    .select("id, order_number, placed_at, customer_name, phone, total, payment_method, status, payment_status, channel, address", { count: "exact" })
     // The confirmation queue is worked oldest first; any other view shows the newest first.
     .order("placed_at", { ascending: pending })
     .range((query.page - 1) * PAGE_SIZE, query.page * PAGE_SIZE - 1);
@@ -125,6 +128,7 @@ export async function listOrders(query: OrderListQuery): Promise<{ rows: OrderRo
       status: o.status,
       paymentStatus: o.payment_status,
       channel: o.channel,
+      hasAddress: Boolean(o.address?.trim()),
     })),
   };
 }

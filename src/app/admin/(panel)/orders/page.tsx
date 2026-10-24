@@ -9,6 +9,7 @@ import { Pager } from "@/features/admin/components/Pager";
 import { Tabs } from "@/features/admin/components/Tabs";
 import { TimeAgo } from "@/features/admin/components/TimeAgo";
 import { Toolbar } from "@/features/admin/components/Toolbar";
+import { NoAddressBadge } from "@/features/admin/orders/components/NoAddressBadge";
 import { orderListQuerySchema } from "@/features/admin/orders/schemas";
 import { bulkOrderStatus } from "@/features/admin/orders/server/actions";
 import { countOrdersByStatus, getOrderOptions, listOrders, PAGE_SIZE, type OrderRow } from "@/features/admin/orders/server/queries";
@@ -83,7 +84,13 @@ export default async function AdminOrdersPage({ searchParams }: Props) {
           { tone: paymentTone(o.paymentStatus), label: `${label(options.methods, o.paymentMethod)}: ${paymentLabel(o.paymentStatus)}` },
         ]}
         columns={[
-          { key: "customer", label: "Customer", render: (o) => <span className="flex flex-col"><span>{o.customerName}</span><span className="text-xs text-text-muted">{o.phone}</span></span>, onCard: true },
+          { key: "customer", label: "Customer", render: (o) => (
+            <span className="flex flex-col items-start gap-0.5">
+              <span>{o.customerName}</span>
+              <span className="text-xs text-text-muted">{o.phone}</span>
+              {o.hasAddress ? null : <NoAddressBadge />}
+            </span>
+          ), onCard: true },
           { key: "total", label: "Total", render: (o) => formatPrice(o.total), align: "end", onCard: true },
           { key: "channel", label: "Channel", render: (o) => label(options.channels, o.channel), hideBelow: "lg" },
         ]}

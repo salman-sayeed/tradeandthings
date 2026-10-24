@@ -2,6 +2,14 @@
 
 History only. **Do not read this to build anything**: the current decisions are in `docs/SPEC.md` and the layout files. Add a dated section here whenever a decision changes, in the same commit as the doc change. Newest first is not required; dates are in the headings.
 
+## 2026-10-24: optional address, logo files, navbar text size
+
+| Topic | Before | Now |
+| --- | --- | --- |
+| Checkout address | Required, 10 to 250 characters | Optional (owner: staff call when it is missing), at most 1000 characters, stored as null when empty; district and area stay required. Admin list and detail show "No address, call the customer" (CHECKOUT.md 4, migration `..._optional_address`) |
+| Logo | Text until the files arrive | Image files in `public/brand`: navbar 40 px (32 px mobile and drawer), light file when the navbar text is light; footer with tagline 64 px; admin sidebar and login; Open Graph image uses the light file on a dark background (NAVBAR.md 3, 4, 9; FOOTER.md 3) |
+| Navbar text | Category links `--text-sm`, action labels `--text-xs` | One step bigger: `--text-base` and `--text-sm`; drawer rows `--text-lg` / `--text-base` (NAVBAR.md 3, 5) |
+
 ## 2026-10-22: admin UI, owner's answers
 
 | Topic | Before | Now |

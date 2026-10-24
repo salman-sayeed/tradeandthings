@@ -26,7 +26,9 @@ export function HeroCarousel({ slides, autoplay, intervalSeconds }: Omit<HeroDat
     const el = scroller.current;
     if (!el) return;
     const target = (index + slides.length) % slides.length; // loops both ways
-    el.scrollTo({ left: target * el.clientWidth, behavior: smooth && !reducedMotion ? "smooth" : "auto" });
+    // Scrolls the slide strip only, never the window (no scrollIntoView, no focus()): a window
+    // scroll would flip the home navbar from transparent to solid.
+    el.scrollTo({ left: target * el.clientWidth, top: 0, behavior: smooth && !reducedMotion ? "smooth" : "auto" });
   }, [slides.length, reducedMotion]);
 
   useEffect(() => {
@@ -62,7 +64,7 @@ export function HeroCarousel({ slides, autoplay, intervalSeconds }: Omit<HeroDat
     >
       <div
         ref={scroller}
-        className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto data-[dragging]:snap-none"
+        className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain data-[dragging]:snap-none"
         onScroll={(e) => {
           const el = e.currentTarget;
           const index = Math.round(el.scrollLeft / el.clientWidth);

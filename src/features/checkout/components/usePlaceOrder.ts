@@ -85,7 +85,7 @@ export function usePlaceOrder(o: Options) {
 
     if (result.ok) {
       const d = parsed.data;
-      saveDetails({ customerName: d.customerName, phone: d.phone, email: d.email ?? "", districtId: values.districtId, areaId: values.areaId, address: d.address });
+      saveDetails({ customerName: d.customerName, phone: d.phone, email: d.email ?? "", districtId: values.districtId, areaId: values.areaId, address: d.address ?? "" });
       rememberOrder(result.orderNumber, result.phone);
       markJustPlaced(result.orderNumber);
       if (!o.checkout.isBuyNow) removeMany(o.checkout.items.map((i) => i.variantId));

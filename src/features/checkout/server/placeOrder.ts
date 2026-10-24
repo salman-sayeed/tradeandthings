@@ -47,7 +47,7 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
       email: p.email ?? null,
       district_id: p.districtId,
       area_id: p.areaId,
-      address: p.address,
+      address: p.address ?? null,
       note: p.note ?? null,
       payment_method: p.paymentMethod,
       coupon_code: p.couponCode ?? null,

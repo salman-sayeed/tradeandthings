@@ -31,7 +31,7 @@ export type OrderView = {
   dueAmount: number;
   customerName: string;
   phoneMasked: string;
-  address: string;
+  address: string | null;
   districtName: string;
   areaName: string;
   note: string | null;

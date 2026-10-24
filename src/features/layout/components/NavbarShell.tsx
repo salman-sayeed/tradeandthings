@@ -17,15 +17,42 @@ type NavbarShellProps = {
  * Panels inside (dropdowns, search box, drawer) set their own dark text.
  */
 export function NavbarShell({ heroText, children }: NavbarShellProps) {
-  const isHome = usePathname() === "/";
+  const pathname = usePathname();
+  const isHome = pathname === "/";
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 10);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    const measure = () => setScrolled(window.scrollY > 10);
+    // pageshow: a back/forward-cache restore brings back old state without a scroll event.
+    window.addEventListener("scroll", measure, { passive: true });
+    window.addEventListener("pageshow", measure);
+    return () => {
+      window.removeEventListener("scroll", measure);
+      window.removeEventListener("pageshow", measure);
+    };
   }, []);
+
+  // The shell lives in the layout and survives navigation, so `scrolled` from the last page would
+  // carry over. A new route starts at the top (no white flash on arrival at /); the effect below
+  // then measures for real (Back may restore a scrolled position).
+  const [lastPath, setLastPath] = useState(pathname);
+  if (lastPath !== pathname) {
+    setLastPath(pathname);
+    setScrolled(false);
+  }
+
+  // A passive effect runs after the router's layout-phase scroll to the new page; the next frame
+  // and a timeout catch a later scroll restore (rAF does not run in a background tab).
+  useEffect(() => {
+    const measure = () => setScrolled(window.scrollY > 10);
+    measure();
+    const frame = requestAnimationFrame(measure);
+    const timer = setTimeout(measure, 100);
+    return () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(timer);
+    };
+  }, [pathname]);
 
   const overHero = isHome && heroText !== null;
   const transparent = overHero && !scrolled;

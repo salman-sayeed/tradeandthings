@@ -1,6 +1,6 @@
 import { Mail, MapPin, Phone } from "lucide-react";
+import { Logo } from "@/components/ui/Logo";
 import { siteConfig } from "@/config/site";
-import { Logo } from "../Logo";
 import { telHref } from "../../links";
 import { SocialIcons } from "./SocialIcons";
 
@@ -11,7 +11,7 @@ export function FooterBrand() {
   const { address, phone, email } = siteConfig.contact;
   return (
     <div className="flex flex-col gap-3">
-      <Logo />
+      <Logo size="footer" className="self-start" />
       <p className="text-sm text-text-muted">{siteConfig.description}</p>
       <address className="not-italic">
         <p className={line}><MapPin aria-hidden size={18} className="shrink-0" />{address}</p>

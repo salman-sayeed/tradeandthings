@@ -32,7 +32,7 @@ export function CategoryDropdown({ category }: { category: NavCategory }) {
       <div className="flex items-center">
         <Link
           href={category.href}
-          className="flex min-h-10 items-center px-3 text-sm font-medium"
+          className="flex min-h-10 items-center px-3 text-base font-medium"
           onClick={(event) => {
             // Touch: the first tap opens the panel instead of navigating.
             if (!open && window.matchMedia("(hover: none)").matches) {

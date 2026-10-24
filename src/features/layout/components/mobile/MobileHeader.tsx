@@ -3,9 +3,9 @@
 import { Menu, Search } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { Logo } from "@/components/ui/Logo";
 import type { NavCategory } from "../../types";
 import { CartButton } from "../CartButton";
-import { Logo } from "../Logo";
 import { MobileDrawer } from "./MobileDrawer";
 import { MobileSearchBar } from "./MobileSearchBar";
 
@@ -27,7 +27,7 @@ export function MobileHeader({ categories }: { categories: NavCategory[] }) {
         <button type="button" onClick={() => setMenuOpen(true)} aria-label="Menu" className="flex min-h-11 min-w-11 items-center justify-self-start">
           <Menu aria-hidden size={24} />
         </button>
-        <Logo className="justify-self-center" />
+        <Logo size="compact" followsNavbar priority className="justify-self-center" />
         <div className="flex items-center justify-self-end">
           <button
             type="button"

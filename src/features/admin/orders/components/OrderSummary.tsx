@@ -2,6 +2,7 @@ import { formatDateTime } from "@/lib/format-date";
 import { formatPrice } from "@/lib/format-price";
 import { cardClass } from "../../components/classes";
 import type { OrderDetail } from "../server/queries";
+import { NoAddressBadge } from "./NoAddressBadge";
 
 type Props = { order: OrderDetail };
 
@@ -37,7 +38,7 @@ export function OrderSummary({ order }: Props) {
         <p className="font-semibold">{order.customerName}</p>
         <p className="font-mono">{order.phone}</p>
         {order.email ? <p>{order.email}</p> : null}
-        <p>{order.address}</p>
+        {order.address ? <p className="break-words">{order.address}</p> : <p><NoAddressBadge /></p>}
         <p>{order.areaName}, {order.districtName}</p>
         {order.note ? <p className="rounded-sm bg-bg-subtle p-2">Customer note: {order.note}</p> : null}
         {order.courierName ? (

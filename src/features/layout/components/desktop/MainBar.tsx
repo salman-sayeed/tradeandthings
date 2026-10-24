@@ -1,6 +1,6 @@
 import { PackageSearch } from "lucide-react";
+import { Logo } from "@/components/ui/Logo";
 import { CartButton } from "../CartButton";
-import { Logo } from "../Logo";
 import { SearchForm } from "../SearchForm";
 import { ActionButton } from "./ActionButton";
 import { MoreMenu } from "./MoreMenu";
@@ -9,7 +9,7 @@ import { MoreMenu } from "./MoreMenu";
 export function MainBar() {
   return (
     <div className="container-page flex h-[72px] items-center gap-6">
-      <Logo />
+      <Logo size="header" followsNavbar priority />
       <SearchForm className="mx-auto w-full max-w-[560px] flex-1" />
       <div className="flex items-center gap-4">
         <ActionButton href="/track-order" label="Track Order" icon={<PackageSearch aria-hidden size={22} strokeWidth={1.75} />} />

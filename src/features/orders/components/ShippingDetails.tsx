@@ -11,7 +11,7 @@ export function ShippingDetails(o: ShippingDetailsProps) {
   const rows: [string, string][] = [
     ["Customer", o.customerName],
     ["Phone", o.phoneMasked],
-    ["Address", o.address],
+    ...(o.address ? ([["Address", o.address]] as [string, string][]) : []),
     ["District / Area", `${o.districtName}, ${o.areaName}`],
     ...(o.note ? ([["Order note", o.note]] as [string, string][]) : []),
     ["Payment method", o.paymentMethodLabel],

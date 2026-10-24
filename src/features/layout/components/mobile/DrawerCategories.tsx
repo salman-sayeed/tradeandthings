@@ -2,7 +2,7 @@ import { ChevronDown } from "lucide-react";
 import Link from "next/link";
 import type { NavCategory } from "../../types";
 
-const row = "flex min-h-11 items-center px-4 text-base";
+const row = "flex min-h-11 items-center px-4 text-lg";
 
 /** Home, then each top-level category. Ones with subcategories are a native accordion. */
 export function DrawerCategories({ categories }: { categories: NavCategory[] }) {
@@ -21,15 +21,15 @@ export function DrawerCategories({ categories }: { categories: NavCategory[] }) 
                   <ChevronDown aria-hidden size={18} className="group-open:rotate-180" />
                 </summary>
                 <ul className="pb-2 pl-4">
-                  <li><Link href={category.href} className={`${row} text-sm`}>All {category.name}</Link></li>
+                  <li><Link href={category.href} className={`${row} text-base`}>All {category.name}</Link></li>
                   {groupLinks(category).map((link) =>
                     "heading" in link ? (
-                      <li key={`h-${link.heading}`} className="px-4 pt-2 text-xs font-semibold text-text-muted">
+                      <li key={`h-${link.heading}`} className="px-4 pt-2 text-sm font-semibold text-text-muted">
                         {link.heading}
                       </li>
                     ) : (
                       <li key={link.href + link.name}>
-                        <Link href={link.href} className={`${row} text-sm`}>{link.name}</Link>
+                        <Link href={link.href} className={`${row} text-base`}>{link.name}</Link>
                       </li>
                     ),
                   )}
