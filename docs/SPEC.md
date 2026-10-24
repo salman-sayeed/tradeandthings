@@ -355,7 +355,7 @@ Not decided. Ask the owner or wait for the layout.
 - [ ] **Product data and photos** for launch: who enters them and how many are ready (due Oct 20; entered by Admins)
 - [ ] **Hero banners** from designers (sizes in `docs/DESIGN-TOKENS.md` section 5)
 - [x] **Real contact details:** address, phone, email, WhatsApp number, social links (set in `src/config/site.ts`, Oct 22)
-- [ ] **Logo files** (navbar, footer, favicon, Open Graph image)
+- [x] **Logo files** (navbar, footer, favicon, Open Graph image): in `public/brand` and `src/app` (icon, apple-icon, favicon), Oct 24
 - [ ] **Paid ad start date**
 - [ ] **Brevo setup** (about a week after launch, section 16): verify `tradeandthings.com` (DNS at Name.com) and get SMTP activated (`AUTH.md` section 10)
 - [ ] **Courier to integrate first** in phase 2
