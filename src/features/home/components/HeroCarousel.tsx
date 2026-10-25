@@ -67,8 +67,8 @@ export function HeroCarousel({ slides, autoplay, intervalSeconds }: Omit<HeroDat
   return (
     <div
       className="relative"
-      onPointerEnter={(e) => e.pointerType === "mouse" && setHeld(true)}
-      onPointerLeave={(e) => e.pointerType === "mouse" && setHeld(false)}
+      // onPointerEnter={(e) => e.pointerType === "mouse" && setHeld(true)}
+      // onPointerLeave={(e) => e.pointerType === "mouse" && setHeld(false)}  ===== > On mouse hover 
       onTouchStart={() => setHeld(true)}
       onTouchEnd={() => setHeld(false)}
       onFocus={() => setHeld(true)}
@@ -128,22 +128,22 @@ export function HeroCarousel({ slides, autoplay, intervalSeconds }: Omit<HeroDat
 
       {multiple ? (
         <>
-          <button type="button" onClick={() => goTo(active - 1)} aria-label="Previous slide" className="absolute left-[var(--gutter)] top-1/2 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full bg-bg/90 [@media(hover:hover)]:flex">
-            <ChevronLeft aria-hidden size={24} />
+          <button type="button" onClick={() => goTo(active - 1)} aria-label="Previous slide" className="absolute left-[var(--gutter)] top-1/2 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full bg-bg/50 [@media(hover:hover)]:flex">
+            <ChevronLeft aria-hidden size={24} color="#9c9c9c"/>
           </button>
-          <button type="button" onClick={() => goTo(active + 1)} aria-label="Next slide" className="absolute right-[var(--gutter)] top-1/2 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full bg-bg/90 [@media(hover:hover)]:flex">
-            <ChevronRight aria-hidden size={24} />
+          <button type="button" onClick={() => goTo(active + 1)} aria-label="Next slide" className="absolute right-[var(--gutter)] top-1/2 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full bg-bg/50 [@media(hover:hover)]:flex">
+            <ChevronRight aria-hidden size={24} color="#9c9c9c"/>
           </button>
           <div className="absolute inset-x-0 bottom-2 flex items-center justify-center">
             {slides.map((slide, i) => (
               <button key={slide.id} type="button" onClick={() => goTo(i)} aria-label={`Go to slide ${i + 1}`} aria-current={i === active} className="flex size-8 items-center justify-center">
-                <span className={`block size-2.5 rounded-full border border-text ${i === active ? "bg-text" : "bg-bg"}`} />
+                <span className={`block size-2.5 rounded-full ${i === active ? "bg-[#FFFFFF]/70" : "bg-[#E5E7EB]"}`} />
               </button>
             ))}
           </div>
           {autoplay && !reducedMotion ? (
-            <button type="button" onClick={() => setPlaying((p) => !p)} aria-label={playing ? "Pause slideshow" : "Play slideshow"} className="absolute bottom-2 right-[var(--gutter)] flex size-8 items-center justify-center rounded-full bg-bg/90">
-              {playing ? <Pause aria-hidden size={14} /> : <Play aria-hidden size={14} />}
+            <button type="button" onClick={() => setPlaying((p) => !p)} aria-label={playing ? "Pause slideshow" : "Play slideshow"} className="absolute bottom-2 right-[var(--gutter)] flex size-8 items-center justify-center rounded-full bg-bg/70 text-white backdrop-blur-sm">
+              {playing ? <Pause aria-hidden size={14} color="#9c9c9c" /> : <Play aria-hidden size={14} />}
             </button>
           ) : null}
         </>

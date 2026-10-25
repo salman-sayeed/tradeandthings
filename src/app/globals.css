@@ -38,17 +38,13 @@ select:disabled {
   cursor: not-allowed;
 }
 
-:focus-visible {
-  outline: 2px solid var(--color-text);
-  outline-offset: 2px;
-}
 
 /* Fixed header (NAVBAR.md section 4). Solid white by default. Over a hero with slides (the
    hero renders data-navbar-over) it is transparent until NavbarShell sets data-scrolled. CSS only,
    so the prerendered HTML already has the right look on the first paint. */
 @layer components {
   .navbar {
-    color: var(--color-text);
+    color: var(--color-navbar-text);
     background: color-mix(in oklab, var(--color-bg) 95%, transparent);
     box-shadow: var(--shadow-navbar);
   }
@@ -147,4 +143,40 @@ dialog::backdrop {
 @media (prefers-reduced-motion: reduce) {
   .panel-in[open], .skeleton { animation: none; }
   [class*="animate-[toast-in"] { animation: none; }
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-text);
+    outline-offset: 2px;
+  }
+}
+
+/* Navbar hover: accent underline under the label, grows from the center */
+@layer components {
+  .nav-underline {
+    position: relative;
+  }
+  .nav-underline::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -4px;
+    height: 2px;
+    border-radius: 9999px;
+    background: var(--color-accent);
+    transform: scaleX(0);
+    transition: transform var(--duration-base) var(--ease-standard);
+  }
+  .nav-hover:hover .nav-underline::after,
+  .nav-hover:focus-visible .nav-underline::after,
+  .nav-hover:has(:focus-visible) .nav-underline::after,
+  .nav-hover[aria-expanded="true"] .nav-underline::after,
+  .nav-hover:has([aria-expanded="true"]) .nav-underline::after {
+    transform: scaleX(1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .nav-underline::after { transition: none; }
+  }
 }
