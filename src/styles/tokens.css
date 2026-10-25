@@ -20,6 +20,7 @@
   --color-accent: #82cb27;         /* light green: primary buttons, highlights */
   --color-primary: #52b209;        /* green: hover/pressed, icons, focus accents */
   --color-text: #2b2c2e;           /* dark gray: body text, text on green */
+  --color-navbar-text: #000000;    /* navbar links, icons and logo text colour */
   --color-text-muted: #6c6d71;     /* light gray: secondary text, old prices */
 
   /* Added (DESIGN-TOKENS.md section 2) */
@@ -90,7 +91,7 @@
   --container-max: 1400px;
   --gutter: 16px;
   --grid-gap: 12px;
-  --section-gap: 40px;
+  --section-gap: 65px;
   --navbar-h: 56px;          /* fixed header height: pages pad their top by this */
 
   /* Admin panel layout (docs/layouts/ADMIN-UI.md 2.4) */
@@ -114,7 +115,7 @@
   :root {
     --gutter: 24px;
     --grid-gap: 20px;
-    --section-gap: 64px;
+    --section-gap: 88px;
   }
 }
 

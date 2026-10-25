@@ -15,13 +15,8 @@ type PriceFilterProps = {
 const STEP = 50;
 
 // Thumb styles for both engines; the track is drawn by the wrapper so two inputs can overlap.
-const RANGE =
-  "pointer-events-none absolute inset-x-0 top-1/2 h-0 w-full -translate-y-1/2 appearance-none bg-transparent " +
-  "[&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:size-6 [&::-webkit-slider-thumb]:appearance-none " +
-  "[&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-text " +
-  "[&::-webkit-slider-thumb]:bg-accent [&::-webkit-slider-thumb]:cursor-pointer " +
-  "[&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:size-6 [&::-moz-range-thumb]:rounded-full " +
-  "[&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-text [&::-moz-range-thumb]:bg-accent";
+const RANGE = "pointer-events-none absolute inset-x-0 top-1/2 h-0 w-full -translate-y-1/2 appearance-none bg-transparent [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:size-5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-primary [&::-webkit-slider-thumb]:cursor-pointer [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:size-5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-primary";
+
 
 /**
  * Two-handle slider plus min and max inputs (the inputs are the main control on phones).
@@ -59,7 +54,7 @@ export function PriceFilter({ bounds, min, max, onChange }: PriceFilterProps) {
       <div className="relative mx-3 my-4 h-6">
         <div className="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-border" />
         <div
-          className="absolute top-1/2 h-1 -translate-y-1/2 rounded-full bg-primary"
+          className="absolute top-1/2 h-1 -translate-y-1/2 rounded-full bg-accent"
           style={{ left: `${pct(lo)}%`, right: `${100 - pct(hi)}%` }}
         />
         <input
@@ -108,7 +103,7 @@ type PriceInputProps = { label: string; value: string; onChange: (v: string) => 
 
 function PriceInput({ label, value, onChange, onCommit }: PriceInputProps) {
   return (
-    <label className="flex min-w-0 flex-1 items-center rounded-md border border-border px-2 focus-within:border-text">
+    <label className="flex min-w-0 flex-1 items-center rounded-md border border-border px-2 transition-colors focus-within:border-accent focus-within:ring-1 focus-within:ring-inset focus-within:ring-accent">
       <span aria-hidden className="text-sm text-text-muted">৳</span>
       <span className="sr-only">{label}</span>
       <input
@@ -125,7 +120,7 @@ function PriceInput({ label, value, onChange, onCommit }: PriceInputProps) {
             onCommit();
           }
         }}
-        className="min-h-11 w-full min-w-0 bg-transparent px-1 text-base tabular-nums outline-none lg:text-sm"
+        className="min-h-11 w-full min-w-0 bg-transparent px-1 text-base tabular-nums outline-none! lg:text-sm"
       />
     </label>
   );

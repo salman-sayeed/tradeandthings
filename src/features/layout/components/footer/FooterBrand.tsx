@@ -15,10 +15,10 @@ export function FooterBrand() {
       <p className="text-sm text-text-muted">{siteConfig.description}</p>
       <address className="not-italic">
         <p className={line}><MapPin aria-hidden size={18} className="shrink-0" />{address}</p>
-        <a href={telHref} className={`${line} hover:text-accent-text hover:underline`}>
+        <a href={telHref} className={`${line} w-fit transition-colors hover:text-accent-text`}>
           <Phone aria-hidden size={18} className="shrink-0" />{phone}
         </a>
-        <a href={`mailto:${email}`} className={`${line} hover:text-accent-text hover:underline`}>
+        <a href={`mailto:${email}`} className={`${line} w-fit transition-colors hover:text-accent-text`}>
           <Mail aria-hidden size={18} className="shrink-0" />{email}
         </a>
       </address>

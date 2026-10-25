@@ -9,7 +9,7 @@ export function FooterLinkColumn({ title, links }: { title: string; links: NavLi
       <ul>
         {links.map((link) => (
           <li key={link.href}>
-            <Link href={link.href} className="flex min-h-11 items-center text-sm hover:text-accent-text hover:underline lg:min-h-9">
+            <Link href={link.href} className="inline-flex min-h-11 items-center text-sm transition-colors hover:text-accent-text lg:min-h-9">
               {link.name}
             </Link>
           </li>

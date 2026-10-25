@@ -31,7 +31,7 @@ export function SectionSearch({ categoryName, value, onSubmit, onClose, autoFocu
         onSubmit(q);
       }}
     >
-      <div className="flex items-center rounded-md border border-border bg-bg focus-within:border-text">
+      <div className="flex items-center rounded-md border border-border bg-bg transition-colors focus-within:border-accent focus-within:ring-1 focus-within:ring-inset focus-within:ring-accent">
         <input
           type="search"
           value={text}

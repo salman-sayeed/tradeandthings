@@ -21,7 +21,7 @@ export function MoreMenu() {
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen(!open)}
-        className="flex min-h-11 min-w-11 flex-col items-center justify-center gap-0.5 text-sm"
+        className="flex min-h-11 min-w-11 flex-col items-center justify-center gap-0.5 text-sm transition-colors duration-200 hover:text-accent-text focus-visible:text-accent-text aria-expanded:text-accent-text"
       >
         <EllipsisVertical aria-hidden size={22} strokeWidth={1.75} />
         <span>More</span>

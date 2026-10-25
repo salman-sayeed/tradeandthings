@@ -26,7 +26,7 @@ export function SortSelect({ value, onChange, compact = false }: SortSelectProps
         id={id}
         value={value}
         onChange={(e) => onChange(e.target.value as SortKey)}
-        className="min-h-11 min-w-0 rounded-md border border-border bg-bg px-2 text-sm hover:border-text"
+        className="min-h-11 min-w-0 rounded-md border border-border bg-bg px-2 text-sm outline-none transition-colors hover:border-accent focus:border-accent focus:ring-1 focus:ring-inset focus:ring-accent"
       >
         {OPTIONS.map((o) => (
           <option key={o.value} value={o.value}>

@@ -8,8 +8,8 @@ export function CategoryBar({ categories }: { categories: NavCategory[] }) {
     <div className="container-page relative">
       <ul className="flex h-10 items-center gap-2">
         <li>
-          <Link href="/" className="flex min-h-10 items-center px-3 text-base font-medium">
-            Home
+          <Link href="/" className="nav-hover flex min-h-10 items-center px-3 text-base font-medium">
+            <span className="nav-underline">Home</span>
           </Link>
         </li>
         {categories.map((category) =>
@@ -17,8 +17,8 @@ export function CategoryBar({ categories }: { categories: NavCategory[] }) {
             <CategoryDropdown key={category.slug} category={category} />
           ) : (
             <li key={category.slug}>
-              <Link href={category.href} className="flex min-h-10 items-center px-3 text-base font-medium">
-                {category.name}
+              <Link href={category.href} className="nav-hover flex min-h-10 items-center px-3 text-base font-medium">
+                <span className="nav-underline">{category.name}</span>
               </Link>
             </li>
           ),

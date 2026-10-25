@@ -28,7 +28,7 @@ export function CategoryDropdown({ category }: { category: NavCategory }) {
   }
 
   return (
-    <li ref={rootRef} {...hoverProps}>
+    <li ref={rootRef} className="nav-hover" {...hoverProps}>
       <div className="flex items-center">
         <Link
           href={category.href}
@@ -41,7 +41,7 @@ export function CategoryDropdown({ category }: { category: NavCategory }) {
             }
           }}
         >
-          {category.name}
+          <span className="nav-underline">{category.name}</span>
         </Link>
         <button
           ref={triggerRef}
@@ -75,7 +75,8 @@ export function CategoryDropdown({ category }: { category: NavCategory }) {
               {group.label ? <p className="mb-2 text-sm font-semibold">{group.label}</p> : null}
               <ul className={group.label ? "" : "columns-3 gap-x-12"}>
                 {group.links.map((link) => (
-                  <li key={link.href + link.name}>
+                  <li key={link.href + link.name} className="break-inside-avoid">
+                  {/* <li key={link.href + link.name} > */}
                     <Link href={link.href} className="flex min-h-9 items-center text-sm hover:text-accent-text">
                       {link.name}
                     </Link>
