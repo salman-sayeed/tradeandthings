@@ -98,7 +98,7 @@ Every group is collapsible (open by default), has its own **Clear** link that sh
 - A group with no options is not shown. An option with no products in the current category is not shown. No counts next to options at launch (assumption 6).
 
 ### 4.1 Stock
-Two checkboxes: **In stock**, **Out of stock**. None checked or both checked means all products. "In stock" means at least one variant has stock above zero. ("Upcoming" is dropped.)
+Two checkboxes: **In stock**, **Out of stock**. None checked or both checked means all products. "In stock" means at least one variant has stock above zero and the product is not upcoming. Upcoming products show on listings with their badge; there is no separate "Upcoming" filter option.
 
 ### 4.2 Price range
 - A two-handle slider **and** two number inputs (min, max). The inputs are the main control, because two-handle sliders are fiddly on phones.

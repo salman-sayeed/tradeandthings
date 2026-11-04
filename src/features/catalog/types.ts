@@ -17,8 +17,12 @@ export type ProductCardData = {
   /** Whole taka */
   price: number;
   oldPrice: number | null;
-  /** false when every variant has zero stock */
+  /** false when every variant has zero stock, and always false for an upcoming product */
   inStock: boolean;
+  /** Not orderable yet: "Upcoming" badge instead of the stock or discount label, photo not faded */
+  upcoming: boolean;
+  /** Upcoming only: "Price coming soon" instead of the price */
+  priceHidden: boolean;
   /** more than one variant: both buttons open the size popup */
   hasOptions: boolean;
   /** used when hasOptions is false */
@@ -102,7 +106,11 @@ export type ProductDetail = {
   productCode: string;
   price: number;
   oldPrice: number | null;
+  /** Always false for an upcoming product */
   inStock: boolean;
+  upcoming: boolean;
+  /** Upcoming only: "Price coming soon" instead of the price */
+  priceHidden: boolean;
   brand: string | null;
   images: GalleryImage[];
   variants: ProductVariant[];

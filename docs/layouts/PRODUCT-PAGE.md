@@ -150,6 +150,9 @@ Link: https://<domain>/product/polo-t-shirt-green
 ### Out of stock
 - A clear "Out of stock" notice replaces the quantity stepper. Add to cart and Buy now are **disabled**. WhatsApp and Call **stay enabled** so people can ask about restocks. The WhatsApp message then starts "Hello Trade & Things, is this item available again?" followed by the product, SKU and link.
 
+### Upcoming
+- No live stock call. The price shows as usual, or "Price coming soon" when hidden. Sizes are listed as plain text (no size boxes), then a green "Upcoming" label with "Not available to order yet. Ask us on WhatsApp to hear when it arrives." in place of the quantity stepper. Add to cart and Buy now are **disabled** (also in the sticky bar); WhatsApp and Call stay enabled. The WhatsApp message starts "Hello Trade & Things, when will this upcoming item be available?" followed by the product, SKU and link.
+
 ## 7. Live stock, price and loading
 
 The page is cached (ISR) and can be minutes old. When it loads, the client fetches the **live** variant stock and current price from `getVariantStock` (never cached) and updates the page.
@@ -183,7 +186,7 @@ Reviews are out of scope for the first launch.
 ## 11. SEO, structured data and analytics
 
 - **H1:** the product name. **Title:** `<name> | Trade & Things`. **Meta description:** the SEO field if set, otherwise the first 155 characters of the description, otherwise a sentence built from name, category and brand.
-- **Product JSON-LD:** name, up to 5 image URLs (1200 px), description (plain text, up to 500 characters), `sku` (the product code), `brand` if present, and one `Offer` with price, `priceCurrency: "BDT"`, `availability` (InStock or OutOfStock), `itemCondition: NewCondition` and the canonical URL. **BreadcrumbList JSON-LD** too.
+- **Product JSON-LD:** name, up to 5 image URLs (1200 px), description (plain text, up to 500 characters), `sku` (the product code), `brand` if present, and one `Offer` with price, `priceCurrency: "BDT"`, `availability` (InStock or OutOfStock; an upcoming product is OutOfStock, since it cannot be ordered), `itemCondition: NewCondition` and the canonical URL. An upcoming product with its price hidden has no `Offer`. **BreadcrumbList JSON-LD** too.
 - Canonical URL is `/product/<slug>`. Open Graph image is image 1.
 - **Removed products** (soft-deleted) render the route's `not-found.tsx`: "This product is no longer available" with links to the home page and the top-level categories. The status is 404. (Shoppers' database access hides removed products, so the former category cannot be looked up without a new database function.)
 - **Meta Pixel and GA events**, loaded after the page is interactive:
@@ -204,6 +207,7 @@ Reviews are out of scope for the first launch.
 | No size chart | Size chart button hidden |
 | One image | No thumbnails, no arrows, no dots |
 | Out of stock | See section 6 |
+| Upcoming | See section 6 |
 | Low stock | "Only N left" |
 | Removed product | Not found page (section 11) |
 | Live stock call failed | Cached data, checkout decides |

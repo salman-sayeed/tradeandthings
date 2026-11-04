@@ -15,13 +15,16 @@ type ProductCardProps = {
  * The name is a stretched link covering the card; the buttons sit above it.
  */
 export function ProductCard({ product, variant }: ProductCardProps) {
-  const { id, slug, name, image, hoverImage, price, oldPrice, inStock, hasOptions, defaultVariantId, defaultSku, priority } = product;
+  const { id, slug, name, image, hoverImage, price, oldPrice, inStock, upcoming, priceHidden, hasOptions, defaultVariantId, defaultSku, priority } = product;
   return (
     <article className="group relative flex h-full flex-col overflow-hidden rounded-md border border-border bg-bg [@media(hover:hover)]:hover:shadow-card-hover motion-safe:transition-shadow motion-safe:duration-[var(--duration-base)]">
       <div className="relative">
-        <CardImage image={image} hoverImage={hoverImage} variant={variant} priority={priority ?? false} faded={!inStock} />
+        <CardImage image={image} hoverImage={hoverImage} variant={variant} priority={priority ?? false} faded={!inStock && !upcoming} />
         <div className="absolute left-2 top-2">
-          {inStock ? (
+          {upcoming ? (
+            // Dark text on green: white on green fails contrast. Not faded: shoppers should see what is coming.
+            <span className="rounded-sm bg-accent px-2 py-0.5 text-xs font-semibold text-on-accent">Upcoming</span>
+          ) : inStock ? (
             <DiscountBadge price={price} oldPrice={oldPrice} />
           ) : (
             <span className="rounded-sm bg-text-muted px-2 py-0.5 text-xs font-semibold text-on-dark">Out of stock</span>
@@ -29,7 +32,11 @@ export function ProductCard({ product, variant }: ProductCardProps) {
         </div>
       </div>
       <div className="flex flex-1 flex-col gap-1 p-2 md:p-3">
-        <Price price={price} oldPrice={oldPrice} />
+        {priceHidden ? (
+          <p className="text-sm font-semibold leading-7 text-text-muted">Price coming soon</p>
+        ) : (
+          <Price price={price} oldPrice={oldPrice} />
+        )}
         <h3 className="line-clamp-2 min-h-10 text-sm">
           <Link href={`/product/${slug}`} className="after:absolute after:inset-0">
             {name}

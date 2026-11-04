@@ -31,6 +31,8 @@ export function ProductPage({ product, related }: ProductPageProps) {
               price={product.price}
               oldPrice={product.oldPrice}
               inStock={product.inStock}
+              upcoming={product.upcoming}
+              priceHidden={product.priceHidden}
               variants={product.variants}
               hasSizes={product.hasSizes}
               sizeChartUrl={product.hasSizes ? product.sizeChartUrl : null}
@@ -50,6 +52,7 @@ export function ProductPage({ product, related }: ProductPageProps) {
         brand={product.brand}
         price={product.price}
         inStock={product.inStock}
+        priceHidden={product.priceHidden}
         url={url}
       />
     </div>

@@ -83,6 +83,7 @@ function applyFilters(query: ProductsQuery, params: ListingParams, narrowed: Nar
   if (narrowed.productIds) q = q.in("id", narrowed.productIds);
   const stock = effectiveStock(params.stock);
   if (stock) q = q.eq("in_stock", stock === "in");
+  if (stock === "in") q = q.eq("upcoming", false); // upcoming cannot be bought
   if (params.min !== null) q = q.gte("price", params.min);
   if (params.max !== null) q = q.lte("price", params.max);
   const pattern = params.q ? searchPattern(params.q) : null;

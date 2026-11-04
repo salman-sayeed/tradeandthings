@@ -104,8 +104,8 @@ Built from orders (`customers` table), not accounts. List and search by phone or
 Blocked phones and IPs with reason, who added them and when. Add or remove an entry.
 
 ### 4.6 Products (`/admin/products`)
-The product manager until the ERP exists (`SPEC.md` section 11). List with search by name or SKU, category filter, active or removed, low stock.
-- Fields: category, subcategory, style (new or existing), colour, name, price, old price, brand, description, specifications, size set, sizes with opening stock, filter options of the subcategory, 1 to 5 images, optional size chart override, SEO title and description.
+The product manager until the ERP exists (`SPEC.md` section 11). List with search by name or SKU, category filter, active or removed, low stock, upcoming. An upcoming product shows an orange **Upcoming** badge in place of its stock badge.
+- Fields: category, subcategory, style (new or existing), colour, name, price, old price, **Upcoming** (with **Show the price in the shop**, `SPEC.md` section 7), brand, description, specifications, size set, sizes with opening stock, filter options of the subcategory, 1 to 5 images, optional size chart override, SEO title and description.
 - Shows the SKUs it will create before saving.
 - Images: resized and converted to WebP in the browser, three sizes, blur placeholder, uploaded with a signed URL (`SPEC.md` section 12). Drag to reorder (image 1 is the main image, image 2 the hover image) or the arrow buttons on a phone. Sources are centre-cropped to 4:5 and must be at least 1200 x 1500 px. Bucket `product-images`: public read, WebP only, 256 KB per file; only an Admin with 2FA uploads or deletes. A product only accepts image and size chart URLs from this bucket, never another host. Upload works in Chrome, Edge and Firefox.
 - Saving is one database call (`admin_save_product`): product, variants, images, filters and opening stock together or not at all. Opening stock is a `stock_in` with a consignment. On an existing product, category, style, colour and size set are locked; sizes can be added or switched off, and stock changes on the stock screen.

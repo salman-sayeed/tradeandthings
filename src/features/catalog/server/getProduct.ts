@@ -21,7 +21,7 @@ export const getProduct = cachedQuery(
     const { data: row, error } = await createPublicClient()
       .from("products")
       .select(
-        "id, slug, name, product_code, price, old_price, in_stock, description, specs, size_chart_url, seo_title, seo_description, category_id, brands(name), variants(id, size_label, sku, sort_order), product_images(position, url_400, url_800, url_1200, blur_data_url, alt)",
+        "id, slug, name, product_code, price, old_price, in_stock, upcoming, show_price, description, specs, size_chart_url, seo_title, seo_description, category_id, brands(name), variants(id, size_label, sku, sort_order), product_images(position, url_400, url_800, url_1200, blur_data_url, alt)",
       )
       .eq("slug", slug)
       .maybeSingle();
@@ -57,7 +57,9 @@ export const getProduct = cachedQuery(
         productCode: row.product_code,
         price: row.price,
         oldPrice: row.old_price,
-        inStock: row.in_stock,
+        inStock: row.in_stock && !row.upcoming,
+        upcoming: row.upcoming,
+        priceHidden: row.upcoming && !row.show_price,
         brand: row.brands?.name ?? null,
         images: [...row.product_images]
           .sort((a, b) => a.position - b.position)

@@ -16,6 +16,7 @@ export type ProductRow = {
   categoryName: string;
   price: number;
   inStock: boolean;
+  upcoming: boolean;
   /** Active sizes at or below the low-stock setting (still selling, but few left) */
   lowSizes: number;
   removed: boolean;
@@ -52,6 +53,8 @@ export type ProductForEdit = {
   name: string;
   price: number;
   oldPrice: number | null;
+  upcoming: boolean;
+  showPrice: boolean;
   description: string;
   specs: { label: string; value: string }[];
   sizeChartUrl: string | null;
@@ -78,7 +81,7 @@ export async function listProducts(query: ListQuery): Promise<{ rows: ProductRow
   let request = supabase
     .from("products")
     .select(
-      "id, slug, name, product_code, price, in_stock, deleted_at, categories(name), variants(size_label, sort_order, stock_qty, active), product_images(url_400, position)",
+      "id, slug, name, product_code, price, in_stock, upcoming, deleted_at, categories(name), variants(size_label, sort_order, stock_qty, active), product_images(url_400, position)",
       { count: "exact" },
     );
   const sort = SORTS[query.sort];
@@ -89,6 +92,7 @@ export async function listProducts(query: ListQuery): Promise<{ rows: ProductRow
 
   const threshold = await lowStockThreshold();
   if (query.stock === "out") request = request.eq("in_stock", false);
+  if (query.stock === "upcoming") request = request.eq("upcoming", true);
   if (query.stock === "low") {
     // Products still in stock with at least one active size at or below the setting.
     const { data: low } = await supabase.from("variants").select("product_id").eq("active", true).lte("stock_qty", threshold).gt("stock_qty", 0).limit(1000);
@@ -123,6 +127,7 @@ export async function listProducts(query: ListQuery): Promise<{ rows: ProductRow
       categoryName: p.categories?.name ?? "",
       price: p.price,
       inStock: p.in_stock,
+      upcoming: p.upcoming,
       lowSizes: p.variants.filter((v) => v.active && v.stock_qty > 0 && v.stock_qty <= threshold).length,
       removed: p.deleted_at !== null,
       thumbUrl: p.product_images.sort((a, b) => a.position - b.position)[0]?.url_400 ?? null,
@@ -211,6 +216,8 @@ export async function getProduct(id: number): Promise<ProductForEdit | null> {
     name: p.name,
     price: p.price,
     oldPrice: p.old_price,
+    upcoming: p.upcoming,
+    showPrice: p.show_price,
     description: p.description ?? "",
     specs: Array.isArray(p.specs) ? (p.specs as { label: string; value: string }[]) : [],
     sizeChartUrl: p.size_chart_url,
