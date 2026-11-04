@@ -31,7 +31,7 @@ test("admin project redirects every non-admin path to /admin", () => {
   // Next.js matches `source` with path-to-regexp; the parameter's pattern is a plain RegExp.
   const pattern = new RegExp(`^/${ADMIN_REDIRECT_SOURCE.slice("/:path(".length, -1)}$`);
   for (const p of ["/men", "/product/a-shirt", "/checkout", "/api/cart", "/robots.txt", "/administrator"]) assert.ok(pattern.test(p), p);
-  for (const p of ["/admin", "/admin/orders", "/api/cron/expire-unpaid", "/api/health", "/_next/static/x.js", "/admin-sw.js", "/admin.webmanifest", "/favicon.ico"]) {
+  for (const p of ["/admin", "/admin/orders", "/api/cron/expire-unpaid", "/api/health", "/_next/static/x.js", "/admin-sw.js", "/admin.webmanifest", "/favicon.ico", "/brand/logo.png"]) {
     assert.ok(!pattern.test(p), p);
   }
 });

@@ -12,7 +12,7 @@ export function appMode(value = process.env.APP_MODE): AppMode {
 /** Paths that belong to the admin project. The shop answers 404 for them. */
 export const ADMIN_PATHS = ["/admin", "/api/cron", "/admin-sw.js", "/admin.webmanifest"];
 /** Served by both projects. */
-export const SHARED_PATHS = ["/api/health", "/_next", "/favicon.ico"];
+export const SHARED_PATHS = ["/api/health", "/_next", "/favicon.ico", "/brand"];
 
 const under = (pathname: string, prefix: string) => pathname === prefix || pathname.startsWith(`${prefix}/`);
 export const isAdminPath = (pathname: string) => ADMIN_PATHS.some((p) => under(pathname, p));
