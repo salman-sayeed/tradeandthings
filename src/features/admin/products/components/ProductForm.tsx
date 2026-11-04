@@ -68,6 +68,7 @@ function ProductFormBody({ options, product, save, createUpload, initialTab, onD
   const [details, setDetails] = useState<Details>({
     name: product?.name ?? "", price: product ? String(product.price) : "", oldPrice: product?.oldPrice ? String(product.oldPrice) : "",
     brandId: product?.brandId ? String(product.brandId) : "", description: product?.description ?? "",
+    upcoming: product?.upcoming ?? false, showPrice: product?.showPrice ?? true,
   });
   const [specs, setSpecs] = useState<Spec[]>(product?.specs ?? []);
   const [filterIds, setFilterIds] = useState<number[]>(product?.filterOptionIds ?? []);
@@ -125,6 +126,8 @@ function ProductFormBody({ options, product, save, createUpload, initialTab, onD
       name: details.name,
       price: toInt(details.price) ?? 0,
       oldPrice: toInt(details.oldPrice),
+      upcoming: details.upcoming,
+      showPrice: details.showPrice,
       description: details.description,
       specs: specs.filter((s) => s.label.trim() || s.value.trim()),
       sizeChartUrl,

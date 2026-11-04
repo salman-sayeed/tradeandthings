@@ -2,7 +2,7 @@ import type { ProductCardData } from "../types.ts";
 
 /** Columns for a product card. RLS returns only active variants of active products. */
 export const PRODUCT_CARD_SELECT =
-  "id, slug, name, price, old_price, in_stock, variants(id, sku, sort_order), product_images(position, url_400, url_800, url_1200, blur_data_url, alt)";
+  "id, slug, name, price, old_price, in_stock, upcoming, show_price, variants(id, sku, sort_order), product_images(position, url_400, url_800, url_1200, blur_data_url, alt)";
 
 export type ProductCardRow = {
   id: number;
@@ -11,6 +11,8 @@ export type ProductCardRow = {
   price: number;
   old_price: number | null;
   in_stock: boolean;
+  upcoming: boolean;
+  show_price: boolean;
   variants: { id: number; sku: string; sort_order: number }[];
   product_images: {
     position: number;
@@ -43,7 +45,9 @@ export function toProductCardData(row: ProductCardRow): ProductCardData | null {
     hoverImage: second ? { src800: second.url_800, alt: second.alt } : undefined,
     price: row.price,
     oldPrice: row.old_price,
-    inStock: row.in_stock,
+    inStock: row.in_stock && !row.upcoming,
+    upcoming: row.upcoming,
+    priceHidden: row.upcoming && !row.show_price,
     hasOptions: variants.length > 1,
     defaultVariantId: String(first.id),
     defaultSku: first.sku,

@@ -9,6 +9,8 @@ export type ProductJsonLdInput = {
   brand: string | null;
   price: number;
   inStock: boolean;
+  /** Upcoming with the price hidden: no Offer at all (an upcoming product is never in stock) */
+  priceHidden?: boolean;
   url: string;
 };
 
@@ -23,13 +25,17 @@ export function buildProductJsonLd(p: ProductJsonLdInput) {
     ...(description ? { description } : {}),
     sku: p.productCode,
     ...(p.brand ? { brand: { "@type": "Brand", name: p.brand } } : {}),
-    offers: {
-      "@type": "Offer",
-      price: p.price,
-      priceCurrency: "BDT",
-      availability: p.inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
-      itemCondition: "https://schema.org/NewCondition",
-      url: p.url,
-    },
+    ...(p.priceHidden
+      ? {}
+      : {
+          offers: {
+            "@type": "Offer",
+            price: p.price,
+            priceCurrency: "BDT",
+            availability: p.inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+            itemCondition: "https://schema.org/NewCondition",
+            url: p.url,
+          },
+        }),
   };
 }

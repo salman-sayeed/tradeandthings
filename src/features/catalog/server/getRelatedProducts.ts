@@ -25,6 +25,7 @@ export const getRelatedProducts = cachedQuery(
         .select(PRODUCT_CARD_SELECT)
         .in("category_id", categoryIds)
         .eq("in_stock", true)
+        .eq("upcoming", false)
         .not("id", "in", `(${exclude.join(",")})`)
         .order("units_sold", { ascending: false })
         .order("created_at", { ascending: false })

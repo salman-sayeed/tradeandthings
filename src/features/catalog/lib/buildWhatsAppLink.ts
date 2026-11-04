@@ -14,6 +14,8 @@ export type WhatsAppOrder = {
   url: string;
   /** false: "is this item available again?" with product, SKU and link only */
   available: boolean;
+  /** Upcoming product (not available): asks when it arrives instead of "available again" */
+  upcoming?: boolean;
 };
 
 /** Click-to-chat link with the order prefilled (PRODUCT-PAGE.md section 6). Real line breaks, no padding. */
@@ -29,7 +31,9 @@ export function buildWhatsAppLink(order: WhatsAppOrder): string {
         `Link: ${order.url}`,
       ]
     : [
-        `Hello ${order.shopName}, is this item available again?`,
+        order.upcoming
+          ? `Hello ${order.shopName}, when will this upcoming item be available?`
+          : `Hello ${order.shopName}, is this item available again?`,
         `Product: ${order.productName}`,
         `SKU: ${order.sku}`,
         `Link: ${order.url}`,

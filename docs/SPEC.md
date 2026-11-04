@@ -166,6 +166,7 @@ A product belongs to **exactly one category**. Two levels only. Order below is t
 - **Size chart:** one image per subcategory, with an optional override on a single product.
 - **Price** lives on the product. Each variant has an optional price override, empty for now. Mostly one price per product, but sizes may differ in future.
 - **Old price (compare-at)** is optional. The discount percentage is always calculated, never typed.
+- **Upcoming (decided Nov 4):** a product can be marked `upcoming`. The shop shows it with an "Upcoming" badge and a full-brightness photo, but it can never be ordered: no cart or Buy now buttons, live stock reads zero, and `quote_order` treats it as unavailable, so `place_order` refuses it even with stock or from an old cart. The price is still required (the expected price); with `show_price` off the shop shows "Price coming soon" instead. Hiding is display only: the price column stays publicly readable like every price. Unticking Upcoming makes it a normal product.
 - **SKU:** every variant has a unique SKU in the format defined in `docs/SKU.md` (category, subcategory, style number, colour, size). The database enforces the format and uniqueness. The ERP creates items; the website only reads them.
 - **Order items copy** product name, SKU and price at the time of purchase.
 - **Options popup:** clicking Buy Now or Add to Cart on a product with more than one variant opens the size selector. A product with one variant goes straight through. See `docs/layouts/PRODUCT-CARD.md`.
@@ -308,7 +309,7 @@ Colors, font, spacing and image sizes are in `docs/DESIGN-TOKENS.md`. In short:
 - **Brevo comes about a week after launch (decided Oct 21).** Until then no email is sent: staff accounts are created in the Supabase dashboard (create user with a password, then `private.make_staff`), and the admin's invite and reset buttons are not used. Steps: `docs/DEPLOY.md`, "When Brevo is ready".
 - Nodemailer sends order confirmations to customers who gave an email.
 
-**Out of scope for launch:** SMS OTP or notifications, payment gateway APIs, courier APIs, analytics dashboard, reviews, wishlist, search suggestions while typing, counts next to filter options, an "upcoming" product status, pack-size options (ml, kg), an "Other colours" row on the product page, an admin "Create order" screen (WhatsApp and phone orders are manual until the ERP), a separate staging database, a Mod role. Anything here needs a new decision before it is added.
+**Out of scope for launch:** SMS OTP or notifications, payment gateway APIs, courier APIs, analytics dashboard, reviews, wishlist, search suggestions while typing, counts next to filter options, pack-size options (ml, kg), an "Other colours" row on the product page, an admin "Create order" screen (WhatsApp and phone orders are manual until the ERP), a separate staging database, a Mod role. Anything here needs a new decision before it is added.
 
 ## 17. Phases and timeline
 

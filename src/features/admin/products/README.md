@@ -8,5 +8,6 @@ Other: image-url.ts -> only URLs in our own bucket are accepted (Zod; admin_save
 Cache tags: saves and remove/restore expire `products`
 Gotchas: the database builds SKUs, slug (the name; the product code is added only if taken) and style number on save; the preview's style number can move up if another admin saves a new style first.
 Gotchas: category, style, colour and size set are locked after creation (database trigger). Existing stock changes on the stock screen, not here.
+Gotchas: Upcoming and "Show the price in the shop" live on the Details tab; the list shows an Upcoming badge and has ?stock=upcoming.
 Gotchas: seed products use placehold.co images, which the form refuses; re-upload their images to edit them.
 Gotchas: images go to Storage before the product is saved; files of an abandoned form stay in the bucket (no cleanup job yet).

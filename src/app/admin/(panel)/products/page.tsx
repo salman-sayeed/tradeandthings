@@ -44,7 +44,8 @@ export default async function AdminProductsPage({ searchParams }: Props) {
     : { label: "Restore to shop", icon: RotateCcw, action: setProductsRemoved, fields: { ids: p.id, op } };
   const badges = (p: ProductRow): StatusBadgeProps[] => [
     p.removed ? { label: "Removed" } : { tone: "success", label: "Live" },
-    !p.inStock ? { tone: "danger", label: "Out of stock" } : p.lowSizes ? { tone: "warning", label: `Low: ${p.lowSizes} size${p.lowSizes === 1 ? "" : "s"}` } : { tone: "success", label: "In stock" },
+    p.upcoming ? { tone: "warning", label: "Upcoming" }
+      : !p.inStock ? { tone: "danger", label: "Out of stock" } : p.lowSizes ? { tone: "warning", label: `Low: ${p.lowSizes} size${p.lowSizes === 1 ? "" : "s"}` } : { tone: "success", label: "In stock" },
   ];
 
   return (
@@ -58,7 +59,7 @@ export default async function AdminProductsPage({ searchParams }: Props) {
           { name: "status", label: "Status", value: current.status!, options: [
             { value: "", label: "Live" }, { value: "removed", label: "Removed" }, { value: "all", label: "Live and removed" }] },
           { name: "stock", label: "Stock", value: query.stock, options: [
-            { value: "", label: "Any stock" }, { value: "out", label: "Out of stock" }, { value: "low", label: "Low stock" }] },
+            { value: "", label: "Any stock" }, { value: "out", label: "Out of stock" }, { value: "low", label: "Low stock" }, { value: "upcoming", label: "Upcoming" }] },
         ]}
         sort={{ name: "sort", label: "Sort", value: current.sort!, options: [
           { value: "", label: "Newest first" }, { value: "name", label: "Name A–Z" }, { value: "price", label: "Price, low to high" }, { value: "price-desc", label: "Price, high to low" }] }}

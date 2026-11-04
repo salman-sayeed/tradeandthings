@@ -41,6 +41,9 @@ test("WhatsApp message: no Size line without sizes; restock wording when out of 
   assert.equal(restock.split("\n")[0], "Hello Trade & Things, is this item available again?");
   assert.ok(!restock.includes("Quantity"));
   assert.ok(restock.includes("SKU: MN-PLO-101-GRN-M"));
+  const upcoming = new URL(buildWhatsAppLink({ ...order, available: false, upcoming: true })).searchParams.get("text")!;
+  assert.equal(upcoming.split("\n")[0], "Hello Trade & Things, when will this upcoming item be available?");
+  assert.ok(!upcoming.includes("Price"));
 });
 
 test("description: paragraphs on blank lines, '- ' bullets, nothing else", () => {
@@ -72,7 +75,15 @@ test("product JSON-LD: offer in BDT, availability, optional brand", () => {
   assert.equal(ld.image?.length, 5);
   assert.equal("brand" in ld, false);
   assert.equal("description" in ld, false);
-  assert.equal(ld.offers.priceCurrency, "BDT");
-  assert.equal(ld.offers.availability, "https://schema.org/OutOfStock");
+  assert.equal(ld.offers?.priceCurrency, "BDT");
+  assert.equal(ld.offers?.availability, "https://schema.org/OutOfStock");
   assert.equal(ld.sku, "MN-PLO-101-GRN");
+});
+
+test("product JSON-LD: an upcoming product with a hidden price has no offer", () => {
+  const ld = buildProductJsonLd({
+    name: "Polo", images: [], description: null, productCode: "MN-PLO-101-GRN", brand: null,
+    price: 1250, inStock: false, priceHidden: true, url: "https://x/product/polo",
+  });
+  assert.equal("offers" in ld, false);
 });

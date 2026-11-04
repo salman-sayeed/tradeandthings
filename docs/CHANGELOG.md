@@ -2,6 +2,11 @@
 
 History only. **Do not read this to build anything**: the current decisions are in `docs/SPEC.md` and the layout files. Add a dated section here whenever a decision changes, in the same commit as the doc change. Newest first is not required; dates are in the headings.
 
+## 2026-11-04: upcoming products
+- An "upcoming" product status was out of scope for launch (SPEC section 16). Now built: `products.upcoming` and `products.show_price` (migration `..._product_upcoming`).
+- Admin: Upcoming and Show the price checkboxes on the Details tab; orange Upcoming badge and an Upcoming stock filter in the list.
+- Shop: green Upcoming badge top-left (photo not faded), buttons disabled, optional "Price coming soon"; the server refuses to quote or order it. The listing stock filter "In stock" leaves upcoming products out.
+
 ## 2026-10-24: navbar first paint over the hero
 - The home navbar arrived solid white on the live site: the pathname check in the layout was false at prerender, and hydration kept the solid classes until a scroll. The look no longer depends on the pathname or a prop.
 - The hero (with slides) renders `data-navbar-over="dark|light"`; CSS makes the header transparent until it has `data-scrolled`. The logo's light file uses the same condition (`navbar-light` variant), replacing `data-navbar-text`.

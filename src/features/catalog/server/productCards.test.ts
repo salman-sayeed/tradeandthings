@@ -9,6 +9,8 @@ const row = {
   price: 1250,
   old_price: 1800,
   in_stock: true,
+  upcoming: false,
+  show_price: true,
   variants: [
     { id: 22, sku: "MN-PNJ-101-RED-L", sort_order: 3 },
     { id: 21, sku: "MN-PNJ-101-RED-M", sort_order: 1 },
@@ -37,4 +39,17 @@ test("one variant has no options; no images gives an empty image; no variants dr
   assert.equal(single.image.src400, "");
   assert.equal(single.hoverImage, undefined);
   assert.equal(toProductCardData({ ...row, variants: [] }), null);
+});
+
+test("upcoming: never in stock, price hidden only when the admin hides it", () => {
+  const normal = toProductCardData(row)!;
+  assert.equal(normal.upcoming, false);
+  assert.equal(normal.priceHidden, false);
+  const upcoming = toProductCardData({ ...row, upcoming: true })!;
+  assert.equal(upcoming.inStock, false);
+  assert.equal(upcoming.upcoming, true);
+  assert.equal(upcoming.priceHidden, false);
+  assert.equal(toProductCardData({ ...row, upcoming: true, show_price: false })!.priceHidden, true);
+  // show_price is ignored for a product that is not upcoming
+  assert.equal(toProductCardData({ ...row, show_price: false })!.priceHidden, false);
 });

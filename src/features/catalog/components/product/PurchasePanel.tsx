@@ -26,6 +26,10 @@ type PurchasePanelProps = {
   price: number;
   oldPrice: number | null;
   inStock: boolean;
+  /** Not orderable yet: no live stock call, no size picker or quantity, WhatsApp asks when it arrives */
+  upcoming: boolean;
+  /** Upcoming only: "Price coming soon" instead of the price */
+  priceHidden: boolean;
   variants: ProductVariant[];
   hasSizes: boolean;
   /** Cached chart; the live call may replace it */
@@ -43,7 +47,7 @@ type PurchasePanelProps = {
  * and checkout makes the final check.
  */
 export function PurchasePanel(props: PurchasePanelProps) {
-  const { productId, name, productCode, price, oldPrice, inStock, variants, hasSizes, sizeChartUrl, url, imageSrc } = props;
+  const { productId, name, productCode, price, oldPrice, inStock, upcoming, priceHidden, variants, hasSizes, sizeChartUrl, url, imageSrc } = props;
   const router = useRouter();
   const add = useCart((s) => s.add);
   const showAdded = useCartUi((s) => s.showAdded);
@@ -55,14 +59,14 @@ export function PurchasePanel(props: PurchasePanelProps) {
     () => variants.map((v) => ({ id: v.id, sku: v.sku, sizeLabel: v.sizeLabel, stock: inStock ? MAX_QTY_PER_LINE : 0, price })),
     [variants, inStock, price],
   );
-  const selection = useVariantSelection(productId, true, fallback);
+  const selection = useVariantSelection(productId, !upcoming, fallback);
   const [qty, setQty] = useState(1);
   const live = selection.status === "ready";
 
   // One-variant products need no choice: their only variant is always the selection
   const only = hasSizes ? null : (selection.variants[0] ?? fallback[0] ?? null);
   const chosen = hasSizes ? selection.selected : only;
-  const outOfStock = live ? selection.soldOut : !inStock;
+  const outOfStock = upcoming || (live ? selection.soldOut : !inStock);
   const stock = chosen && selection.status !== "loading" ? chosen.stock : null;
   const maxQty = Math.max(1, Math.min(stock ?? MAX_QTY_PER_LINE, MAX_QTY_PER_LINE));
   const shownPrice = chosen?.price ?? selection.variants[0]?.price ?? price;
@@ -117,6 +121,7 @@ export function PurchasePanel(props: PurchasePanelProps) {
     sku,
     url,
     available: !outOfStock,
+    upcoming,
   });
   // Out of stock: ask about a restock without choosing a size
   const onWhatsApp = () => {
@@ -128,14 +133,23 @@ export function PurchasePanel(props: PurchasePanelProps) {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <ProductPrice price={shownPrice} oldPrice={oldPrice} />
+        {priceHidden ? (
+          <p className="text-xl font-semibold text-text-muted">Price coming soon</p>
+        ) : (
+          <ProductPrice price={shownPrice} oldPrice={oldPrice} />
+        )}
         <p className="text-sm text-text-muted">
           Shipping calculated at checkout.{" "}
           <Link href="/payment-shipping" className="underline hover:text-text">Delivery details</Link>
         </p>
       </div>
 
-      {hasSizes ? (
+      {upcoming && hasSizes ? (
+        <p className="text-sm">
+          <span className="font-semibold">Sizes: </span>
+          {variants.map((v) => v.sizeLabel).join(", ")}
+        </p>
+      ) : hasSizes ? (
         <div ref={sizesRef} className="flex scroll-mt-[calc(var(--navbar-h)+16px)] flex-col gap-2">
           <p id={sizeLabelId} className="text-sm font-semibold">
             Size{chosen ? <span className="font-normal">: {chosen.sizeLabel}</span> : null}
@@ -153,7 +167,12 @@ export function PurchasePanel(props: PurchasePanelProps) {
         </div>
       ) : null}
 
-      {outOfStock ? (
+      {upcoming ? (
+        <p className="flex flex-wrap items-center gap-2 text-sm text-text-muted" role="status">
+          <span className="rounded-sm bg-accent px-2 py-0.5 text-sm font-semibold text-on-accent">Upcoming</span>
+          Not available to order yet. Ask us on WhatsApp to hear when it arrives.
+        </p>
+      ) : outOfStock ? (
         <p className="text-base font-semibold text-danger" role="status">Out of stock</p>
       ) : (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">

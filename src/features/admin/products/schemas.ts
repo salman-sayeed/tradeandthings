@@ -47,6 +47,10 @@ export const productInputSchema = z
     name: z.string().trim().min(2, "Name is too short").max(120),
     price: z.number().int().positive("Enter a price"),
     oldPrice: z.number().int().positive().nullable(),
+    /** Shown with an "Upcoming" badge and never orderable (SPEC section 7) */
+    upcoming: z.boolean(),
+    /** Upcoming only: false shows "Price coming soon" instead of the price */
+    showPrice: z.boolean(),
     description: optionalText(5000),
     specs: z.array(z.object({ label: z.string().trim().min(1).max(60), value: z.string().trim().min(1).max(300) })).max(30),
     sizeChartUrl: ownImageUrl("full").nullable(),
@@ -73,7 +77,7 @@ export const listQuerySchema = z.object({
   q: z.string().trim().max(60).catch(""),
   category: z.coerce.number().int().positive().optional().catch(undefined),
   status: z.enum(["active", "removed", "all"]).catch("active"),
-  stock: z.enum(["", "out", "low"]).catch(""),
+  stock: z.enum(["", "out", "low", "upcoming"]).catch(""),
   sort: z.enum(["newest", "name", "price", "price-desc"]).catch("newest"),
   page: z.coerce.number().int().min(1).max(1000).catch(1),
 });

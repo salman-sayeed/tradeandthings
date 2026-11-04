@@ -49,7 +49,9 @@ type ProductCardData = {
   };
   price: number;                // whole taka
   oldPrice: number | null;      // null when there is no discount
-  inStock: boolean;             // false when every variant has zero stock
+  inStock: boolean;             // false when every variant has zero stock, always false when upcoming
+  upcoming: boolean;            // "Upcoming" badge, not orderable (SPEC section 7)
+  priceHidden: boolean;         // upcoming only: "Price coming soon" instead of the price
   hasOptions: boolean;          // true when the product has more than one variant
   defaultVariantId: string;     // used when hasOptions is false
   priority?: boolean;           // image priority. Almost always false
@@ -104,6 +106,7 @@ The card is a white box (`--color-bg`) with `--radius-md` and a 1 px `--color-bo
 | Discounted | Eyebrow label and old price shown |
 | No discount | No label, no old price |
 | Out of stock | An "Out of stock" label replaces the discount label (background `--color-text-muted`, `--color-on-dark` text, 5.17:1). Photo slightly faded. Both buttons disabled. The card still links to the product page |
+| Upcoming | A green "Upcoming" label in the same top-left spot (background `--color-accent`, `--color-on-accent` text). Photo **not** faded, so shoppers see what is coming. Both buttons disabled. With `priceHidden`, "Price coming soon" (muted) replaces the price line |
 | Has options | Same buttons. Clicking either opens the popup (section 4) |
 | Loading (client lists) | `ProductCardSkeleton`, same dimensions, `--color-bg-subtle` blocks |
 | Image missing | Neutral gray 4:5 box with the brand logo, never a broken image icon |

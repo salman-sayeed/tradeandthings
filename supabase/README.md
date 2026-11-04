@@ -48,6 +48,7 @@ First System Admin: locally `npm run dev:admin` (from `.env.local`). Production:
 | `..._admin_settings` | Audit triggers on filter_groups, filter_options, category_size_sets; image paths also `content/<id>/<hero-desktop\|hero-mobile\|card\|logo>.webp` | `staff_mfa_status`, `reset_staff_mfa` (clears factors and sessions, not your own), `record_staff_email` (invite or reset sent) (System Admin) |
 | `..._optional_address` | `orders.address` nullable | `place_order` redefined: address optional, at most 1000 characters, empty stored as null |
 | `..._content_pages` | content_pages (slug fixed to the six routes, Markdown body, published; anon reads published only, Admins with 2FA write; audited) | |
+| `..._product_upcoming` | products: `upcoming` (default false), `show_price` (default true) | `admin_save_product` saves both; `quote_order` treats an upcoming product as unavailable (so `place_order` refuses it); `get_variant_stock` reports zero stock for it |
 | `..._hero_fullscreen` | hero_slides: `desktop_focal_x/y`, `mobile_focal_x/y` (0 to 100, default 50), `desktop_image_url_1280`, `mobile_image_url_720` (null on older slides); image paths also `content/<id>/<hero-desktop-1280\|hero-mobile-720>.webp` | |
 
 ## Error codes the app maps to messages
@@ -59,6 +60,7 @@ Admin functions: `not_authorized`, `staff_not_found`, `cannot_reset_self`, `inva
 `tests/database/01_access.test.sql`: shopper, non-staff login, admin without 2FA, admin (including payment methods and settings, not staff), System Admin against tables and functions. pgTAP files run in a transaction and roll back, so their login_attempts never stay.
 `tests/database/03_staff_login.test.sql`: lockout after 5 failures per email or IP, 15-minute window, server-only access.
 `tests/database/02_orders.test.sql`: quotes, ordering, idempotency, limits, coupons, status changes, returns, units sold, payments, expiry, customer view.
+`tests/database/12_product_upcoming.test.sql`: an upcoming product cannot be quoted or ordered and has no live stock.
 `tests/database/04_product_admin.test.sql`: image bucket rules (who uploads and deletes, limits) and `admin_save_product`.
 `tests/database/06_order_admin.test.sql`: push devices (own only, moves between staff, 2FA), customer figures, note audit.
 `tests/database/07_admin_settings.test.sql`: content image paths, filter edits audited, 2FA status and reset.

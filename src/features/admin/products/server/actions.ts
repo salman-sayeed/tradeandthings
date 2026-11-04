@@ -82,6 +82,8 @@ export async function saveProduct(input: ProductInput): Promise<SaveResult> {
       name: p.name,
       price: p.price,
       old_price: p.oldPrice,
+      upcoming: p.upcoming,
+      show_price: p.showPrice,
       description: p.description,
       specs: p.specs,
       size_chart_url: p.sizeChartUrl,
