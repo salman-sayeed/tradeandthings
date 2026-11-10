@@ -2,6 +2,9 @@
 
 History only. **Do not read this to build anything**: the current decisions are in `docs/SPEC.md` and the layout files. Add a dated section here whenever a decision changes, in the same commit as the doc change. Newest first is not required; dates are in the headings.
 
+## 2026-11-10: new shop address with map link
+- Address changed from "Flat G-2, House- 5/1, Asadullah House, Block-E, Lalmatia, Dhaka 1207" to "House H16 (Floor 4A, 4B), Lalmatia Aarong Rd, Dhaka 1207" (owner). `config/site.ts` gains `contact.mapUrl`; the footer and Contact page address now link to the Google Maps pin in a new tab (was plain text). Staff email templates updated too.
+
 ## 2026-11-10: smaller category cards on PC
 - "Shop by Category" showed 4 cards from 768 px up; on PC they looked slightly too big (owner). Now 4 on tablet (md), 5 from 1024 px (lg), 6 from 1280 px (xl). Phones unchanged (about 2.5). Upload size stays 600 x 600 (LANDING.md 3).
 
