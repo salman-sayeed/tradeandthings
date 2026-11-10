@@ -49,7 +49,7 @@ Four columns with unequal widths: **CSS grid `2fr 1fr 1fr 1fr`**, so about 40% /
 Top to bottom:
 1. Company logo with tagline, `public/brand/logo-tagline.png`, about 64 px tall (links to `/`). The footer background is light, so the dark file; `logo-tagline-light.png` is for a dark footer.
 2. Short description. Starting text: "Trade & Things is an e-commerce platform dedicated to providing quality and reliable lifestyle items to every home." (Final text from the owner goes in `config/site.ts`.)
-3. Location icon and address.
+3. Location icon and address, a link to the Google Maps pin (`contact.mapUrl`, new tab).
 4. Call icon and phone number (`tel:` link).
 5. Mail icon and email address (`mailto:` link).
 6. Circle social icons in this order: **Facebook, Instagram, YouTube, X (Twitter), TikTok.**

@@ -9,7 +9,8 @@ export const siteConfig = {
   copyrightYear: 2026,
   credit: "Handcrafted for Trade&Things by Ylvante",
   contact: {
-    address: "Flat G-2, House- 5/1, Asadullah House, Block-E, Lalmatia, Dhaka 1207",
+    address: "House H16 (Floor 4A, 4B), Lalmatia Aarong Rd, Dhaka 1207",
+    mapUrl: "https://maps.app.goo.gl/LEDf6jHUwvcZ5jU76", // Google Maps pin; the address links here (new tab)
     phone: "+880 1327 941177",         // shown and used in tel: links
     email: "tradeandthingsbd@gmail.com",
     whatsapp: "8801327941177",          // digits only with country code, for wa.me links

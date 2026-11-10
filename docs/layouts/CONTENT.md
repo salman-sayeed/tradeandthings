@@ -58,7 +58,7 @@ features/content/components/ContactPage.tsx   server, fully static
 +------------------------------------------+
 ```
 
-- Same 720 px column as the content template. Each contact line is a link row at least 44 px tall: `tel:`, `https://wa.me/...` (new tab), `mailto:`; the address is plain text. Icons from `lucide-react`.
+- Same 720 px column as the content template. Each contact line is a link row at least 44 px tall: `tel:`, `https://wa.me/...` (new tab), `mailto:`, and the address links to the Google Maps pin (`contact.mapUrl`, new tab). Icons from `lucide-react`.
 - Social icons reuse the footer's `SocialIcons`; a network with no URL is not shown.
 - **Reads only `src/config/site.ts`.** No contact form (SPEC section 13).
 

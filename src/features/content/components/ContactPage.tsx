@@ -30,7 +30,7 @@ export function ContactPage({ lines, showSocials }: { lines: ContactLine[]; show
                 <a
                   href={line.href}
                   className="flex min-h-11 items-center gap-3 px-4 py-3 hover:text-accent-text"
-                  {...(line.kind === "whatsapp" ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                  {...(line.kind === "whatsapp" || line.kind === "address" ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                 >
                   {content}
                 </a>
