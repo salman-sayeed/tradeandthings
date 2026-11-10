@@ -3,7 +3,7 @@ import { getHomeCategories } from "../server/getHomeCategories";
 import { CategoryStripScroller } from "./CategoryStripScroller";
 import { SectionHeader } from "./SectionHeader";
 
-/** "Shop by Category": 1:1 image cards, about 2.5 visible on mobile, 4 on desktop. */
+/** "Shop by Category": 1:1 image cards, about 2.5 visible on mobile, 4 from md, 5 from lg, 6 from xl. */
 export async function CategoryStrip() {
   const cards = await getHomeCategories();
   if (cards.length === 0) return null;
@@ -13,7 +13,7 @@ export async function CategoryStrip() {
       <CategoryStripScroller>
         <ul className="flex gap-[var(--grid-gap)]">
           {cards.map((card) => (
-            <li key={card.id} className="w-[40%] shrink-0 snap-start md:w-[calc((100%-3*var(--grid-gap))/4)]">
+            <li key={card.id} className="w-[40%] shrink-0 snap-start md:w-[calc((100%-3*var(--grid-gap))/4)] lg:w-[calc((100%-4*var(--grid-gap))/5)] xl:w-[calc((100%-5*var(--grid-gap))/6)]">
               <Link href={card.href} className="block">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
