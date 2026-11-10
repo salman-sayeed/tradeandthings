@@ -2,6 +2,9 @@
 
 History only. **Do not read this to build anything**: the current decisions are in `docs/SPEC.md` and the layout files. Add a dated section here whenever a decision changes, in the same commit as the doc change. Newest first is not required; dates are in the headings.
 
+## 2026-11-10: smaller category cards on PC
+- "Shop by Category" showed 4 cards from 768 px up; on PC they looked slightly too big (owner). Now 4 on tablet (md), 5 from 1024 px (lg), 6 from 1280 px (xl). Phones unchanged (about 2.5). Upload size stays 600 x 600 (LANDING.md 3).
+
 ## 2026-11-04: upcoming products
 - An "upcoming" product status was out of scope for launch (SPEC section 16). Now built: `products.upcoming` and `products.show_price` (migration `..._product_upcoming`).
 - Admin: Upcoming and Show the price checkboxes on the Details tab; orange Upcoming badge and an Upcoming stock filter in the list.

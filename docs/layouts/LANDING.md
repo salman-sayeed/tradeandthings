@@ -88,7 +88,7 @@ No active slides: render nothing, and the page starts with the first section und
 
 - Section title: **Shop by Category**.
 - Cards are small to medium: an image, and the **category name below the image**.
-- **Desktop:** 4 cards visible at a time, with left and right buttons; the rest scroll in. Buttons are disabled at the ends.
+- **Tablet and desktop:** 4 cards visible from 768 px, 5 from 1024 px, 6 from 1280 px (owner, Nov 10: slightly smaller on PC), with left and right buttons; the rest scroll in. Buttons are disabled at the ends. Fewer cards than a row stay left-aligned at the same size.
 - **Mobile:** about 2.5 cards visible (so the user sees there is more), swipe, no buttons.
 - Native scroll-snap. The cards are links.
 

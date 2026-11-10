@@ -10,7 +10,7 @@ const INTERVAL_MS = 3000; // autoplay speed: one page every 4 seconds
  * "Shop by Category" carousel: native scroll-snap (touch swipes natively), mouse drag, arrows on
  * pointer devices, page dots, and autoplay that loops. Autoplay keeps going on hover; it pauses on
  * touch-hold, keyboard focus, hidden tab and the pause button, and never runs with reduced motion.
- * One "page" is one screen-width of cards (about 2.5 on mobile, 4 on desktop).
+ * One "page" is one screen-width of cards (about 2.5 on mobile, 4 on tablet, 5 to 6 on PC).
  */
 export function CategoryStripScroller({ children }: { children: React.ReactNode }) {
   const scroller = useRef<HTMLDivElement>(null);
