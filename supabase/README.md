@@ -49,11 +49,13 @@ First System Admin: locally `npm run dev:admin` (from `.env.local`). Production:
 | `..._optional_address` | `orders.address` nullable | `place_order` redefined: address optional, at most 1000 characters, empty stored as null |
 | `..._content_pages` | content_pages (slug fixed to the six routes, Markdown body, published; anon reads published only, Admins with 2FA write; audited) | |
 | `..._product_upcoming` | products: `upcoming` (default false), `show_price` (default true) | `admin_save_product` saves both; `quote_order` treats an upcoming product as unavailable (so `place_order` refuses it); `get_variant_stock` reports zero stock for it |
+| `..._order_email` | orders: `confirmation_email_status` (null, sent, failed, skipped), `confirmation_email_at` (staff read; not in `get_customer_order`); setting `email.order_confirmation_enabled` (default true, not public, Admins edit, audited) | `record_order_email(order_number, status)` (server): the only write to the two columns |
 | `..._hero_fullscreen` | hero_slides: `desktop_focal_x/y`, `mobile_focal_x/y` (0 to 100, default 50), `desktop_image_url_1280`, `mobile_image_url_720` (null on older slides); image paths also `content/<id>/<hero-desktop-1280\|hero-mobile-720>.webp` | |
 
 ## Error codes the app maps to messages
 `place_order`: `idempotency_key_required`, `invalid_phone`, `invalid_name`, `invalid_address`, `blocked`, `rate_limited`, `invalid_payment_method`, `cart_problems` (detail = JSON list), `invalid_area`, `coupon_invalid`, `price_changed` (detail = new total), `out_of_stock`.
 `admin_save_product`: `images_required`, `image_url_invalid`, `storage_url_not_set`, `sizes_required`, `style_not_found`, `product_exists`, `filter_option_invalid`, `consignment_required`.
+`record_order_email`: `invalid_email_status`, `order_not_found`.
 Admin functions: `not_authorized`, `staff_not_found`, `cannot_reset_self`, `invalid_transition`, `reason_required`, `courier_required`, `payment_not_pending`, `invalid_amount`.
 
 ## Tests
@@ -67,5 +69,6 @@ Admin functions: `not_authorized`, `staff_not_found`, `cannot_reset_self`, `inva
 `tests/database/08_districts.test.sql`: 64 districts, every district has areas, Dhaka thanas present, shoppers can read them.
 `tests/database/09_rate_limits.test.sql`: per bucket and IP, over the limit refused, server only.
 `tests/database/10_content_pages.test.sql`: published only for shoppers, 2FA Admins edit, fixed slugs, audit.
+`tests/database/13_order_email.test.sql`: email status columns, `record_order_email` server only, the email switch (Admins, audited, hidden from shoppers).
 `tests/database/05_staff_logout.test.sql`: log out one or all staff, old tokens refused, new logins work.
 Concurrency (two buyers, last unit) was checked by hand with two sessions: the second gets `out_of_stock`.
