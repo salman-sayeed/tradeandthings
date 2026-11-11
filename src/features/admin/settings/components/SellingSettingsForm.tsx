@@ -5,7 +5,7 @@ import { fieldName, SETTING_GROUPS, SETTINGS } from "../schemas";
 
 type Props = { values: Record<string, number | boolean | null>; action: (prev: FormResult, formData: FormData) => Promise<FormResult> };
 
-/** The General settings tab: Orders, Stock and Protection cards in one form with one Save bar. */
+/** The General settings tab: Orders, Stock, Protection and Email cards in one form with one Save bar. */
 export function SellingSettingsForm({ values, action }: Props) {
   return (
     <ActionForm action={action} saveBar={{ label: "Save settings" }} className="flex max-w-[var(--admin-form-max)] flex-col gap-5">

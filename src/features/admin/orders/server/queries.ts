@@ -67,6 +67,8 @@ export type OrderDetail = {
   trackingNumber: string | null;
   trackingUrl: string | null;
   cancelReason: string | null;
+  /** Outcome of the confirmation email; null when not sent yet (or there is no email) */
+  confirmationEmail: { status: "sent" | "failed" | "skipped" | null; at: string | null };
   items: { id: number; sku: string; name: string; sizeLabel: string; unitPrice: number; qty: number; lineTotal: number; returnOutcome: string | null }[];
   payments: { id: number; method: string; amount: number; reference: string | null; sender: string | null; status: string; note: string | null; createdAt: string }[];
   history: { status: string; note: string | null; by: string | null; at: string }[];
@@ -185,7 +187,7 @@ export async function getOrder(orderNumber: string): Promise<OrderDetail | null>
     .select(`id, order_number, channel, status, payment_status, payment_method, placed_at, subtotal, delivery_charge,
       discount, coupon_code, total, paid_amount, due_amount, customer_id, customer_name, phone, email, address,
       area_name, district_name, note, admin_note, ip, unverified, courier_name, tracking_number, tracking_url,
-      cancel_reason, payment_methods(label),
+      cancel_reason, confirmation_email_status, confirmation_email_at, payment_methods(label),
       order_items(id, sku, product_name, size_label, unit_price, qty, line_total, return_outcome),
       order_payments(id, method, amount, reference, sender, status, note, created_at),
       order_status_history(status, note, changed_label, changed_at)`)
@@ -230,6 +232,10 @@ export async function getOrder(orderNumber: string): Promise<OrderDetail | null>
     trackingNumber: o.tracking_number,
     trackingUrl: o.tracking_url,
     cancelReason: o.cancel_reason,
+    confirmationEmail: {
+      status: o.confirmation_email_status as OrderDetail["confirmationEmail"]["status"],
+      at: o.confirmation_email_at,
+    },
     items: o.order_items
       .sort((a, b) => a.id - b.id)
       .map((i) => ({

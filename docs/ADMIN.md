@@ -86,7 +86,7 @@ Two free alerts when a website order is placed. No SMS, no paid service.
 
 ### 4.3 Orders (`/admin/orders`)
 - **List:** order number, time, customer name, phone, total, payment method, order status, payment status, channel. Filters: status, payment status, payment method, channel, date. Search by order number or phone. Default: Pending Confirmation, oldest first.
-- **Detail:** items (name, SKU, size, qty, price as saved), totals, shipping details, order note, IP.
+- **Detail:** items (name, SKU, size, qty, price as saved), totals, shipping details, order note, IP, and "Confirmation email: sent / failed / skipped / no email" with the time (`SPEC.md` section 16; no resend button for now).
 - **Customer box:** this phone's past orders, total spent, **cancelled and returned rate**, blocked or not, staff note (data from `customers` and `order_risk`), "N other orders from this phone or IP in 24 h", and "Unverified" if flagged (not used while the checkout bot check is off, `SPEC.md` section 18).
 - **Courier history (section 4.11):** the success rate from the courier for this phone, and one-click links to check it on Steadfast, Pathao and RedX.
 - **Status buttons:** only the moves allowed from the current status (`TRACK-ORDER.md` section 7), all through `set_order_status`. **Shipped** asks for courier name and tracking number. **Cancelled** asks for a reason.
@@ -129,7 +129,7 @@ Name, slug (checked against the reserved list, `SPEC.md` section 7), parent (fix
 - **Delivery (Settings tab `delivery`):** two zones, **Inside Dhaka city** and **Outside Dhaka city** (`CHECKOUT.md` section 5): charge and optional free-over amount per zone, and the list of Dhaka thanas that count as "city" (ticked from the Dhaka district's areas). Everything else, including the rest of Dhaka district, is Outside.
 - **Coupons (Settings tab `coupons`):** create, edit, disable, bulk enable or disable (`CHECKOUT.md` section 7); uses so far.
 - **Payments (Settings tab `payments`):** payment methods (enabled, label, sort order, instructions). The bKash number and bank account details customers see are written in each method's instructions; the screen warns while they still hold the placeholder values. At least one method stays enabled. Code and "needs a TrxID" are fixed (`CHECKOUT.md` section 6).
-- **General settings (`/admin/settings`, first tab):** orders per phone and per IP per day, lookup rate limits, unpaid-order expiry (hours, default 24), low-stock threshold, Turnstile on or off for checkout (off by default, `SPEC.md` section 6).
+- **General settings (`/admin/settings`, first tab):** orders per phone and per IP per day, lookup rate limits, unpaid-order expiry (hours, default 24), low-stock threshold, Turnstile on or off for checkout (off by default, `SPEC.md` section 6), order confirmation email on or off (on by default, `SPEC.md` section 16).
 
 ### 4.11 Courier checks (built when the merchant accounts exist)
 - **Courier history:** the delivered and cancelled counts and success rate the courier holds for a phone number, shown in the order and customer screens. Steadfast first, through the merchant account (free), then Pathao and RedX.

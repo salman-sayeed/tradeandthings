@@ -2,6 +2,12 @@
 
 History only. **Do not read this to build anything**: the current decisions are in `docs/SPEC.md` and the layout files. Add a dated section here whenever a decision changes, in the same commit as the doc change. Newest first is not required; dates are in the headings.
 
+## 2026-11-11: order confirmation email through the Brevo HTTP API
+- Was: "Nodemailer sends order confirmations" over Brevo SMTP, after Brevo is set up. Now (owner): the **Brevo HTTP API** with `fetch` (`src/lib/email/brevo.ts`, no npm package), because shared hosts such as Hostinger often block outgoing SMTP. Supabase Auth staff emails still use Brevo SMTP.
+- Sent with `after()` once `place_order` succeeds, only when the customer gave an email, built from the saved order. From `noreply@tradeandthings.com`, reply-to the shop email. New env var `BREVO_API_KEY` (shop project, secret); without it nothing is sent.
+- Migration `..._order_email`: `orders.confirmation_email_status` / `_at`, `record_order_email` (server only), setting `email.order_confirmation_enabled` (Settings > General > Email). The admin order shows the outcome; no resend button yet.
+- The email's inline hex colours are the one exception to "no hard-coded colours" (DESIGN-TOKENS.md section 2).
+
 ## 2026-11-10: new shop address with map link
 - Address changed from "Flat G-2, House- 5/1, Asadullah House, Block-E, Lalmatia, Dhaka 1207" to "House H16 (Floor 4A, 4B), Lalmatia Aarong Rd, Dhaka 1207" (owner). `config/site.ts` gains `contact.mapUrl`; the footer and Contact page address now link to the Google Maps pin in a new tab (was plain text). Staff email templates updated too.
 

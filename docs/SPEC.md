@@ -32,7 +32,7 @@ Trade & Things is a medium-large e-commerce website for a lifestyle brand in Ban
   - **Supabase:** keep the **Spend Cap on**. It stops usage (egress, storage, database size, auth users) at the plan quota instead of billing. It does **not** cover compute or add-ons, so: **one project only**, on the smallest compute size (paid for by the plan's monthly compute credit), and **never enable** a compute upgrade, a second project, branching, read replicas, point-in-time recovery, a custom domain, an IPv4 address, log drains or phone MFA.
   - **Vercel:** turn on **Spend Management** with the On-Demand Budget at **$0** (no usage beyond the Pro monthly credit) and **Pause Production Deployments** on. Visitors then see a 503 page instead of a bill. The check runs every few minutes, so a few minutes of overage are possible. Seats and add-ons are billed separately: keep **one seat** and add no add-ons.
   - Before ads start: confirm current quotas against the catalog size and expected traffic, and watch usage weekly (section 17).
-- **Free tools allowed:** Sentry free tier, Brevo or Resend free SMTP, Cloudflare Turnstile, Google Analytics, Meta Pixel, k6, Supabase CLI and Docker for local development.
+- **Free tools allowed:** Sentry free tier, Brevo free plan (HTTP API and SMTP), Cloudflare Turnstile, Google Analytics, Meta Pixel, k6, Supabase CLI and Docker for local development.
 - **Provided by Vercel, not built by us:** auto scaling, load balancing, CDN caching.
 - **Check before relying on any limit:** quotas change. Verify current Vercel and Supabase limits (bandwidth, storage, egress, function usage, ISR reads and writes) against the catalog size.
 
@@ -215,7 +215,7 @@ An order can also end as **Cancelled** (before delivery) or **Returned** (after 
 - **Unpaid bKash and bank orders expire.** An order paid by bKash or bank that is still **Unpaid** (no TrxID sent) after **24 hours** (a setting) is cancelled automatically by a scheduled job, which restores its stock and gives back its coupon use. Orders in **Awaiting verification** are never auto-cancelled. The order page tells the customer the deadline (`docs/layouts/TRACK-ORDER.md` section 5). The job is a Vercel cron calling a secured route (`docs/ADMIN.md` section 6); confirm cron is included in Vercel Pro before relying on it.
 - **Couriers:** Pathao, Redx, Steadfast. API access is generally free for merchants with an account; delivery and COD charges still apply. Verify each courier's current terms.
 - **Courier integration is phase 2.** Start with one courier (Steadfast or Pathao) behind an adapter interface. Create the parcel from the admin panel, store the consignment ID, update status from webhooks or a Vercel cron poll.
-- **Order emails** only for customers who gave an email. Guests are reached by phone.
+- **Order emails** only for customers who gave an email (confirmation email, section 16). Guests are reached by phone.
 
 ## 11. Inventory, pricing and the ERP handover
 
@@ -304,10 +304,10 @@ Colors, font, spacing and image sizes are in `docs/DESIGN-TOKENS.md`. In short:
 
 ## 16. Email and out of scope
 
-- Nodemailer is a library, not a sending service. Use a free SMTP provider: **Brevo free plan** (300/day) is decided. A shop-only Gmail with an app password is only a temporary backup. Upgrading Brevo later is optional.
-- The same SMTP is plugged into Supabase Auth for verification and password reset emails.
+- **Brevo free plan** (300 emails a day, shared by staff and order emails) is the sending service. A shop-only Gmail with an app password is only a temporary backup. Upgrading Brevo later is optional.
+- Brevo's SMTP is plugged into Supabase Auth for staff invite and password reset emails.
 - **Brevo comes about a week after launch (decided Oct 21).** Until then no email is sent: staff accounts are created in the Supabase dashboard (create user with a password, then `private.make_staff`), and the admin's invite and reset buttons are not used. Steps: `docs/DEPLOY.md`, "When Brevo is ready".
-- Nodemailer sends order confirmations to customers who gave an email.
+- **Order confirmation emails are live (decided Nov 11).** Only for orders where the customer gave an email. They use the **Brevo HTTP API** (`src/lib/email/brevo.ts`, a plain `fetch`, no npm package), not Nodemailer or SMTP: shared hosts such as Hostinger often block outgoing SMTP, and HTTPS always works. Sent after `place_order` with `after()`, so the order never waits or fails because of email; built on the server from the saved order. From `"Trade & Things" <noreply@tradeandthings.com>`, reply-to the shop email. The key is `BREVO_API_KEY` (shop project only; unset means nothing is sent). Staff see the outcome on the order (sent, failed, skipped, no email) and can switch the email off in Settings (`email.order_confirmation_enabled`). No resend button yet.
 
 **Out of scope for launch:** SMS OTP or notifications, payment gateway APIs, courier APIs, analytics dashboard, reviews, wishlist, search suggestions while typing, counts next to filter options, pack-size options (ml, kg), an "Other colours" row on the product page, an admin "Create order" screen (WhatsApp and phone orders are manual until the ERP), a separate staging database, a Mod role. Anything here needs a new decision before it is added.
 
@@ -358,7 +358,7 @@ Not decided. Ask the owner or wait for the layout.
 - [x] **Real contact details:** address, phone, email, WhatsApp number, social links (set in `src/config/site.ts`, Oct 22)
 - [x] **Logo files** (navbar, footer, favicon, Open Graph image): in `public/brand` and `src/app` (icon, apple-icon, favicon), Oct 24
 - [ ] **Paid ad start date**
-- [ ] **Brevo setup** (about a week after launch, section 16): verify `tradeandthings.com` (DNS at Name.com) and get SMTP activated (`AUTH.md` section 10)
+- [ ] **Brevo setup** (about a week after launch, section 16): verify `tradeandthings.com` (DNS at Name.com) and get SMTP activated (`AUTH.md` section 10), then the API key for order emails (`docs/DEPLOY.md` G1)
 - [ ] **Courier to integrate first** in phase 2
 - [ ] **Text for content pages** (About, Terms, Privacy, Return & Refund, Payment & Shipping, FAQ)
 - [ ] **Privacy page must mention Meta Pixel and Google Analytics cookies** (what they collect, how to opt out). The owner writes it in `/admin/content` before ads start

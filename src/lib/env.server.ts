@@ -13,6 +13,8 @@ const serverSchema = z.object({
   REVALIDATE_SECRET: z.string().min(32).optional().catch(undefined),
   // Vercel sends it to the cron route (admin project). Without it the route refuses every call.
   CRON_SECRET: z.string().min(16).optional().catch(undefined),
+  // Brevo HTTP API key (order confirmation email, shop project only). Without it no email is sent.
+  BREVO_API_KEY: z.string().min(1).optional().catch(undefined),
 });
 
 export const serverEnv = serverSchema.parse({
@@ -22,4 +24,5 @@ export const serverEnv = serverSchema.parse({
   VAPID_SUBJECT: process.env.VAPID_SUBJECT || undefined,
   REVALIDATE_SECRET: process.env.REVALIDATE_SECRET || undefined,
   CRON_SECRET: process.env.CRON_SECRET || undefined,
+  BREVO_API_KEY: process.env.BREVO_API_KEY || undefined,
 });

@@ -3,6 +3,7 @@
 import { after } from "next/server";
 import { siteConfig } from "@/config/site";
 import { notifyNewOrder } from "@/features/admin/alerts/server/push";
+import { sendOrderConfirmation } from "@/features/orders/server/sendOrderConfirmation";
 import { clientIp } from "@/lib/client-ip";
 import { createServiceClient } from "@/lib/supabase/admin";
 import { verifyTurnstile } from "@/lib/turnstile";
@@ -15,7 +16,7 @@ import { errorCode, GENERIC_ERROR, orderErrorMessage } from "./orderErrors";
 /**
  * Place Order (CHECKOUT.md section 9), in this order: Zod, honeypot and fill time, Turnstile,
  * then ONE call to place_order, which re-checks and recalculates everything in one transaction.
- * The staff alert runs after the response is sent.
+ * The staff alert and the customer's confirmation email run after the response is sent.
  */
 export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
   const parsed = placeOrderSchema.safeParse(input);
@@ -68,7 +69,9 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
 
   const result = data as { order_number: string; duplicate: boolean };
   // A repeated idempotency key returns the first order and alerts nobody twice.
-  if (!result.duplicate) after(() => notifyNewOrder(result.order_number));
-  // Order confirmation email: waits for Brevo SMTP (SPEC sections 16 and 18).
+  if (!result.duplicate) {
+    after(() => notifyNewOrder(result.order_number));
+    if (p.email) after(() => sendOrderConfirmation(result.order_number));
+  }
   return { ok: true, orderNumber: result.order_number, phone: p.phone };
 }
