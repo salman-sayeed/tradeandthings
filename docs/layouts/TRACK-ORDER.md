@@ -148,5 +148,5 @@ Payment status values: **Unpaid, Awaiting verification, Paid, Refunded.** (Parti
 - Assumption: no live push updates at launch; the page reflects changes on load or refresh.
 - Assumption: customers cannot cancel their own order online at launch; they call or WhatsApp, and an Admin cancels.
 - Assumption: no invoice download on this page at launch (the invoice app is a separate tool).
-- Assumption: order emails go out only when the customer gave an email, using free SMTP.
+- Order emails go out only when the customer gave an email, through the Brevo HTTP API (`SPEC.md` section 16). The email's "View your order" button opens this page; its payment block repeats section 5 (instructions, TrxID step, deadline).
 - [ ] Confirm whether the customer should see the courier tracking number on the page (written in section 4 as yes).

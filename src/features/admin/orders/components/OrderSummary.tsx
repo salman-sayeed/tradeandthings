@@ -6,6 +6,13 @@ import { NoAddressBadge } from "./NoAddressBadge";
 
 type Props = { order: OrderDetail };
 
+/** "sent · 11 Nov 2026, 14:05", "no email" when the customer gave none (SPEC section 16). */
+function emailLabel({ email, confirmationEmail: c }: OrderDetail): string {
+  if (!email) return "no email";
+  if (!c.status) return "not sent yet";
+  return c.at ? `${c.status} · ${formatDateTime(c.at)}` : c.status;
+}
+
 /** Items (as saved with the order), totals, shipping details, the customer's note and the IP. */
 export function OrderSummary({ order }: Props) {
   return (
@@ -49,6 +56,7 @@ export function OrderSummary({ order }: Props) {
         ) : null}
         {order.cancelReason ? <p className="text-warning">Cancel reason: {order.cancelReason}</p> : null}
         <p className="text-text-muted">Placed {formatDateTime(order.placedAt)} · IP {order.ip ?? "unknown"}</p>
+        <p className="text-text-muted">Confirmation email: {emailLabel(order)}</p>
       </section>
     </div>
   );

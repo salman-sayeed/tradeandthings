@@ -122,6 +122,7 @@ In **Settings > Environment Variables**, for each variable: **Key**, **Value**, 
 | `NEXT_PUBLIC_META_PIXEL_ID` | yes | no | no | `1664215891880481` |
 | `NEXT_PUBLIC_GA_ID` | yes | no | no | `G-CH4SR49M2P` |
 | `CRON_SECRET` | no | yes | **secret** | `openssl rand -hex 32` (a different value from `REVALIDATE_SECRET`) |
+| `BREVO_API_KEY` | yes | no | **secret** | Brevo API key (Part F, G1 step 6). Order confirmation emails; without it none are sent |
 
 Notes:
 - The shop has **no** Turnstile keys: the checkout bot check is off, and the shop builds without them.
@@ -129,6 +130,7 @@ Notes:
 - Meta Pixel and GA ids: shop only, Production only. Without them nothing loads (local dev and the admin send nothing).
 - In Meta **Events Manager** > the pixel > **Settings**: turn **off** "Automatic advanced matching" (it would read form fields at checkout). In GA4 **Admin > Data collection**: leave Google signals off; the site turns it off in code too, and the Content-Security-Policy only allows GA's own hosts.
 - `NEXT_PUBLIC_...` values are built into the pages: after changing one, **redeploy** (B8).
+- `BREVO_API_KEY`: shop only (orders are placed on the shop). Never print it or paste it in chat.
 - Never set `LOCAL_ADMIN_EMAIL` or `LOCAL_ADMIN_PASSWORD` in Vercel; they are for your Mac only.
 
 ### B3. Region
@@ -235,16 +237,21 @@ Do not start this before launch. Until it is done, staff accounts are made as in
 1. [ ] brevo.com > sign up (free plan) with a shop email.
 2. [ ] **Senders, Domains & Dedicated IPs > Domains > Add a domain**: `tradeandthings.com`. Brevo shows several DNS records (a Brevo code TXT, DKIM, DMARC, and an SPF include).
 3. [ ] Add each record at Name.com (Part C, step 1). If an SPF TXT record (`v=spf1 ...`) already exists, add Brevo's include to it instead of creating a second one. Back in Brevo: **Authenticate** until every record is green.
-4. [ ] **Senders**: add `no-reply@tradeandthings.com`, name `Trade & Things`.
+4. [ ] **Senders**: add `noreply@tradeandthings.com`, name `Trade & Things` (staff emails from Supabase and order emails use the same sender).
 5. [ ] **SMTP & API > SMTP**: if SMTP is not active yet, ask Brevo support to activate it (can take a day). Then **Generate a new SMTP key**; copy it into your private note (secret). Note the **Login** shown on that page.
+6. [ ] **SMTP & API > API keys** > **Generate a new API key**, name `shop-order-email`. Add it to the **shop** project as `BREVO_API_KEY` (B2, secret, Production only), then redeploy the shop. The order email uses this HTTP API, not SMTP (`SPEC.md` section 16).
 
 ### G2. SMTP in Supabase
 1. [ ] Supabase > **Authentication > Emails > SMTP Settings** > **Enable custom SMTP**:
-   - Sender email: `no-reply@tradeandthings.com`; Sender name: `Trade & Things`
+   - Sender email: `noreply@tradeandthings.com`; Sender name: `Trade & Things`
    - Host: `smtp-relay.brevo.com`; Port: `587`
    - Username: the Brevo SMTP **Login**; Password: the SMTP key. **Save**.
 2. [ ] **Authentication > Rate Limits**: set "Rate limit for sending emails" to a small number such as **30 per hour** (Brevo free is 300 a day, shared with order emails later).
 3. [ ] Check the templates from A3 are still there.
+
+### G2b. Test an order email
+1. [ ] On the live shop, place a COD order with your own email: the email arrives in Gmail (phone and desktop), not in spam; "View your order" opens `/order/TT-…`. Admin > that order shows "Confirmation email: sent".
+2. [ ] Admin > Settings > General > **Email**: the switch turns all order emails off (the order then shows "skipped").
 
 ### G3. Test an invite and a reset
 1. [ ] Admin (as System Admin) > **Users** > **Add admin**: a second email address you can read (not a Gmail alias of your own account if you can avoid it), any name.

@@ -17,7 +17,7 @@ Scope: customer Login, Register, Forgot password, Reset password, the "add your 
 | Password | 8 to 32 characters |
 | Login identifier | Email **or** phone number |
 | Emails sent | Password reset only (plus order emails, `CHECKOUT.md` section 9) |
-| Email service | **Brevo free plan** (300 emails/day), sender `no-reply@tradeandthings.com`. A shop-only Gmail with an app password is the temporary backup. Switching is only a Supabase SMTP setting. Upgrading Brevo later is allowed but is not needed now |
+| Email service | **Brevo free plan** (300 emails/day), sender `noreply@tradeandthings.com`. A shop-only Gmail with an app password is the temporary backup. Switching is only a Supabase SMTP setting. Upgrading Brevo later is allowed but is not needed now |
 | Admin login and 2FA | Separate staff login at `/admin/login` with a required authenticator-app code (`ADMIN.md` section 2). Staff never sign in through `/login` |
 | Phone squatting | Handled by the System Admin "release phone" tool at launch (section 9) |
 
@@ -164,7 +164,7 @@ Phone is unique but not verified, so a number can be claimed by the wrong person
 
 ## 10. Email setup and limits
 
-- **Custom SMTP in Supabase** (Project Settings, Authentication, SMTP): Brevo, sender `no-reply@tradeandthings.com`. Supabase's built-in sender is limited to about 4 emails an hour and lands in spam, so it is not used.
+- **Custom SMTP in Supabase** (Project Settings, Authentication, SMTP): Brevo, sender `noreply@tradeandthings.com`. Supabase's built-in sender is limited to about 4 emails an hour and lands in spam, so it is not used.
 - Before launch: `tradeandthings.com` added to Brevo with SPF, DKIM and DMARC records set at Name.com, SMTP activated by Brevo support, a test reset email received in Gmail and in another mailbox.
 - Brevo's free plan is 300 emails a day, shared by password resets and order emails. Watch this in Brevo's dashboard. Upgrading Brevo is a later option, not part of launch.
 - Customise the Supabase **reset password** email template in English with the shop name, a clear button and a line that the link expires in an hour. Keep the template text in the repo (`supabase/templates/`). The "confirm signup" template is unused.
@@ -180,7 +180,7 @@ Phone is unique but not verified, so a number can be claimed by the wrong person
 - [ ] Login works with email and with phone; a wrong value and an unknown account give the same message.
 - [ ] Remember me off ends the session when the browser closes.
 - [ ] `next=https://evil.com` and `next=//evil.com` are ignored.
-- [ ] Forgot password never reveals whether an email exists; the email arrives from `no-reply@tradeandthings.com`; an expired link shows the expired state.
+- [ ] Forgot password never reveals whether an email exists; the email arrives from `noreply@tradeandthings.com`; an expired link shows the expired state.
 - [ ] A new Google user is forced to add a phone; checkout also blocks without one.
 - [ ] A Google sign-in with the email of an existing password account is refused, with the message in section 7.
 - [ ] An admin or System Admin account is refused at `/login` with the generic message (staff use `/admin/login`).

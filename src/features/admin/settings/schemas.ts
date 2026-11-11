@@ -4,7 +4,7 @@ import { z } from "zod";
 // the rows themselves come from the reference data migration.
 
 /** The card each setting sits in on the General tab (ADMIN-UI.md 4). */
-export const SETTING_GROUPS = { orders: "Orders", stock: "Stock", protection: "Protection" } as const;
+export const SETTING_GROUPS = { orders: "Orders", stock: "Stock", protection: "Protection", email: "Email" } as const;
 type Group = keyof typeof SETTING_GROUPS;
 type NumberSetting = { key: string; label: string; help: string; group: Group; min: number; max: number; kind: "number" };
 type SwitchSetting = { key: string; label: string; help: string; group: Group; kind: "switch" };
@@ -20,6 +20,7 @@ export const SETTINGS: SettingSpec[] = [
   { key: "checkout.low_stock_threshold", group: "stock", label: "Low-stock threshold", help: "At or below this, the shop shows \"Only N left\" and the stock screen lists the size.", min: 0, max: 100, kind: "number" },
   { key: "checkout.max_qty_per_line", group: "orders", label: "Maximum quantity per item", help: "Most of one size a customer can order at once.", min: 1, max: 100, kind: "number" },
   { key: "checkout.turnstile_enabled", group: "protection", label: "Bot check at checkout", help: "Off by default. Turn on only if bots start placing orders; it needs the Turnstile keys in the shop project.", kind: "switch" },
+  { key: "email.order_confirmation_enabled", group: "email", label: "Order confirmation email", help: "Emails customers who gave an email address a summary of their order. Needs the Brevo key in the shop project; turn off to stop all order emails.", kind: "switch" },
 ];
 
 /** Form fields are named by key with dots replaced, since dots are awkward in form names. */

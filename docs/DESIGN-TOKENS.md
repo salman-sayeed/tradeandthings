@@ -14,6 +14,8 @@ Last updated: 2026-10-22 (admin badge tints and layout variables). Part of the T
 
 ## 2. Colors
 
+**One exception to "no hard-coded colours" (decided Nov 11):** email clients ignore CSS variables and `<style>` blocks, so the order confirmation email (`src/features/orders/email/orderEmailHtml.ts`) uses inline styles with hex copies of these tokens in one `EMAIL_COLORS` object. When a token below changes, change it there too.
+
 Brand colors supplied by the owner:
 
 | Token | Hex | Role |
