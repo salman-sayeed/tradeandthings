@@ -4,7 +4,7 @@ History only. **Do not read this to build anything**: the current decisions are 
 
 ## 2026-11-11: order confirmation email through the Brevo HTTP API
 - Was: "Nodemailer sends order confirmations" over Brevo SMTP, after Brevo is set up. Now (owner): the **Brevo HTTP API** with `fetch` (`src/lib/email/brevo.ts`, no npm package), because shared hosts such as Hostinger often block outgoing SMTP. Supabase Auth staff emails still use Brevo SMTP.
-- Sent with `after()` once `place_order` succeeds, only when the customer gave an email, built from the saved order. From `noreply@tradeandthings.com`, reply-to the shop email. New env var `BREVO_API_KEY` (shop project, secret); without it nothing is sent.
+- Sent with `after()` once `place_order` succeeds, only when the customer gave an email, built from the saved order. From `noreply@tradeandthings.com` (the sender Supabase staff emails already use; the docs said `no-reply@`, now corrected), reply-to the shop email. New env var `BREVO_API_KEY` (shop project, secret); without it nothing is sent.
 - Migration `..._order_email`: `orders.confirmation_email_status` / `_at`, `record_order_email` (server only), setting `email.order_confirmation_enabled` (Settings > General > Email). The admin order shows the outcome; no resend button yet.
 - The email's inline hex colours are the one exception to "no hard-coded colours" (DESIGN-TOKENS.md section 2).
 

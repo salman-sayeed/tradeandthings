@@ -237,13 +237,13 @@ Do not start this before launch. Until it is done, staff accounts are made as in
 1. [ ] brevo.com > sign up (free plan) with a shop email.
 2. [ ] **Senders, Domains & Dedicated IPs > Domains > Add a domain**: `tradeandthings.com`. Brevo shows several DNS records (a Brevo code TXT, DKIM, DMARC, and an SPF include).
 3. [ ] Add each record at Name.com (Part C, step 1). If an SPF TXT record (`v=spf1 ...`) already exists, add Brevo's include to it instead of creating a second one. Back in Brevo: **Authenticate** until every record is green.
-4. [ ] **Senders**: add `no-reply@tradeandthings.com` (staff emails from Supabase) and `noreply@tradeandthings.com` (order emails), both named `Trade & Things`.
+4. [ ] **Senders**: add `noreply@tradeandthings.com`, name `Trade & Things` (staff emails from Supabase and order emails use the same sender).
 5. [ ] **SMTP & API > SMTP**: if SMTP is not active yet, ask Brevo support to activate it (can take a day). Then **Generate a new SMTP key**; copy it into your private note (secret). Note the **Login** shown on that page.
 6. [ ] **SMTP & API > API keys** > **Generate a new API key**, name `shop-order-email`. Add it to the **shop** project as `BREVO_API_KEY` (B2, secret, Production only), then redeploy the shop. The order email uses this HTTP API, not SMTP (`SPEC.md` section 16).
 
 ### G2. SMTP in Supabase
 1. [ ] Supabase > **Authentication > Emails > SMTP Settings** > **Enable custom SMTP**:
-   - Sender email: `no-reply@tradeandthings.com`; Sender name: `Trade & Things`
+   - Sender email: `noreply@tradeandthings.com`; Sender name: `Trade & Things`
    - Host: `smtp-relay.brevo.com`; Port: `587`
    - Username: the Brevo SMTP **Login**; Password: the SMTP key. **Save**.
 2. [ ] **Authentication > Rate Limits**: set "Rate limit for sending emails" to a small number such as **30 per hour** (Brevo free is 300 a day, shared with order emails later).
