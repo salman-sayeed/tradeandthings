@@ -86,8 +86,8 @@ export function parseIdentifier(input: string): Identifier | null {
 /** Rate-limit key for an identifier: one bucket per account whichever way it is typed. */
 export const identifierKey = (id: Identifier) => (id.kind === "email" ? `e:${id.email}` : `p:${id.phone}`);
 
-/** Until part C (/account) the default landing page is home. */
-export const DEFAULT_AFTER_LOGIN = "/";
+/** Where login and register land without a `next` (ACCOUNT.md section 1). */
+export const DEFAULT_AFTER_LOGIN = "/account";
 
 /**
  * Same-site paths only (AUTH.md section 4): must start with one "/", no "//", no backslash,

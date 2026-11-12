@@ -55,6 +55,12 @@ export async function lookupOrder(body: unknown, ip: string | null): Promise<Loo
   return { ok: true, order: toView(order.data) };
 }
 
+/** get_customer_order's JSON (also returned by account_order) as the page's view, or null. */
+export function parseCustomerOrder(data: unknown): OrderView | null {
+  const order = orderSchema.safeParse(data);
+  return order.success ? toView(order.data) : null;
+}
+
 function toView(o: z.infer<typeof orderSchema>): OrderView {
   return {
     orderNumber: o.order_number,

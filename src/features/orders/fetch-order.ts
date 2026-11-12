@@ -20,3 +20,13 @@ export async function fetchOrder(number: string, phone: string): Promise<LookupR
     return { ok: false, message: "Could not reach the shop. Check your connection and try again." };
   }
 }
+
+/** Browser helper: GET /api/account/order. The order only when it belongs to the signed-in account. */
+export async function fetchAccountOrder(number: string): Promise<LookupResult> {
+  try {
+    const res = await fetch(`/api/account/order?number=${encodeURIComponent(number)}`, { cache: "no-store" });
+    return (await res.json()) as LookupResult;
+  } catch {
+    return { ok: false, message: "Could not reach the shop. Check your connection and try again." };
+  }
+}

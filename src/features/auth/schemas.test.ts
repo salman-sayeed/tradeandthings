@@ -90,6 +90,6 @@ test("safeNext: same-site paths only", () => {
   assert.equal(safeNext("/checkout"), "/checkout");
   assert.equal(safeNext("/men/shirts?page=2"), "/men/shirts?page=2");
   for (const bad of ["https://evil.com", "//evil.com", "/\\evil.com", "evil.com", "", undefined, "/login", "/admin", "/register?x=1"]) {
-    assert.equal(safeNext(bad), "/", String(bad));
+    assert.equal(safeNext(bad), "/account", String(bad));
   }
 });

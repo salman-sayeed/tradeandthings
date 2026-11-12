@@ -6,7 +6,7 @@ import { AuthCard } from "@/features/auth/components/AuthCard";
 import { AuthFormCard } from "@/features/auth/components/AuthFormCard";
 import { LoginForm } from "@/features/auth/components/LoginForm";
 import { MSG } from "@/features/auth/messages";
-import { safeNext } from "@/features/auth/schemas";
+import { DEFAULT_AFTER_LOGIN, safeNext } from "@/features/auth/schemas";
 import { logIn } from "@/features/auth/server/login";
 import { getCustomer } from "@/features/auth/server/session";
 import { publicEnv } from "@/lib/env";
@@ -17,8 +17,8 @@ export const metadata: Metadata = { title: "Login", robots: { index: false, foll
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const { next, reset } = await searchParams;
   const nextPath = typeof next === "string" ? safeNext(next) : undefined;
-  if (await getCustomer()) redirect(nextPath ?? "/");
-  const registerHref = nextPath && nextPath !== "/" ? `/register?next=${encodeURIComponent(nextPath)}` : "/register";
+  if (await getCustomer()) redirect(nextPath ?? DEFAULT_AFTER_LOGIN);
+  const registerHref = nextPath && nextPath !== DEFAULT_AFTER_LOGIN ? `/register?next=${encodeURIComponent(nextPath)}` : "/register";
 
   return (
     <>
