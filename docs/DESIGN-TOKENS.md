@@ -41,10 +41,10 @@ Added by us (confirmed by the owner: red and dark text on green; the rest are pr
 | `--color-warning` | `#b54708` | Low stock, notices |
 | `--color-danger` | `#d92d20` | Errors, destructive buttons (same as price red) |
 | `--color-overlay` | `rgba(43,44,46,0.5)` | Modal and drawer backdrop |
-| `--color-neutral-subtle` | `#eef0eb` | Admin: neutral badge background, current sidebar link |
-| `--color-success-subtle` | `#e8f5d8` | Admin: success badge background (dark text on it, 12.3:1) |
-| `--color-warning-subtle` | `#fdf0e3` | Admin: warning badge background (12.5:1) |
-| `--color-danger-subtle` | `#fdeceb` | Admin: danger badge background (12.2:1) |
+| `--color-neutral-subtle` | `#eef0eb` | Admin and account pages: neutral badge background, current menu link |
+| `--color-success-subtle` | `#e8f5d8` | Admin and account pages: success badge background (dark text on it, 12.3:1) |
+| `--color-warning-subtle` | `#fdf0e3` | Admin and account pages: warning badge background (12.5:1) |
+| `--color-danger-subtle` | `#fdeceb` | Admin and account pages: danger badge background (12.2:1) |
 
 ### Contrast (WCAG, minimum 4.5:1 for normal text)
 

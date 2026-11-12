@@ -99,6 +99,8 @@ Two free alerts when a website order is placed. No SMS, no paid service.
 
 ### 4.4 Customers (`/admin/customers`)
 Built from orders (`customers` table), not accounts. List and search by phone or name: orders, total spent, cancelled and returned rate, last order, blocked. Detail: their orders, staff note, block or unblock, courier history (section 4.11).
+- **Accounts (part C, `docs/layouts/ACCOUNT.md`):** orders placed while logged in show the account; a closed account shows a **Deleted account** tag with its kept name, phone and email (section 8 there).
+- **Phone change requests (part C):** a count and a list of open requests (account, current phone, new phone, requested at). Staff call the new number, then **Approve** or **Reject** with a note (`review_phone_change`, Admin and System Admin, audited). Approve re-checks that the number is free.
 
 ### 4.5 Blocklist (`/admin/blocklist`)
 Blocked phones and IPs with reason, who added them and when. Add or remove an entry.

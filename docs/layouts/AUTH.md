@@ -123,7 +123,7 @@ Under the button: "By registering you agree to our **Terms** and **Privacy Polic
 - Email already used: "This email is already registered. Log in or reset your password."
 - Phone already used: "This phone number is already used. If it is yours, contact us on WhatsApp." (link from `config/site.ts`). An admin can then free the number (section 9).
 - New accounts always get the **Customer** role. Admin and System Admin accounts are never created here; a System Admin creates them.
-- Profile data (name, phone) is saved in a `profiles` table with a **unique index on the normalised phone**; RLS lets a user read and update only their own row (name and phone only). There is no role column: a profile is always a customer, and staff roles live only in `staff_roles`.
+- Profile data (name, phone) is saved in a `profiles` table with a **unique index on the normalised phone** (from part C: among active, not deleted, profiles); RLS lets a user read and update only their own row (name only from part C: phone changes are verified by staff and email cannot be changed, `ACCOUNT.md` section 5). There is no role column: a profile is always a customer, and staff roles live only in `staff_roles`.
 
 ### Forgot password (`/forgot-password`)
 Same shared look. Icon (`KeyRound`), title "Forgot password?", sub text "Enter your email and we will send you a reset link", **Email** field, **Send reset link** button, "Back to login" link.

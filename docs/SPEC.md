@@ -103,7 +103,7 @@ Three roles at launch. Staff logins are shared by the website and the future ERP
 | --- | --- | --- |
 | System Admin | Developers (2 to 3). **One account per developer, never shared**, so the audit log shows who changed what | Everything an Admin can, plus: add or remove admins, change roles, view and edit customer information, system settings. Seeded at setup, cannot be removed or demoted (enforced in the database) |
 | Admin | Management and staff. ERP users will map to this role | Products, variants, stock, orders, hero banners, brand logos, category settings. Analytics dashboard in phase 2 |
-| Customer | Shoppers | Browse, cart, guest checkout, track an order by number + phone, with no account. **Optional account** (launch scope since Nov 12, section 17): register, log in, reset password (part A); later view own orders and details (part C). Customers are never staff: a customer profile and a staff row cannot exist for the same login |
+| Customer | Shoppers | Browse, cart, guest checkout, track an order by number + phone, with no account. **Optional account** (launch scope since Nov 12, section 17): register, log in, reset password (part A); later view own orders, edit the name, request a phone change (verified by staff), save up to 2 addresses and delete the account (part C, `docs/layouts/ACCOUNT.md`; a deleted account's data is kept, not erased). Customers are never staff: a customer profile and a staff row cannot exist for the same login |
 
 - **No credentials in code.** The first System Admin is created by a seed step.
 - **Password resets:** a System Admin triggers a reset link for an Admin. Nobody sets or sees another person's password.
@@ -352,7 +352,7 @@ Launch moved from Oct 25 to **Nov 5** on Oct 22 (owner decision) to fit the admi
 
 Not decided. Ask the owner or wait for the layout.
 
-**Layouts still needed:** the account page (`/account`) before accounts part C starts. Content template and Contact page: `CONTENT.md` (proposed by the AI, Oct 22).
+**Layouts still needed:** none for launch. The account pages (`/account`, part C) are in `docs/layouts/ACCOUNT.md` (proposed by the AI, Nov 12; its section 11 questions need the owner before part C is built). Content template and Contact page: `CONTENT.md` (proposed by the AI, Oct 22).
 
 - [ ] **If checkout Turnstile is ever switched on** and fails in the Facebook or Instagram in-app browser: recommended fallback is to accept the order without the token, mark it "Unverified" for the confirmation call, and keep every other check. Not needed while it is off (section 6, decided Oct 21)
 
@@ -369,6 +369,7 @@ Not decided. Ask the owner or wait for the layout.
 - [ ] **Courier to integrate first** in phase 2
 - [ ] **Text for content pages** (About, Terms, Privacy, Return & Refund, Payment & Shipping, FAQ)
 - [ ] **Privacy page must mention Meta Pixel and Google Analytics cookies** (what they collect, how to opt out). The owner writes it in `/admin/content` before ads start
+- [ ] **Privacy page must say deleted accounts are kept** (closed and hidden from the customer, data kept **forever** for fraud and legal requests, as required for legal compliance in Bangladesh; never restored, `ACCOUNT.md` section 8)
 - [ ] Smaller assumptions are listed at the end of each layout file
 
 ## 19. Working rules for the AI or developer building this
