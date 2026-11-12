@@ -25,7 +25,7 @@ Read **only** what the task needs. Do not read whole folders or every doc "for c
 | Images and upload | `docs/DESIGN-TOKENS.md` section 5 | 12 |
 | Visual styling pass | `docs/DESIGN-TOKENS.md`, the component's layout doc | 14 |
 | Deployment, env vars, domains | `docs/DEPLOY.md`, `src/lib/app-mode.ts` | 2, 4 |
-| Customer accounts (**Phase 2 only**) | `docs/layouts/AUTH.md` | 6 |
+| Customer accounts (login, register, password reset, account menu) | `docs/layouts/AUTH.md`, `docs/layouts/NAVBAR.md` (account menu), `src/features/auth/README.md` | 5, 6, 17 |
 
 `docs/CHANGELOG.md` is history only; never read it to build.
 
@@ -34,7 +34,7 @@ If a request conflicts with the docs, say so before writing code.
 ## Hard rules
 1. **Budget:** only Vercel Pro and Supabase Pro are paid. Never add a paid service, a plan upgrade or a usage-billed feature (image optimization, image transformations, SMS, Redis, monitoring) without raising the cost first.
 2. **Layouts are the source of truth for UI.** Do not build a page or section whose layout file does not exist yet.
-3. **Stay in Phase 1 scope** (`docs/SPEC.md` section 17). Phase 1 is a guest-only store plus the staff admin area: **no customer accounts**. Never build anything marked **Phase 2** in the docs (customer login, register, Google login, `/account`, saved addresses, logged-in checkout). Out-of-scope items need a new decision.
+3. **Stay in launch scope** (`docs/SPEC.md` section 17). The store plus the staff admin area, with **customer accounts in three parts** (owner, Nov 12): **A** register, login, logout, forgot and reset password (built); **B** Google login, `/complete-profile`, the release-phone tool; **C** `/account`, saved addresses, logged-in checkout. Build a part only when its task says so. **Guest checkout stays**: an account is never required to order, and guest orders are never shown in an account. Never build anything else marked **Phase 2** in the docs. Out-of-scope items need a new decision.
 4. **Logic and looks stay separate.** Data fetching, validation and server actions live in `server/` files. Components receive plain typed props. The prop types are the contract a styling AI works against.
 5. **No hard-coded colors, fonts or spacing.** Use tokens (`docs/DESIGN-TOKENS.md`).
 6. **Never read cookies, headers or the session in layouts or in ISR pages.** It turns every page dynamic and removes the caching the site depends on. Anything that depends on the user (cart count, account menu, live stock) is a small client component that loads after the page.
@@ -61,10 +61,10 @@ If a request conflicts with the docs, say so before writing code.
 src/
   app/                    routes only, thin. page.tsx lists sections, nothing else
     (shop)/               storefront pages with navbar and footer: /, categories, product, search, checkout, order, track-order, content pages
-    (auth)/               customer login and register pages (Phase 2)
+    (auth)/               customer login, register, forgot and reset password (accounts part A)
     admin/                staff area with its own layout, including /admin/login
     api/                  route handlers
-  features/<name>/        layout, home, catalog, cart, checkout, orders, content, admin (auth and account in Phase 2)
+  features/<name>/        layout, home, catalog, cart, checkout, orders, content, admin, auth (account in part C)
     components/           presentational components, typed props
     server/               queries, actions, validation (no JSX)
     schemas.ts            Zod schemas shared by client and server

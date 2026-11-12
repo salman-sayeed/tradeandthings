@@ -4,7 +4,7 @@ Last updated: 2026-10-21. This file replaces the Google Doc "Trade & Things: Pro
 
 **Read order for any AI or developer:** `CLAUDE.md`, then this file, then the layout file for the thing you are building (`docs/ADMIN.md` for anything under `/admin`).
 
-**Two phases (decided Oct 14).** **Phase 1** (launch, Nov 5) is a guest-only store plus the staff admin area: there are **no customer accounts**. **Phase 2** (after launch) adds customer accounts. Anything marked **Phase 2** in these docs must not be built yet. Scope lists are in section 17.
+**Two phases (decided Oct 14).** **Phase 1** (launch, Nov 5) is a guest-only store plus the staff admin area. **Customer accounts moved into launch scope on Nov 12** (owner; full launch mid-December), built in parts A, B and C, with guest checkout unchanged. Anything else marked **Phase 2** in these docs must not be built yet. Scope lists are in section 17.
 
 **How to read this file:** everything here is decided unless it appears in section 18 (Open questions) or is marked *proposed*. Do not assume an answer to an open question. Ask the owner.
 
@@ -103,7 +103,7 @@ Three roles at launch. Staff logins are shared by the website and the future ERP
 | --- | --- | --- |
 | System Admin | Developers (2 to 3). **One account per developer, never shared**, so the audit log shows who changed what | Everything an Admin can, plus: add or remove admins, change roles, view and edit customer information, system settings. Seeded at setup, cannot be removed or demoted (enforced in the database) |
 | Admin | Management and staff. ERP users will map to this role | Products, variants, stock, orders, hero banners, brand logos, category settings. Analytics dashboard in phase 2 |
-| Customer | Shoppers | **Phase 1:** no account; browse, cart, guest checkout, track an order by number + phone. **Phase 2:** register, log in, view own orders and details |
+| Customer | Shoppers | Browse, cart, guest checkout, track an order by number + phone, with no account. **Optional account** (launch scope since Nov 12, section 17): register, log in, reset password (part A); later view own orders and details (part C). Customers are never staff: a customer profile and a staff row cannot exist for the same login |
 
 - **No credentials in code.** The first System Admin is created by a seed step.
 - **Password resets:** a System Admin triggers a reset link for an Admin. Nobody sets or sees another person's password.
@@ -117,8 +117,10 @@ Three roles at launch. Staff logins are shared by the website and the future ERP
 
 **Use Supabase Auth. Do not build auth by hand.** It covers signup, login, forgot password and Google login at no extra cost and without Firebase. Custom SMTP plugs into it for the emails.
 
-- **Phase 1: staff only.** Supabase Auth is used only for System Admin and Admin accounts, through a separate login at `/admin/login` with mandatory two-factor (`docs/ADMIN.md` section 2). **Public signup is switched off** in the Supabase dashboard, so nobody can create an account with the public key. There is no customer login, register or account page.
-- **Phase 2: customer accounts.** The customer rules below (phone, Google, verification, squatting) apply when accounts are added (`docs/layouts/AUTH.md`). Signup is switched on then, and admin accounts still cannot sign in through the customer `/login`.
+- **Staff:** System Admin and Admin accounts sign in only at `/admin/login` with mandatory two-factor (`docs/ADMIN.md` section 2).
+- **Customers (launch scope since Nov 12, built in parts A, B, C; `docs/layouts/AUTH.md`):** register, login, logout, forgot and reset password at `/login`, `/register`, `/forgot-password`, `/reset-password` (part A). **Public signup stays switched off** in Supabase: the register action creates the account on the server (service role, email marked confirmed) after Zod, Turnstile, the rate limit and the phone check, so nobody can create an account with the public key and skip those checks. Staff accounts are refused at `/login`, and a staff row and a customer profile can never share a login (enforced in the database).
+- **Separate sessions:** the customer session uses its own cookie name (`sb-tt-customer`), so it never mixes with the staff session (in development both run on localhost) and never opens `/admin`. The shop refreshes it in `src/proxy.ts` only on the account routes and `/checkout`, never on cached pages.
+- **Guest checkout stays (owner, Nov 12).** An account is never required to order. A logged-in order stores `orders.user_id`; guest orders are never shown in an account, even with the same phone or email.
 
 - **Validation:** Zod schemas shared by client and server for login, signup, forgot password, reset password and checkout.
 - **Phone number is required and unique** for registered accounts. Normalize input so `01XXXXXXXXX`, `8801XXXXXXXXX` and `+8801XXXXXXXXX` are the same number. Store the 11-digit local form. Valid pattern: `01[3-9]` followed by 8 digits. Guest orders may repeat a phone number. Details are decided in the auth layout.
@@ -129,7 +131,7 @@ Three roles at launch. Staff logins are shared by the website and the future ERP
 - **RLS on every table.** The `service_role` key never reaches the browser.
 - **Sanitize** anything users write that gets displayed.
 - **Uploads:** validate type and size, set storage policies.
-- **Headers and abuse:** security headers (CSP, HSTS), rate limiting (check what Vercel's firewall covers on Pro). **Cloudflare Turnstile (decided Oct 21): on the admin login only.** At checkout it is off by default (setting `checkout.turnstile_enabled`, staff can switch it on from Settings if bots appear); with it off, the checkout loads no Turnstile script and orders are not flagged. The shop project builds without Turnstile keys. Phase 2 signup decides its own bot check.
+- **Headers and abuse:** security headers (CSP, HSTS), rate limiting (check what Vercel's firewall covers on Pro). **Cloudflare Turnstile (decided Oct 21, extended Nov 12): on the admin login, and on customer Register, Forgot password and Login after 3 failed attempts (`AUTH.md`).** At checkout it is off by default (setting `checkout.turnstile_enabled`, staff can switch it on from Settings if bots appear); with it off, the checkout loads no Turnstile script and orders are not flagged. The shop project builds without Turnstile keys, but customer Register, Forgot password and repeated logins refuse to work without them.
 - **Dependencies:** `npm audit` or Dependabot.
 - **Backups:** test a restore before launch.
 - **Testing:** test every role against every table and action, including a logged-out user. AI-written RLS policies look right more often than they are right, so this is required.
@@ -173,7 +175,7 @@ A product belongs to **exactly one category**. Two levels only. Order below is t
 
 ## 8. Cart and guest checkout
 
-Customers can add to cart and check out without an account. The only identity a guest gives on checkout is a **phone number** (email optional, never verified). **In Phase 1 every order is a guest order.**
+Customers can add to cart and check out without an account. The only identity a guest gives on checkout is a **phone number** (email optional, never verified). **Every order can be a guest order; an account is never required (owner, Nov 12).** A logged-in order also stores the account (`orders.user_id`), and only those orders appear in the account (part C).
 
 - **Cart is a right-side drawer, not a page** (`docs/layouts/CART.md`). There is no `/cart` route.
 - **Cart storage:** browser localStorage only, holding `{variantId, qty}`. Same for guests and registered users: no account cart, no merge on login. Name, image, price and stock are fetched fresh (uncached) when the drawer opens. No stock reservation until the order is placed.
@@ -273,9 +275,9 @@ Category pages are **one template** fed by the category tree. Content pages are 
 | 4 | Cart drawer (no page) | none (opens over any page) | **Done** (`CART.md`) | |
 | 5 | Checkout (fields, delivery charge, coupons, manual payment) | `/checkout` | **Done** (`CHECKOUT.md`) | |
 | 6 | Order page: confirmation and tracking in one | `/order/[number]` | **Done** (`TRACK-ORDER.md`) | |
-| 7 | Sign in, Register, Forgot password, Reset password (one shared look) | `/login`, `/register`, `/forgot-password`, `/reset-password`, `/complete-profile` | **Done** (`AUTH.md`). **Phase 2** | |
+| 7 | Sign in, Register, Forgot password, Reset password (one shared look) | `/login`, `/register`, `/forgot-password`, `/reset-password`, `/complete-profile` | **Done** (`AUTH.md`). Part A built; `/complete-profile` is part B | Mid-December |
 | 8 | Track order lookup (number + phone) | `/track-order` | **Done** (`TRACK-ORDER.md`) | |
-| 9 | My account (details, order list) | `/account` | **Phase 2.** Layout needed before Phase 2 starts | After launch |
+| 9 | My account (details, order list) | `/account` | **Accounts part C.** Layout needed before part C starts | Mid-December |
 | 9a | Staff login and two-factor | `/admin/login`, `/admin/login/verify` | **Done** (`ADMIN.md`). Plain functional UI | |
 | 10 | Content template: About, Terms, Privacy, Return & Refund, Payment & Shipping, FAQ | `/about`, `/terms`, `/privacy`, `/return-refund`, `/payment-shipping`, `/faq` | **Done** (`CONTENT.md`) | |
 | 11 | Contact Us: phone, WhatsApp, address, email. **No contact form** (needs email sending, attracts spam) | `/contact` | **Done** (`CONTENT.md`) | |
@@ -331,9 +333,14 @@ Rewritten Oct 14 (the first plan assumed the backend was built Oct 11 to 14; no 
 
 Launch moved from Oct 25 to **Nov 5** on Oct 22 (owner decision) to fit the admin redesign and real-phone QA. This plan has no slack. Check progress against it every evening and cut early (list below) rather than late.
 
-**Phase 1 (by Nov 5):** storefront, categories, variants and size popup, search, filters, **guest checkout only**, COD and manual payments, order page and tracking, admin area with staff login and 2FA, order management, temporary admin product entry, on-site inventory, roles (System Admin, Admin), basic security, Meta Pixel, Google Analytics, SEO basics, content and contact pages.
+**Phase 1 (by Nov 5):** storefront, categories, variants and size popup, search, filters, guest checkout, COD and manual payments, order page and tracking, admin area with staff login and 2FA, order management, temporary admin product entry, on-site inventory, roles (System Admin, Admin), basic security, Meta Pixel, Google Analytics, SEO basics, content and contact pages.
 
-**Phase 2 (after launch):** customer accounts (register, login, Google login, forgot and reset password, `/complete-profile`, the "release phone" tool, `/account` with order list and saved addresses, logged-in checkout with prefill), analytics dashboard, courier API, Meta Conversions API, reviews.
+**Customer accounts (moved into launch scope, owner Nov 12; full launch mid-December).** Built in three parts, each its own task and branch. Guest checkout stays exactly as it is: an account is never required, and guest orders are never shown in an account.
+- **Part A:** register, login (email or phone), logout, forgot and reset password, the navbar account menu, checkout prefill from the profile and `orders.user_id` (`AUTH.md` sections 1 to 5, 10, 11).
+- **Part B:** Google login, `/complete-profile`, the System Admin "release phone" tool (`AUTH.md` sections 6, 7, 9).
+- **Part C:** `/account` with the order list and saved addresses, logged-in checkout with the saved-address picker (needs the account layout, section 18).
+
+**Phase 2 (after launch):** analytics dashboard, courier API, Meta Conversions API, reviews.
 
 **If time runs short, cut in this order:** (1) per-product size chart overrides, (2) admin screen for brand logos (use a config file), (3) admin screen for home category cards (seed them), (4) coupon admin screen (create coupons with a seed or SQL migration), (5) filter groups (Style, Origin) on subcategory pages.
 
@@ -345,7 +352,7 @@ Launch moved from Oct 25 to **Nov 5** on Oct 22 (owner decision) to fit the admi
 
 Not decided. Ask the owner or wait for the layout.
 
-**Layouts still needed:** none for Phase 1. The account page (`/account`) is needed before Phase 2 starts. Content template and Contact page: `CONTENT.md` (proposed by the AI, Oct 22).
+**Layouts still needed:** the account page (`/account`) before accounts part C starts. Content template and Contact page: `CONTENT.md` (proposed by the AI, Oct 22).
 
 - [ ] **If checkout Turnstile is ever switched on** and fails in the Facebook or Instagram in-app browser: recommended fallback is to accept the order without the token, mark it "Unverified" for the confirmation call, and keep every other check. Not needed while it is off (section 6, decided Oct 21)
 
