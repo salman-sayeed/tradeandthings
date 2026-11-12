@@ -443,14 +443,14 @@ isOneToOne: false
                   ]
                 },"orders": {
                   Row: {
-                    "address": string | null,"admin_note": string | null,"area_id": number | null,"area_name": string,"cancel_reason": string | null,"cancelled_at": string | null,"channel": string,"confirmation_email_at": string | null,"confirmation_email_status": string | null,"confirmed_at": string | null,"counted_in_sales": boolean,"coupon_code": string | null,"coupon_id": number | null,"courier_name": string | null,"customer_id": number | null,"customer_name": string,"delivered_at": string | null,"delivery_charge": number,"discount": number,"district_id": number | null,"district_name": string,"due_amount": number | null,"email": string | null,"id": number,"idempotency_key": string | null,"ip": unknown,"note": string | null,"order_number": string,"paid_amount": number,"payment_method": string,"payment_status": string,"phone": string,"placed_at": string,"status": string,"subtotal": number,"total": number,"tracking_number": string | null,"tracking_url": string | null,"unverified": boolean,"updated_at": string
+                    "address": string | null,"admin_note": string | null,"area_id": number | null,"area_name": string,"cancel_reason": string | null,"cancelled_at": string | null,"channel": string,"confirmation_email_at": string | null,"confirmation_email_status": string | null,"confirmed_at": string | null,"counted_in_sales": boolean,"coupon_code": string | null,"coupon_id": number | null,"courier_name": string | null,"customer_id": number | null,"customer_name": string,"delivered_at": string | null,"delivery_charge": number,"discount": number,"district_id": number | null,"district_name": string,"due_amount": number | null,"email": string | null,"id": number,"idempotency_key": string | null,"ip": unknown,"note": string | null,"order_number": string,"paid_amount": number,"payment_method": string,"payment_status": string,"phone": string,"placed_at": string,"status": string,"subtotal": number,"total": number,"tracking_number": string | null,"tracking_url": string | null,"unverified": boolean,"updated_at": string,"user_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "address"?: string | null,"admin_note"?: string | null,"area_id"?: number | null,"area_name": string,"cancel_reason"?: string | null,"cancelled_at"?: string | null,"channel"?: string,"confirmation_email_at"?: string | null,"confirmation_email_status"?: string | null,"confirmed_at"?: string | null,"counted_in_sales"?: boolean,"coupon_code"?: string | null,"coupon_id"?: number | null,"courier_name"?: string | null,"customer_id"?: number | null,"customer_name": string,"delivered_at"?: string | null,"delivery_charge": number,"discount"?: number,"district_id"?: number | null,"district_name": string,"due_amount"?: never,"email"?: string | null,"id"?: never,"idempotency_key"?: string | null,"ip"?: unknown,"note"?: string | null,"order_number": string,"paid_amount"?: number,"payment_method": string,"payment_status"?: string,"phone": string,"placed_at"?: string,"status"?: string,"subtotal": number,"total": number,"tracking_number"?: string | null,"tracking_url"?: string | null,"unverified"?: boolean,"updated_at"?: string
+                    "address"?: string | null,"admin_note"?: string | null,"area_id"?: number | null,"area_name": string,"cancel_reason"?: string | null,"cancelled_at"?: string | null,"channel"?: string,"confirmation_email_at"?: string | null,"confirmation_email_status"?: string | null,"confirmed_at"?: string | null,"counted_in_sales"?: boolean,"coupon_code"?: string | null,"coupon_id"?: number | null,"courier_name"?: string | null,"customer_id"?: number | null,"customer_name": string,"delivered_at"?: string | null,"delivery_charge": number,"discount"?: number,"district_id"?: number | null,"district_name": string,"due_amount"?: never,"email"?: string | null,"id"?: never,"idempotency_key"?: string | null,"ip"?: unknown,"note"?: string | null,"order_number": string,"paid_amount"?: number,"payment_method": string,"payment_status"?: string,"phone": string,"placed_at"?: string,"status"?: string,"subtotal": number,"total": number,"tracking_number"?: string | null,"tracking_url"?: string | null,"unverified"?: boolean,"updated_at"?: string,"user_id"?: string | null
                   }
                   Update: {
-                    "address"?: string | null,"admin_note"?: string | null,"area_id"?: number | null,"area_name"?: string,"cancel_reason"?: string | null,"cancelled_at"?: string | null,"channel"?: string,"confirmation_email_at"?: string | null,"confirmation_email_status"?: string | null,"confirmed_at"?: string | null,"counted_in_sales"?: boolean,"coupon_code"?: string | null,"coupon_id"?: number | null,"courier_name"?: string | null,"customer_id"?: number | null,"customer_name"?: string,"delivered_at"?: string | null,"delivery_charge"?: number,"discount"?: number,"district_id"?: number | null,"district_name"?: string,"due_amount"?: never,"email"?: string | null,"id"?: never,"idempotency_key"?: string | null,"ip"?: unknown,"note"?: string | null,"order_number"?: string,"paid_amount"?: number,"payment_method"?: string,"payment_status"?: string,"phone"?: string,"placed_at"?: string,"status"?: string,"subtotal"?: number,"total"?: number,"tracking_number"?: string | null,"tracking_url"?: string | null,"unverified"?: boolean,"updated_at"?: string
+                    "address"?: string | null,"admin_note"?: string | null,"area_id"?: number | null,"area_name"?: string,"cancel_reason"?: string | null,"cancelled_at"?: string | null,"channel"?: string,"confirmation_email_at"?: string | null,"confirmation_email_status"?: string | null,"confirmed_at"?: string | null,"counted_in_sales"?: boolean,"coupon_code"?: string | null,"coupon_id"?: number | null,"courier_name"?: string | null,"customer_id"?: number | null,"customer_name"?: string,"delivered_at"?: string | null,"delivery_charge"?: number,"discount"?: number,"district_id"?: number | null,"district_name"?: string,"due_amount"?: never,"email"?: string | null,"id"?: never,"idempotency_key"?: string | null,"ip"?: unknown,"note"?: string | null,"order_number"?: string,"paid_amount"?: number,"payment_method"?: string,"payment_status"?: string,"phone"?: string,"placed_at"?: string,"status"?: string,"subtotal"?: number,"total"?: number,"tracking_number"?: string | null,"tracking_url"?: string | null,"unverified"?: boolean,"updated_at"?: string,"user_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -495,6 +495,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "payment_methods"
       referencedColumns: ["code"]
+    },{
+      foreignKeyName: "orders_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["user_id"]
     }
                   ]
                 },"origins": {
@@ -634,6 +640,20 @@ isOneToOne: false
       referencedRelation: "size_sets"
       referencedColumns: ["code"]
     }
+                  ]
+                },"profiles": {
+                  Row: {
+                    "created_at": string,"full_name": string,"phone": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"full_name": string,"phone": string,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"full_name"?: string,"phone"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
                   ]
                 },"push_subscriptions": {
                   Row: {
@@ -915,6 +935,15 @@ isOneToOne: false
 "admin_save_product":
 { Args: { "p": Json }; Returns: number
                            },
+"create_customer_profile":
+{ Args: { "p_full_name": string,"p_phone": string,"p_user_id": string }; Returns: undefined
+                           },
+"customer_login_email":
+{ Args: { "p_phone": string }; Returns: string
+                           },
+"customer_phone_taken":
+{ Args: { "p_phone": string }; Returns: boolean
+                           },
 "expire_unpaid_orders":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
@@ -925,6 +954,9 @@ isOneToOne: false
 { Args: { "p_product_id": number }; Returns: {
               "price": number,"size_label": string,"stock_qty": number,"variant_id": number
             }[]
+                           },
+"is_staff_login":
+{ Args: { "p_email"?: string,"p_user_id"?: string }; Returns: boolean
                            },
 "log_out_all_staff":
 { Args: Record<PropertyKey, never>; Returns: number
@@ -943,6 +975,9 @@ isOneToOne: false
                            },
 "quote_order":
 { Args: { "p_area_id"?: number,"p_coupon_code"?: string,"p_district_id"?: number,"p_items": Json,"p_phone"?: string }; Returns: Json
+                           },
+"rate_limit_count":
+{ Args: { "p_bucket": string,"p_key": string }; Returns: number
                            },
 "rate_limit_hit":
 { Args: { "p_bucket": string,"p_key": string,"p_record"?: boolean }; Returns: boolean

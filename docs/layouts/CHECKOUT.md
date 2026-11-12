@@ -35,7 +35,7 @@ src/app/api/checkout/quote/route.ts   POST, never cached
 ```
 
 - The page is **dynamic and `noindex`**. It may read the session (it is not an ISR page and not in a layout).
-- **Phase 1 is guest-only** (`SPEC.md` section 17): build no login prompt, no saved-address picker and no profile prefill. Those parts are marked **Phase 2** below.
+- **Guest checkout stays as it is** (owner, Nov 12): an account is never required. **Accounts part A (built):** when logged in, name, phone and email are prefilled from the profile (editable) and the order stores `orders.user_id`. The login prompt and saved-address picker are **part C** (marked Phase 2 below).
 - Components get plain typed props. All money maths lives in `server/quote.ts`: **one function** used for the on-screen preview and for placing the order, so the two can never disagree.
 
 ## 2. Page layout
@@ -93,7 +93,7 @@ Checkout
 - **District and Area/Thana come from database tables** (`districts`, `areas`), seeded once by the migration `..._districts_areas.sql` (decided Oct 21): districts and upazilas from the MIT-licensed `bangladesh-geojson` dataset, plus the 50 Dhaka Metropolitan Police thanas under Dhaka (55 Dhaka areas in all). Source, license and corrections are noted in the migration. Dhaka localities that are not thanas (for example Lalmatia) go in the free-text Address.
 - District and Area/Thana stay required even without an address: they set the delivery charge.
 - The delivery charge depends on this choice (section 5). Until both are chosen the summary shows "Calculated after you choose your area".
-- **Logged-in users (Phase 2):** name, phone and email are prefilled from the profile. `SavedAddressPicker` appears above the form and fills it when one is chosen. Saved addresses are managed in Account.
+- **Logged-in users:** name, phone and email are prefilled from the profile (part A, built; they override the browser's saved details and stay editable). `SavedAddressPicker` appears above the form and fills it when one is chosen (part C). Saved addresses are managed in Account (part C).
 - **Guests:** the last used details are prefilled from the browser (localStorage). A guest gives only a phone number as identity (SPEC section 8).
 - All fields validated in the browser and again on the server with the same Zod schema.
 

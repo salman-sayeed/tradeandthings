@@ -1,10 +1,10 @@
 # Navbar and Floating Elements
 
-Last updated: 2026-10-24. Read `CLAUDE.md`, `docs/SPEC.md` and `docs/DESIGN-TOKENS.md` first. The owner's original layout notes are the source; decisions made in discussion are merged in. Items not yet confirmed by the owner are in section 12.
+Last updated: 2026-11-12. Read `CLAUDE.md`, `docs/SPEC.md` and `docs/DESIGN-TOKENS.md` first. The owner's original layout notes are the source; decisions made in discussion are merged in. Items not yet confirmed by the owner are in section 12.
 
 Scope: desktop navbar, mobile header and menu drawer, floating cart, scroll-to-top.
 
-> **Phase 1 has no customer accounts** (`SPEC.md` section 17). The Account / Sign in button, `AccountAction`, `DrawerProfileCard` and the logged-in states are **Phase 2**: do not build them yet. Everything else here is Phase 1.
+> **Customer accounts are in launch scope since Nov 12** (`SPEC.md` section 17). Built in part A: the desktop Account / Sign in button (`AccountMenu`) and `DrawerProfileCard`. Until part C there is no `/account`: the menus offer Login and Register, or the name and Log out.
 
 ## 1. Component tree
 
@@ -23,11 +23,11 @@ features/layout/
       MobileHeader.tsx         menu button, centered logo, search and cart icons
       MobileSearchBar.tsx      opens under the header
       MobileDrawer.tsx         client. Slide-in menu
-      DrawerProfileCard.tsx    client. Guest or logged-in card. Phase 2
+      DrawerProfileCard.tsx    client. Guest or logged-in card
       DrawerCategories.tsx     accordion from the category tree
       DrawerQuickLinks.tsx
     CartBadge.tsx              client. Reads the cart store
-    AccountAction.tsx          client. Reads the session. Phase 2
+    desktop/AccountMenu.tsx    client. Account state from /api/account/me after load (built as AccountAction)
     FloatingCart.tsx           client
     ScrollToTop.tsx            client
   server/
@@ -42,7 +42,7 @@ features/layout/
 | Category tree (name, slug, parent, sort order, group label) | Database | Same query feeds navbar, footer, drawer. Cached, revalidated by tag `categories` |
 | Contact links (phone, WhatsApp) | `config/site.ts` | Single source, also used by footer and Contact page |
 | Cart item count | Client cart store (localStorage) | Not available on the server |
-| Session (name, phone) | Supabase client session, in the browser | Not available on the server. Phase 2 |
+| Session (name, phone) | `/api/account/me` after load, only when the `tt-account` marker cookie exists | Never read on the server in the navbar (rule 6) |
 
 If the category query fails, render the last cached tree. If there is none, render only Home and the main bar. Never throw.
 
@@ -68,7 +68,7 @@ Two rows, about 112 px total (main bar about 72 px, category bar about 40 px). C
 | --- | --- | --- | --- |
 | Track Order | Track Order | `/track-order` | |
 | Cart | Cart | opens cart drawer | **Only this button has a badge:** a small circle on the icon's corner showing the number of items in the cart. Hidden when 0. Shows `99+` above 99 |
-| Account (**Phase 2**) | Account (logged in) or Sign in (guest) | `/account` or `/login` | Not shown in Phase 1. Decided on the client after load. Reserve the label space so nothing jumps |
+| Account | Account (logged in) or Sign in (guest) | Opens a menu like More: guest **Login**, **Register**; logged in the name and phone, then **Log out** (**My account** comes with part C) | Decided on the client after load. Reserve the label space so nothing jumps |
 | More | More | opens menu | See below |
 
 Wishlist is **dropped**. Do not add it.
@@ -142,9 +142,9 @@ Slides in from the left, width 85% of the screen up to 360 px, with a dark backd
 
 Top to bottom:
 
-1. **Profile card (Phase 2).** A fixed circular profile icon (users cannot upload a picture). In Phase 1 the drawer starts with Categories.
-   - **Logged in:** Name, and below it the phone number. Tapping the card goes to `/account`.
-   - **Not logged in:** "Hello There" and below it a **Sign in** link to `/login`.
+1. **Profile card.** A fixed circular profile icon (users cannot upload a picture).
+   - **Logged in:** Name, and below it the phone number, with **Log out**. From part C, tapping the card goes to `/account`.
+   - **Not logged in:** "Hello There" and below it **Sign in** (`/login`) or **Register** (`/register`).
 2. **Categories.** Home, then each top-level category in order. Men, Women and Footwear expand as an accordion to show subcategories (Footwear in its two groups). Others are plain links.
 3. **Quick links:** Track Order, About Us, Policies, Call Us (`tel:`), WhatsApp. (Track Order is on this list because COD customers need it and the mobile header has no room for it.)
 
@@ -170,8 +170,8 @@ The drawer header shows the logo (about 32 px, always the dark file: the drawer 
 | --- | --- |
 | Cart empty | No badge, floating cart hidden |
 | Cart not loaded yet | Badge area reserved (fixed size) so nothing shifts |
-| Logged out (Phase 2) | Account button says "Sign in"; drawer shows "Hello There" |
-| Logged in (Phase 2) | Account button says "Account"; drawer shows name and phone |
+| Logged out | Account button says "Sign in"; drawer shows "Hello There" |
+| Logged in | Account button says "Account"; drawer shows name and phone |
 | Category data unavailable | See section 2 |
 | Dropdown open | Backdrop is not needed; page below stays interactive |
 

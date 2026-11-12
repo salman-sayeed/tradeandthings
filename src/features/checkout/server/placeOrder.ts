@@ -3,6 +3,7 @@
 import { after } from "next/server";
 import { siteConfig } from "@/config/site";
 import { notifyNewOrder } from "@/features/admin/alerts/server/push";
+import { getCustomer } from "@/features/auth/server/session";
 import { sendOrderConfirmation } from "@/features/orders/server/sendOrderConfirmation";
 import { clientIp } from "@/lib/client-ip";
 import { createServiceClient } from "@/lib/supabase/admin";
@@ -40,6 +41,9 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
     return { ok: false, field: "turnstile", message: "We could not confirm you are not a robot. Please try again." };
   }
 
+  // Logged in: the order also belongs to the account (part C lists it). Guests stay guests.
+  const customer = await getCustomer();
+
   const { data, error } = await createServiceClient().rpc("place_order", {
     p: {
       items: p.items.map((i) => ({ variant_id: Number(i.variantId), qty: i.qty })),
@@ -57,6 +61,7 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
       expected_total: p.expectedTotal,
       unverified: check.unverified,
       channel: "website",
+      user_id: customer?.userId ?? null,
     },
   });
   if (error) {

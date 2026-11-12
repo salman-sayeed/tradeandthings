@@ -1,8 +1,8 @@
 # Auth pages layout and rules
 
-Last updated: 2026-10-14. Read `CLAUDE.md`, `docs/SPEC.md` (sections 5, 6 and 11), `docs/layouts/CHECKOUT.md` and `docs/DESIGN-TOKENS.md` first. The owner's layout notes are the source; decisions made in discussion are merged in. Items not yet confirmed are in section 11.
+Last updated: 2026-11-12. Read `CLAUDE.md`, `docs/SPEC.md` (sections 5, 6 and 11), `docs/layouts/CHECKOUT.md` and `docs/DESIGN-TOKENS.md` first. The owner's layout notes are the source; decisions made in discussion are merged in. Items not yet confirmed are in section 11.
 
-> **Phase 2. Do not build this file in Phase 1**, except **section 10 (email setup)**, which order emails and staff password resets need at launch. Staff login and two-factor are Phase 1 and live in **`docs/ADMIN.md` section 2**. The layout below is final and waits for Phase 2.
+> **In launch scope since Nov 12 (owner), built in three parts.** **Part A** (now): Login, Register, Logout, Forgot and Reset password, the navbar account menu, checkout prefill and `orders.user_id` (sections 1 to 5, 10, 11, without the Google button). **Part B:** Google login, `/complete-profile`, release phone (sections 6, 7, 9). **Part C:** `/account`, saved addresses, logged-in checkout (needs its layout). Build only the part a task names. Guest checkout stays exactly as it is: an account is never required to order, and guest orders are never shown in an account. Staff login and two-factor live in **`docs/ADMIN.md` section 2**.
 
 Scope: customer Login, Register, Forgot password, Reset password, the "add your phone" step after Google signup, and the System Admin "release phone" tool. All use **Supabase Auth**; nothing is built by hand.
 
@@ -19,6 +19,9 @@ Scope: customer Login, Register, Forgot password, Reset password, the "add your 
 | Emails sent | Password reset only (plus order emails, `CHECKOUT.md` section 9) |
 | Email service | **Brevo free plan** (300 emails/day), sender `noreply@tradeandthings.com`. A shop-only Gmail with an app password is the temporary backup. Switching is only a Supabase SMTP setting. Upgrading Brevo later is allowed but is not needed now |
 | Admin login and 2FA | Separate staff login at `/admin/login` with a required authenticator-app code (`ADMIN.md` section 2). Staff never sign in through `/login` |
+| Account creation | **Public signup stays off** in Supabase. The register action creates the user on the server (service role, `email_confirm: true`) after all checks, then signs in. Nobody can sign up with the public key and skip the checks |
+| Customer and staff | A login is either a customer (`profiles` row) or staff (`staff` row), never both: database triggers refuse the second one |
+| Session | Own cookie name `sb-tt-customer` (`src/lib/supabase/customer.ts`), separate from the staff session. Refreshed in `src/proxy.ts` only on `/login`, `/register`, `/forgot-password`, `/reset-password`, `/auth/*`, `/checkout` (and `/account` in part C) |
 | Phone squatting | Handled by the System Admin "release phone" tool at launch (section 9) |
 
 ## 2. Code structure
@@ -51,6 +54,8 @@ src/app/auth/callback/route.ts           Google and reset-link return
 ```
 
 All auth pages are **dynamic and `noindex`**. They share one look (`AuthCard`). Components get typed props; all calls to Supabase live in `server/`.
+
+**As built in part A** (`src/features/auth/README.md`): `AuthField` (icon input), `SubmitButton`, `FormAlert`, `useAuthForm` added; `logout.ts`, `session.ts` (`getCustomer`), `limits.ts` added; `GoogleButton`, `AuthDivider`, `CompletePhoneForm`, `completePhone.ts`, `releasePhone.ts`, `/complete-profile` and `/auth/callback` wait for part B. The reset link opens `/reset-password` directly (section 5). The navbar reads the account from `GET /api/account/me` after load.
 
 ## 3. Shared layout
 
@@ -86,16 +91,16 @@ Breadcrumb **Home > Login**. Main card: icon, "Login". Mini card "Login with cre
 3. Row: checkbox **Remember me**, and on the right **Forgot password?** (links to `/forgot-password`).
 4. **Login** button.
 
-Below the mini card: "or login with", the round Google button, then "Don't have an account? **Register**".
+Below the mini card: "or login with", the round Google button, then "Don't have an account? **Register**". (The divider and Google button come with part B; part A shows only the Register line.)
 
 **Behavior:**
 - The server decides: if the input contains `@` it is an email; otherwise it is normalised as a phone (`01XXXXXXXXX`, same rules as `CHECKOUT.md` section 4). For a phone, the server looks up the account's email (service role, server only) and signs in with email and password. Supabase phone login is **not** used (it needs paid SMS).
 - **Every failure shows the same message:** "Incorrect login details". Never say whether the email or phone exists.
 - **Remember me** on: long session (Supabase default). Off: the session cookie ends when the browser closes.
-- After login, go to the `next` address if present, otherwise `/account`. **Only same-site paths** are accepted as `next` (must start with `/` and not `//`), to block open-redirect tricks. The cart is in the browser, so it survives login.
-- A logged-in visitor who opens `/login` or `/register` is sent to `/account`.
+- After login, go to the `next` address if present, otherwise `/account` (**until part C: the home page `/`**). **Only same-site paths** are accepted as `next` (must start with `/` and not `//`), to block open-redirect tricks. The cart is in the browser, so it survives login.
+- A logged-in visitor who opens `/login` or `/register` is sent to `/account` (until part C: `/`).
 - Admin and System Admin accounts are **refused** here with the same generic message; staff log in at `/admin/login` (`ADMIN.md` section 2).
-- Rate limit by IP and by identifier. After 3 failed attempts in a short time, require the Turnstile challenge.
+- Rate limit by IP and by identifier (`rate_limit_hits`, failed logins only, 10 minutes; limits in settings `auth.login_failures_per_identifier` (5) and `auth.login_failures_per_ip` (20)). Over the limit: "Too many attempts. Please wait 10 minutes and try again." After 3 failed attempts for the identifier or the IP, require the Turnstile challenge.
 
 ## 5. Register, Forgot password, Reset password
 
@@ -114,23 +119,25 @@ Under the button: "By registering you agree to our **Terms** and **Privacy Polic
 
 **Behavior:**
 - Invisible Turnstile, honeypot field and rate limit per IP (as in `CHECKOUT.md` section 9).
-- On success the user is **logged in immediately** and sent to `next` or `/account`. No verification email, no waiting screen.
+- On success the user is **logged in immediately** and sent to `next` or `/account` (until part C: `/`). No verification email, no waiting screen.
 - Email already used: "This email is already registered. Log in or reset your password."
 - Phone already used: "This phone number is already used. If it is yours, contact us on WhatsApp." (link from `config/site.ts`). An admin can then free the number (section 9).
 - New accounts always get the **Customer** role. Admin and System Admin accounts are never created here; a System Admin creates them.
-- Profile data (name, phone) is saved in a `profiles` table with a **unique index on the normalised phone**; RLS lets a user read and update only their own row (but not their role).
+- Profile data (name, phone) is saved in a `profiles` table with a **unique index on the normalised phone**; RLS lets a user read and update only their own row (name and phone only). There is no role column: a profile is always a customer, and staff roles live only in `staff_roles`.
 
 ### Forgot password (`/forgot-password`)
 Same shared look. Icon (`KeyRound`), title "Forgot password?", sub text "Enter your email and we will send you a reset link", **Email** field, **Send reset link** button, "Back to login" link.
 - **Email only** (no SMS).
 - Always answers "If an account exists for this email, we have sent a reset link." Never reveals whether the email exists.
 - Rate limit: 3 requests per hour per email and per IP, with Turnstile.
+- A staff email gets the same answer but **no email is sent** (staff reset through a System Admin, `ADMIN.md` 4.12).
 - If sending fails (for example Brevo's 300/day cap is reached): "Email service is busy. Please try again later."
 
 ### Reset password (`/reset-password`)
-Reached from the link in the email, which goes through `/auth/callback`. Icon, title "Set a new password", **New password** and **Confirm new password** (both with eye buttons, 8 to 32 characters), **Update password** button.
+Reached from the link in the email: `/reset-password?token_hash=…&type=recovery` (the shared recovery template, section 10). The token is used **only when the form is submitted** (verify, then set the password, in one server action), never on page load, because mail scanners open links and would use up the one-time token (same as the staff link). `/auth/callback` is for Google in part B. Icon, title "Set a new password", **New password** and **Confirm new password** (both with eye buttons, 8 to 32 characters), **Update password** button.
 - The link works for about 1 hour. An expired or used link shows "This link has expired" and a button to request a new one.
-- On success: "Password updated", then go to login. Supabase signs other sessions out.
+- On success: "Password updated", then go to login. The action signs out every session of the account (scope global), so the person logs in with the new password.
+- A staff account's link is refused here with the expired message.
 - A Google-only user who uses this flow is simply adding a password to their account (acceptable, because they own the email).
 
 ## 6. Google login and the phone step
@@ -168,12 +175,13 @@ Phone is unique but not verified, so a number can be claimed by the wrong person
 - Before launch: `tradeandthings.com` added to Brevo with SPF, DKIM and DMARC records set at Name.com, SMTP activated by Brevo support, a test reset email received in Gmail and in another mailbox.
 - Brevo's free plan is 300 emails a day, shared by password resets and order emails. Watch this in Brevo's dashboard. Upgrading Brevo is a later option, not part of launch.
 - Customise the Supabase **reset password** email template in English with the shop name, a clear button and a line that the link expires in an hour. Keep the template text in the repo (`supabase/templates/`). The "confirm signup" template is unused.
+- Supabase has **one** reset password template per project, shared by staff and customers. Its link is `{{ .RedirectTo }}?token_hash=…&type=recovery`; the redirect decides the page (staff: the admin's `/admin/login/set-password`, customers: the shop's `/reset-password`), so the wording is neutral (`templates/recovery.html`, subject "Set a new Trade & Things password").
 - SMTP login and keys live only in the Supabase dashboard. Never in the repo or in chat.
 - Set Supabase's auth email rate limit explicitly once custom SMTP is on.
 
 ## 11. Security summary and acceptance checks
 
-**Always:** Zod on client and server; Turnstile on Register and Forgot password and after failed logins; rate limits; generic error messages; sessions in secure cookies through `@supabase/ssr`; passwords never logged or trimmed; `next` limited to same-site paths; service role key only on the server. If Supabase offers leaked-password protection on the current plan, turn it on.
+**Always:** Zod on client and server; Turnstile on Register and Forgot password and after failed logins; rate limits; generic error messages; sessions in secure cookies through `@supabase/ssr` (own cookie name, section 1); passwords never logged or trimmed; `next` limited to same-site paths; service role key only on the server. If Supabase offers leaked-password protection on the current plan, turn it on.
 
 **Acceptance:**
 - [ ] Register logs the user in immediately; a duplicate email and a duplicate phone each give the right message.

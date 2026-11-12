@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getCustomer } from "@/features/auth/server/session";
 import { CheckoutPage } from "@/features/checkout/components/CheckoutPage";
 import { getDistricts } from "@/features/checkout/server/deliveryZones";
 import { getPaymentMethods, isTurnstileEnabled } from "@/features/checkout/server/getCheckoutSettings";
@@ -12,10 +13,11 @@ export const metadata: Metadata = { title: "Checkout", robots: { index: false, f
 export default async function Checkout({ searchParams }: PageProps<"/checkout">) {
   const { buy } = await searchParams;
   const buyVariantId = typeof buy === "string" && /^\d{1,18}$/.test(buy) ? buy : null;
-  const [districts, paymentMethods, turnstileOn] = await Promise.all([
+  const [districts, paymentMethods, turnstileOn, customer] = await Promise.all([
     getDistricts(),
     getPaymentMethods(),
     isTurnstileEnabled(),
+    getCustomer(),
   ]);
 
   return (
@@ -31,6 +33,7 @@ export default async function Checkout({ searchParams }: PageProps<"/checkout">)
         paymentMethods={paymentMethods}
         turnstileSiteKey={turnstileOn ? (publicEnv.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? null) : null}
         buyVariantId={buyVariantId}
+        profile={customer ? { customerName: customer.name, phone: customer.phone, email: customer.email } : null}
       />
     </>
   );

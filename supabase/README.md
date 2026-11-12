@@ -20,9 +20,9 @@ Read this before opening any SQL file. Decisions: `docs/SPEC.md` sections 4, 5, 
 | TypeScript types | `supabase gen types typescript --local > src/lib/database.types.ts` |
 | Deploy to production | `supabase db push` (after review, never from a preview branch) |
 
-Auth settings (local `config.toml`; set the same in the production dashboard): public signup off, passwords 12+, TOTP MFA on, no session time-box or inactivity limit (decided Oct 16: staff stay signed in; a System Admin can log out one or all, `docs/ADMIN.md` section 4.12).
+Auth settings (local `config.toml`; set the same in the production dashboard): public signup off (customers are created by the shop's register action on the server), minimum password length 8 (customers 8 to 32; staff 12+ is checked by the admin's own form), TOTP MFA on, no session time-box or inactivity limit (decided Oct 16: staff stay signed in; a System Admin can log out one or all, `docs/ADMIN.md` section 4.12).
 
-Staff emails (once per environment; local reads `config.toml`): in the dashboard under Authentication > Emails, set the **Invite user** and **Reset password** templates to the subjects in `config.toml` and the bodies in `templates/invite.html` and `templates/recovery.html`. Their links go to `/admin/login/set-password` with the token hash; the default templates would not work with it.
+Auth emails (once per environment; local reads `config.toml`): in the dashboard under Authentication > Emails, set the **Invite user** and **Reset password** templates to the subjects in `config.toml` and the bodies in `templates/invite.html` and `templates/recovery.html`. Their links are `{{ .RedirectTo }}?token_hash=…`: staff land on `/admin/login/set-password`, customers on the shop's `/reset-password` (one recovery template for both, neutral wording). The default templates would not work with them.
 
 Product image URL (once per environment; local is set by `seed.sql`): in the SQL editor,
 `update public.settings set value = '"https://<project-ref>.supabase.co/storage/v1/object/public/product-images/"' where key = 'storage.product_images_url';`
@@ -50,12 +50,19 @@ First System Admin: locally `npm run dev:admin` (from `.env.local`). Production:
 | `..._content_pages` | content_pages (slug fixed to the six routes, Markdown body, published; anon reads published only, Admins with 2FA write; audited) | |
 | `..._product_upcoming` | products: `upcoming` (default false), `show_price` (default true) | `admin_save_product` saves both; `quote_order` treats an upcoming product as unavailable (so `place_order` refuses it); `get_variant_stock` reports zero stock for it |
 | `..._order_email` | orders: `confirmation_email_status` (null, sent, failed, skipped), `confirmation_email_at` (staff read; not in `get_customer_order`); setting `email.order_confirmation_enabled` (default true, not public, Admins edit, audited) | `record_order_email(order_number, status)` (server): the only write to the two columns |
+| `..._customer_accounts` | profiles (customer logins: name, unique normalised phone; own row read, name and phone update; no staff access yet), `orders.user_id` (null for guests); rate_limit_hits buckets `login_id`, `login_ip` (10 min), `register_ip`, `reset_email`, `reset_ip` (1 hour), limits in `auth.*` settings | `create_customer_profile`, `customer_phone_taken`, `customer_login_email` (phone to email for login), `is_staff_login`, `rate_limit_count` (server); `place_order` redefined: optional `user_id` (must have a profile). Triggers: a login is staff or customer, never both |
 | `..._hero_fullscreen` | hero_slides: `desktop_focal_x/y`, `mobile_focal_x/y` (0 to 100, default 50), `desktop_image_url_1280`, `mobile_image_url_720` (null on older slides); image paths also `content/<id>/<hero-desktop-1280\|hero-mobile-720>.webp` | |
+
+## Customers, profiles and staff
+- `profiles` = customer **logins** (Supabase Auth users who registered). `customers` = the staff-only record of everyone who **ordered**, one row per phone, guest or logged in (`place_order` keeps writing it). They are separate on purpose and never merged: a phone on a profile may or may not have a `customers` row, and a guest who later registers keeps their old orders out of the account.
+- The link from an order to an account is `orders.user_id`, set only when the order was placed while logged in. Part C lists an account's orders by `user_id` only; guest orders are never shown there, even with the same phone (owner, Nov 12).
+- A login is either staff (`staff`) or customer (`profiles`), never both (triggers `profiles_not_staff`, `staff_not_customer`).
 
 ## Error codes the app maps to messages
 `place_order`: `idempotency_key_required`, `invalid_phone`, `invalid_name`, `invalid_address`, `blocked`, `rate_limited`, `invalid_payment_method`, `cart_problems` (detail = JSON list), `invalid_area`, `coupon_invalid`, `price_changed` (detail = new total), `out_of_stock`.
 `admin_save_product`: `images_required`, `image_url_invalid`, `storage_url_not_set`, `sizes_required`, `style_not_found`, `product_exists`, `filter_option_invalid`, `consignment_required`.
 `record_order_email`: `invalid_email_status`, `order_not_found`.
+`create_customer_profile`: `invalid_name`, `invalid_phone`, `phone_taken`, `staff_account`. `place_order` also: `invalid_user`.
 Admin functions: `not_authorized`, `staff_not_found`, `cannot_reset_self`, `invalid_transition`, `reason_required`, `courier_required`, `payment_not_pending`, `invalid_amount`.
 
 ## Tests
@@ -70,5 +77,6 @@ Admin functions: `not_authorized`, `staff_not_found`, `cannot_reset_self`, `inva
 `tests/database/09_rate_limits.test.sql`: per bucket and IP, over the limit refused, server only.
 `tests/database/10_content_pages.test.sql`: published only for shoppers, 2FA Admins edit, fixed slugs, audit.
 `tests/database/13_order_email.test.sql`: email status columns, `record_order_email` server only, the email switch (Admins, audited, hidden from shoppers).
+`tests/database/14_customer_accounts.test.sql`: profiles (own row only, phone unique in any form, no staff access), server-only login and register functions, staff and customer never both, reset and login limits, `orders.user_id`.
 `tests/database/05_staff_logout.test.sql`: log out one or all staff, old tokens refused, new logins work.
 Concurrency (two buyers, last unit) was checked by hand with two sessions: the second gets `out_of_stock`.

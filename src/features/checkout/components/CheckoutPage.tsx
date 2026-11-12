@@ -18,7 +18,7 @@ import { TermsCheckbox } from "./TermsCheckbox";
 import { useCheckoutItems } from "./useCheckoutItems";
 import { usePlaceOrder } from "./usePlaceOrder";
 import { useQuote } from "./useQuote";
-import { useShipping } from "./useShipping";
+import { useShipping, type ProfilePrefill } from "./useShipping";
 
 export type CheckoutPageProps = {
   districts: DistrictOption[];
@@ -27,12 +27,14 @@ export type CheckoutPageProps = {
   turnstileSiteKey: string | null;
   /** Buy Now: only this variant, the cart untouched */
   buyVariantId: string | null;
+  /** Logged in: name, phone and email prefill the form (still editable). null for guests. */
+  profile: ProfilePrefill | null;
 };
 
 /** /checkout (CHECKOUT.md): two columns from 1024 px, one column and a sticky total bar below. */
-export function CheckoutPage({ districts, paymentMethods, turnstileSiteKey, buyVariantId }: CheckoutPageProps) {
+export function CheckoutPage({ districts, paymentMethods, turnstileSiteKey, buyVariantId, profile }: CheckoutPageProps) {
   const checkout = useCheckoutItems(buyVariantId);
-  const shipping = useShipping();
+  const shipping = useShipping(profile);
   const [paymentMethod, setPaymentMethod] = useState(paymentMethods[0]?.code ?? "");
   const [couponInput, setCouponInput] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null);

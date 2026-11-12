@@ -2,6 +2,12 @@
 
 History only. **Do not read this to build anything**: the current decisions are in `docs/SPEC.md` and the layout files. Add a dated section here whenever a decision changes, in the same commit as the doc change. Newest first is not required; dates are in the headings.
 
+## 2026-11-12: customer accounts move into launch scope
+- Was: customer accounts were Phase 2 (after launch); Phase 1 was guest-only. Now (owner): accounts are in launch scope (full launch mid-December), built in parts: **A** register, login, logout, forgot and reset password; **B** Google login, `/complete-profile`, release phone; **C** `/account`, saved addresses, logged-in checkout. CLAUDE.md rule 3, SPEC sections 1, 5, 6, 8, 13, 17, 18 and the AUTH.md banner updated.
+- Guest checkout stays exactly as it is: an account is never required, and guest orders are never shown in an account (owner).
+- Turnstile: was admin login only (SPEC 6). Now also customer Register, Forgot password and Login after 3 failures, as AUTH.md asks (owner, Nov 12).
+- Public signup stays off: the register action creates accounts on the server. The customer session has its own cookie name. Until part C, login and register go to `/` instead of `/account`. The reset link opens `/reset-password` directly and uses the token on submit; the recovery email template is shared with staff, so its wording becomes neutral.
+
 ## 2026-11-11: order confirmation email through the Brevo HTTP API
 - Was: "Nodemailer sends order confirmations" over Brevo SMTP, after Brevo is set up. Now (owner): the **Brevo HTTP API** with `fetch` (`src/lib/email/brevo.ts`, no npm package), because shared hosts such as Hostinger often block outgoing SMTP. Supabase Auth staff emails still use Brevo SMTP.
 - Sent with `after()` once `place_order` succeeds, only when the customer gave an email, built from the saved order. From `noreply@tradeandthings.com` (the sender Supabase staff emails already use; the docs said `no-reply@`, now corrected), reply-to the shop email. New env var `BREVO_API_KEY` (shop project, secret); without it nothing is sent.
