@@ -21,8 +21,8 @@ const isCurrent = (pathname: string, href: string) => (href === "/account" ? pat
 export function AccountNav() {
   const pathname = usePathname();
   return (
-    <nav aria-label="My account">
-      <ul className="-mx-4 flex gap-1 overflow-x-auto border-b border-border px-4 lg:mx-0 lg:flex-col lg:gap-1 lg:overflow-visible lg:border-0 lg:px-0">
+    <nav aria-label="My account" className="min-w-0">
+      <ul className="-mx-[var(--gutter)] flex gap-1 overflow-x-auto border-b border-border px-[var(--gutter)] lg:mx-0 lg:flex-col lg:gap-1 lg:overflow-visible lg:border-0 lg:px-0">
         {ITEMS.map(({ href, label, icon: Icon }) => {
           const current = isCurrent(pathname, href);
           return (
