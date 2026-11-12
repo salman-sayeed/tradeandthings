@@ -8,6 +8,7 @@ import { AuthField } from "./AuthField";
 import { FormAlert } from "./FormAlert";
 import { SubmitButton } from "./SubmitButton";
 import { useAuthForm } from "./useAuthForm";
+import { MSG } from "../messages";
 
 type Props = {
   action: (prev: AuthFormState, formData: FormData) => Promise<AuthFormState>;
@@ -24,7 +25,9 @@ export function ForgotPasswordForm({ action, turnstileSiteKey }: Props) {
       {form.state.error ? <FormAlert tone="error">{form.state.error}</FormAlert> : null}
       <AuthField id="forgot-email" name="email" type="email" label="Email" placeholder="Email" icon={Mail}
         autoComplete="email" required error={form.errors.email} />
-      {turnstileSiteKey ? <Turnstile key={form.attempt} siteKey={turnstileSiteKey} onToken={form.onToken} /> : null}
+      {turnstileSiteKey ? <Turnstile key={form.attempt} siteKey={turnstileSiteKey} onToken={form.onToken} /> : (
+        <FormAlert tone="error">{MSG.botCheckMissing}</FormAlert>
+      )}
       <SubmitButton pending={form.pending} disabled={!form.token}>
         Send reset link
       </SubmitButton>

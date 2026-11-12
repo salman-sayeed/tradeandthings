@@ -10,6 +10,7 @@ import { FormAlert } from "./FormAlert";
 import { PasswordInput } from "./PasswordInput";
 import { SubmitButton } from "./SubmitButton";
 import { useAuthForm } from "./useAuthForm";
+import { MSG } from "../messages";
 
 type Props = {
   action: (prev: AuthFormState, formData: FormData) => Promise<AuthFormState>;
@@ -55,7 +56,9 @@ export function RegisterForm({ action, turnstileSiteKey, next, whatsappHref }: P
         <Link href="/terms" target="_blank" className="text-accent-text hover:underline">Terms</Link> and{" "}
         <Link href="/privacy" target="_blank" className="text-accent-text hover:underline">Privacy Policy</Link>
       </p>
-      {turnstileSiteKey ? <Turnstile key={form.attempt} siteKey={turnstileSiteKey} onToken={form.onToken} /> : null}
+      {turnstileSiteKey ? <Turnstile key={form.attempt} siteKey={turnstileSiteKey} onToken={form.onToken} /> : (
+        <FormAlert tone="error">{MSG.botCheckMissing}</FormAlert>
+      )}
       <SubmitButton pending={form.pending} disabled={!form.token}>
         Register Account
       </SubmitButton>
