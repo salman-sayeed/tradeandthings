@@ -11,6 +11,8 @@ export function appMode(value = process.env.APP_MODE): AppMode {
 
 /** Paths that belong to the admin project. The shop answers 404 for them. */
 export const ADMIN_PATHS = ["/admin", "/api/cron", "/admin-sw.js", "/admin.webmanifest"];
+/** Shop routes where src/proxy.ts refreshes the customer session (docs/layouts/AUTH.md). */
+export const CUSTOMER_PATHS = ["/login", "/register", "/forgot-password", "/reset-password", "/auth", "/checkout"];
 /** Served by both projects. */
 export const SHARED_PATHS = ["/api/health", "/_next", "/favicon.ico", "/brand"];
 

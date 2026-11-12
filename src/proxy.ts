@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { appMode, routeFor } from "@/lib/app-mode";
-import { refreshSession } from "@/lib/supabase/proxy";
+import { appMode, isAdminPath, routeFor } from "@/lib/app-mode";
+import { refreshCustomerSession, refreshSession } from "@/lib/supabase/proxy";
 
 // First of three checks on /admin (docs/ADMIN.md section 1): keeps the session fresh and
 // sends anyone without a two-factor (aal2) session to the login. It is only a fast redirect:
@@ -9,8 +9,13 @@ import { refreshSession } from "@/lib/supabase/proxy";
 // Before that, the deployment split (docs/SPEC.md section 4): the shop answers 404 for admin
 // paths, the admin serves them only on ADMIN_HOST. Other paths never reach the proxy, so shop
 // pages stay cached; the admin project redirects them to /admin in next.config.ts.
+//
+// The shop's account routes and /checkout (CUSTOMER_PATHS) only refresh the customer session,
+// which has its own cookie (docs/layouts/AUTH.md). Cached pages never reach the proxy.
 export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
+  if (!isAdminPath(pathname)) return refreshCustomerSession(request);
+
   // The Host header as the visitor sent it (nextUrl.hostname can be the server's own name).
   const host = (request.headers.get("host") ?? "").replace(/:\d+$/, "");
   if (routeFor(appMode(), process.env.ADMIN_HOST, host, pathname) === "not_found") {
@@ -37,6 +42,9 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Keep in step with ADMIN_PATHS in src/lib/app-mode.ts (a matcher must be a literal).
-  matcher: ["/admin", "/admin/:path*", "/api/cron/:path*", "/admin-sw.js", "/admin.webmanifest"],
+  // Keep in step with ADMIN_PATHS and CUSTOMER_PATHS in src/lib/app-mode.ts (a matcher must be a literal).
+  matcher: [
+    "/admin", "/admin/:path*", "/api/cron/:path*", "/admin-sw.js", "/admin.webmanifest",
+    "/login", "/register", "/forgot-password", "/reset-password", "/auth/:path*", "/checkout",
+  ],
 };

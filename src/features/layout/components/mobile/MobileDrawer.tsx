@@ -5,6 +5,7 @@ import { Dialog } from "@/components/ui/Dialog";
 import { Logo } from "@/components/ui/Logo";
 import type { NavCategory } from "../../types";
 import { DrawerCategories } from "./DrawerCategories";
+import { DrawerProfileCard } from "./DrawerProfileCard";
 import { DrawerQuickLinks } from "./DrawerQuickLinks";
 
 type MobileDrawerProps = {
@@ -24,9 +25,10 @@ export function MobileDrawer({ open, onClose, categories }: MobileDrawerProps) {
         </button>
       </div>
       <div
-        className="flex-1 overflow-y-auto py-2"
+        className="flex-1 overflow-y-auto pb-2"
         onClick={(event) => (event.target as HTMLElement).closest("a") && onClose()}
       >
+        <DrawerProfileCard />
         <DrawerCategories categories={categories} />
         <DrawerQuickLinks />
       </div>

@@ -7,13 +7,15 @@ Shared helpers. No JSX here. Database map: `supabase/README.md`.
 | `supabase/public.ts` | `createPublicClient()` | Shop pages and sections (ISR), catalog reads | Anything private; it has shopper access only |
 | `supabase/server.ts` | `createSessionClient()` | `/admin` pages, admin server actions, route handlers that need the logged-in staff member | Shop pages or layouts: it reads cookies, which makes the page dynamic |
 | `supabase/admin.ts` | `createServiceClient()` | Server-only calls granted to the server: `place_order`, `quote_order`, `submit_payment`, `get_customer_order`, `expire_unpaid_orders`, login checks | Page data, client components (import fails there) |
-| `supabase/proxy.ts` | `refreshSession()` | `src/proxy.ts` only: refreshes the session cookies on /admin | Anywhere else |
+| `supabase/customer.ts` | `createCustomerClient()` | The CUSTOMER session (own cookie `sb-tt-customer`): auth actions, `/checkout`, `/api/account/me` (features/auth) | Admin code (staff use `createSessionClient`), shop pages or layouts |
+| `supabase/proxy.ts` | `refreshSession()`, `refreshCustomerSession()` | `src/proxy.ts` only: staff session on /admin, customer session on `CUSTOMER_PATHS` | Anywhere else |
 | `supabase/browser.ts` | `createBrowserSupabase()` | Client components needing live public data (live stock); admin image upload to a signed upload URL the server made | Any other write |
 
 ## Other files
 - `env.ts` / `env.server.ts`: environment variables validated at startup (Supabase, Turnstile, VAPID, Meta Pixel and GA ids, revalidate and cron secrets, Brevo key). Secrets only in `env.server.ts`. Full list per Vercel project: `docs/DEPLOY.md`.
 - `csp.ts`: `buildCsp()`, the Content-Security-Policy set in `next.config.ts` (no nonces, so pages stay static). Only Meta Pixel, GA4, Turnstile and Supabase hosts; add a new third-party host here.
-- `app-mode.ts`: `APP_MODE` / `ADMIN_HOST` rules for `src/proxy.ts` and `next.config.ts`, `adminUrl()` for links to the admin (pure, tested).
+- `customer-cookies.ts`: customer cookie names and options, the `tt-account` marker, Remember me (pure, tested).
+- `app-mode.ts`: `APP_MODE` / `ADMIN_HOST` rules, `CUSTOMER_PATHS` for `src/proxy.ts` and `next.config.ts`, `adminUrl()` for links to the admin (pure, tested).
 - `shop-cache.ts`: `expireShopTags(tags)`, the only way admin code expires shop cache tags (also asks the shop's `/api/revalidate` from the admin project). `bearer.ts`: secret header check.
 - `turnstile.ts`: `verifyTurnstile(token, ip)` (server only; admin login, and checkout when its switch is on). Widget: `components/ui/Turnstile.tsx`.
 - `client-ip.ts`: `clientIp()` for server actions and route handlers (never layouts or cached pages).

@@ -55,6 +55,8 @@ src/app/auth/callback/route.ts           Google and reset-link return
 
 All auth pages are **dynamic and `noindex`**. They share one look (`AuthCard`). Components get typed props; all calls to Supabase live in `server/`.
 
+**As built in part A** (`src/features/auth/README.md`): `AuthField` (icon input), `SubmitButton`, `FormAlert`, `useAuthForm` added; `logout.ts`, `session.ts` (`getCustomer`), `limits.ts` added; `GoogleButton`, `AuthDivider`, `CompletePhoneForm`, `completePhone.ts`, `releasePhone.ts`, `/complete-profile` and `/auth/callback` wait for part B. The reset link opens `/reset-password` directly (section 5). The navbar reads the account from `GET /api/account/me` after load.
+
 ## 3. Shared layout
 
 ```

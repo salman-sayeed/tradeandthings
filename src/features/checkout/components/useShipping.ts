@@ -8,8 +8,14 @@ import type { ShippingValues } from "./ShippingForm";
 
 const EMPTY: ShippingValues = { customerName: "", phone: "", email: "", districtId: "", areaId: "", address: "", note: "" };
 
-/** Shipping form values, prefilled from the last order on this browser; areas follow the district. */
-export function useShipping() {
+/** From the customer's profile when logged in (AUTH.md part A). */
+export type ProfilePrefill = { customerName: string; phone: string; email: string };
+
+/**
+ * Shipping form values, prefilled from the last order on this browser; when logged in, name,
+ * phone and email come from the profile instead (still editable). Areas follow the district.
+ */
+export function useShipping(profile: ProfilePrefill | null = null) {
   const [values, setValues] = useState<ShippingValues>(EMPTY);
   const [errors, setErrors] = useState<Partial<Record<string, string>>>({});
   const [areas, setAreas] = useState<AreaOption[]>([]);
@@ -17,7 +23,10 @@ export function useShipping() {
 
   useEffect(() => {
     const saved = readSavedDetails();
-    if (Object.keys(saved).length) setValues((v) => ({ ...v, ...saved }));
+    const fromProfile = profile ?? {};
+    if (Object.keys(saved).length || profile) setValues((v) => ({ ...v, ...saved, ...fromProfile }));
+    // Once, on load: the profile never changes while the page is open.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
