@@ -16,6 +16,12 @@ export function CustomerBox({ order }: Props) {
   return (
     <section className={`${cardClass} flex flex-col gap-2 p-4 text-sm`}>
       <h2 className="text-base font-semibold">Customer</h2>
+      {order.account ? (
+        <p className="flex flex-wrap items-center gap-2">
+          Account: {order.account.name} · {order.account.phone} · {order.account.email}
+          {order.account.deleted ? <StatusBadge tone="danger" label="Deleted account" /> : null}
+        </p>
+      ) : <p className="text-text-muted">Guest order (no account)</p>}
       {c ? (
         <>
           <p>

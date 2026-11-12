@@ -51,6 +51,7 @@ First System Admin: locally `npm run dev:admin` (from `.env.local`). Production:
 | `..._product_upcoming` | products: `upcoming` (default false), `show_price` (default true) | `admin_save_product` saves both; `quote_order` treats an upcoming product as unavailable (so `place_order` refuses it); `get_variant_stock` reports zero stock for it |
 | `..._order_email` | orders: `confirmation_email_status` (null, sent, failed, skipped), `confirmation_email_at` (staff read; not in `get_customer_order`); setting `email.order_confirmation_enabled` (default true, not public, Admins edit, audited) | `record_order_email(order_number, status)` (server): the only write to the two columns |
 | `..._customer_accounts` | profiles (customer logins: name, unique normalised phone; own row read, name and phone update; no staff access yet), `orders.user_id` (null for guests); rate_limit_hits buckets `login_id`, `login_ip` (10 min), `register_ip`, `reset_email`, `reset_ip` (1 hour), limits in `auth.*` settings | `create_customer_profile`, `customer_phone_taken`, `customer_login_email` (phone to email for login), `is_staff_login`, `rate_limit_count` (server); `place_order` redefined: optional `user_id` (must have a profile). Triggers: a login is staff or customer, never both |
+| `..._account_pages` | profiles: `deleted_at`, `deleted_email` (deleted accounts kept forever), phone unique among active profiles only, customers update `full_name` only; customer_addresses (at most 2, named, one default, own rows only, no staff policy); phone_change_requests (own read; one pending per account); bucket `password_change` | `request_phone_change`, `cancel_phone_change`, `account_orders(page)`, `account_order(number)` (customer, `orders.user_id` only); `review_phone_change`, `admin_phone_requests`, `admin_accounts(ids)` (admin); `close_customer_account` (server). Lookups ignore deleted profiles |
 | `..._hero_fullscreen` | hero_slides: `desktop_focal_x/y`, `mobile_focal_x/y` (0 to 100, default 50), `desktop_image_url_1280`, `mobile_image_url_720` (null on older slides); image paths also `content/<id>/<hero-desktop-1280\|hero-mobile-720>.webp` | |
 
 ## Customers, profiles and staff
@@ -63,6 +64,7 @@ First System Admin: locally `npm run dev:admin` (from `.env.local`). Production:
 `admin_save_product`: `images_required`, `image_url_invalid`, `storage_url_not_set`, `sizes_required`, `style_not_found`, `product_exists`, `filter_option_invalid`, `consignment_required`.
 `record_order_email`: `invalid_email_status`, `order_not_found`.
 `create_customer_profile`: `invalid_name`, `invalid_phone`, `phone_taken`, `staff_account`. `place_order` also: `invalid_user`.
+Account (part C): `address_limit`, `invalid_area`, `invalid_phone` (addresses); `same_phone`, `phone_taken`, `request_pending`, `request_not_found`, `reason_required` (phone requests).
 Admin functions: `not_authorized`, `staff_not_found`, `cannot_reset_self`, `invalid_transition`, `reason_required`, `courier_required`, `payment_not_pending`, `invalid_amount`.
 
 ## Tests
@@ -78,5 +80,6 @@ Admin functions: `not_authorized`, `staff_not_found`, `cannot_reset_self`, `inva
 `tests/database/10_content_pages.test.sql`: published only for shoppers, 2FA Admins edit, fixed slugs, audit.
 `tests/database/13_order_email.test.sql`: email status columns, `record_order_email` server only, the email switch (Admins, audited, hidden from shoppers).
 `tests/database/14_customer_accounts.test.sql`: profiles (own row only, phone unique in any form, no staff access), server-only login and register functions, staff and customer never both, reset and login limits, `orders.user_id`.
+`tests/database/15_account_pages.test.sql`: addresses (limit, default, labels, own only), phone requests (staff approve, audited), account orders by `user_id` only, deletion keeps data and frees the phone.
 `tests/database/05_staff_logout.test.sql`: log out one or all staff, old tokens refused, new logins work.
 Concurrency (two buyers, last unit) was checked by hand with two sessions: the second gets `out_of_stock`.

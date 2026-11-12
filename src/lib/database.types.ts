@@ -219,6 +219,38 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"customer_addresses": {
+                  Row: {
+                    "address": string | null,"area_id": number,"created_at": string,"district_id": number,"full_name": string,"id": number,"is_default": boolean,"label": string,"phone": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "address"?: string | null,"area_id": number,"created_at"?: string,"district_id": number,"full_name": string,"id"?: never,"is_default"?: boolean,"label": string,"phone": string,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "address"?: string | null,"area_id"?: number,"created_at"?: string,"district_id"?: number,"full_name"?: string,"id"?: never,"is_default"?: boolean,"label"?: string,"phone"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "customer_addresses_area_id_fkey"
+      columns: ["area_id"]
+isOneToOne: false
+      referencedRelation: "areas"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "customer_addresses_district_id_fkey"
+      columns: ["district_id"]
+isOneToOne: false
+      referencedRelation: "districts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "customer_addresses_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["user_id"]
+    }
+                  ]
                 },"customers": {
                   Row: {
                     "email": string | null,"first_order_at": string,"full_name": string,"id": number,"last_order_at": string,"note": string | null,"phone": string
@@ -531,6 +563,26 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"phone_change_requests": {
+                  Row: {
+                    "created_at": string,"id": number,"new_phone": string,"note": string | null,"old_phone": string,"reviewed_at": string | null,"reviewed_by": string | null,"status": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: never,"new_phone": string,"note"?: string | null,"old_phone": string,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"status"?: string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: never,"new_phone"?: string,"note"?: string | null,"old_phone"?: string,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"status"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "phone_change_requests_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["user_id"]
+    }
+                  ]
                 },"price_history": {
                   Row: {
                     "changed_at": string,"changed_by": string | null,"id": number,"new_compare": number | null,"new_price": number | null,"old_compare": number | null,"old_price": number | null,"product_id": number,"variant_id": number | null
@@ -643,14 +695,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "created_at": string,"full_name": string,"phone": string,"updated_at": string,"user_id": string
+                    "created_at": string,"deleted_at": string | null,"deleted_email": string | null,"full_name": string,"phone": string,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"full_name": string,"phone": string,"updated_at"?: string,"user_id": string
+                    "created_at"?: string,"deleted_at"?: string | null,"deleted_email"?: string | null,"full_name": string,"phone": string,"updated_at"?: string,"user_id": string
                   }
                   Update: {
-                    "created_at"?: string,"full_name"?: string,"phone"?: string,"updated_at"?: string,"user_id"?: string
+                    "created_at"?: string,"deleted_at"?: string | null,"deleted_email"?: string | null,"full_name"?: string,"phone"?: string,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     
@@ -929,11 +981,33 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "adjust_stock":
+            "account_order":
+{ Args: { "p_order_number": string }; Returns: Json
+                           },
+"account_orders":
+{ Args: { "p_page"?: number }; Returns: Json
+                           },
+"adjust_stock":
 { Args: { "p_consignment_id"?: number,"p_qty_change": number,"p_reason": string,"p_type": string,"p_variant_id": number }; Returns: number
+                           },
+"admin_accounts":
+{ Args: { "p_user_ids": (string)[] }; Returns: {
+              "deleted_at": string,"email": string,"full_name": string,"phone": string,"user_id": string
+            }[]
+                           },
+"admin_phone_requests":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "created_at": string,"email": string,"full_name": string,"id": number,"new_phone": string,"old_phone": string,"user_id": string
+            }[]
                            },
 "admin_save_product":
 { Args: { "p": Json }; Returns: number
+                           },
+"cancel_phone_change":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"close_customer_account":
+{ Args: { "p_user_id": string }; Returns: undefined
                            },
 "create_customer_profile":
 { Args: { "p_full_name": string,"p_phone": string,"p_user_id": string }; Returns: undefined
@@ -994,11 +1068,17 @@ isOneToOne: false
 "record_staff_login":
 { Args: { "p_email": string,"p_ip": unknown,"p_succeeded": boolean }; Returns: undefined
                            },
+"request_phone_change":
+{ Args: { "p_phone": string }; Returns: undefined
+                           },
 "reset_staff_mfa":
 { Args: { "p_user_id": string }; Returns: undefined
                            },
 "review_payment":
 { Args: { "p_approve": boolean,"p_note"?: string,"p_payment_id": number }; Returns: undefined
+                           },
+"review_phone_change":
+{ Args: { "p_approve": boolean,"p_id": number,"p_note"?: string }; Returns: undefined
                            },
 "save_push_subscription":
 { Args: { "p_auth": string,"p_endpoint": string,"p_p256dh": string,"p_user_agent"?: string }; Returns: undefined

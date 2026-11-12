@@ -4,7 +4,7 @@ Last updated: 2026-11-12. Read `CLAUDE.md`, `docs/SPEC.md` and `docs/DESIGN-TOKE
 
 Scope: desktop navbar, mobile header and menu drawer, floating cart, scroll-to-top.
 
-> **Customer accounts are in launch scope since Nov 12** (`SPEC.md` section 17). Built in part A: the desktop Account / Sign in button (`AccountMenu`) and `DrawerProfileCard`. Until part C there is no `/account`: the menus offer Login and Register, or the name and Log out.
+> **Customer accounts are in launch scope since Nov 12** (`SPEC.md` section 17). Built in part A: the desktop Account / Sign in button (`AccountMenu`) and `DrawerProfileCard`; part C added **My account** and the card link to `/account`.
 
 ## 1. Component tree
 
@@ -68,7 +68,7 @@ Two rows, about 112 px total (main bar about 72 px, category bar about 40 px). C
 | --- | --- | --- | --- |
 | Track Order | Track Order | `/track-order` | |
 | Cart | Cart | opens cart drawer | **Only this button has a badge:** a small circle on the icon's corner showing the number of items in the cart. Hidden when 0. Shows `99+` above 99 |
-| Account | Account (logged in) or Sign in (guest) | Opens a menu like More: guest **Login**, **Register**; logged in the name and phone, then **Log out** (**My account** comes with part C) | Decided on the client after load. Reserve the label space so nothing jumps |
+| Account | Account (logged in) or Sign in (guest) | Opens a menu like More: guest **Login**, **Register**; logged in the name and phone, then **My account** (`/account`) and **Log out** | Decided on the client after load. Reserve the label space so nothing jumps |
 | More | More | opens menu | See below |
 
 Wishlist is **dropped**. Do not add it.
@@ -143,7 +143,7 @@ Slides in from the left, width 85% of the screen up to 360 px, with a dark backd
 Top to bottom:
 
 1. **Profile card.** A fixed circular profile icon (users cannot upload a picture).
-   - **Logged in:** Name, and below it the phone number, with **Log out**. From part C, tapping the card goes to `/account`.
+   - **Logged in:** Name, and below it the phone number, with **Log out**. Tapping the name goes to `/account`.
    - **Not logged in:** "Hello There" and below it **Sign in** (`/login`) or **Register** (`/register`).
 2. **Categories.** Home, then each top-level category in order. Men, Women and Footwear expand as an accordion to show subcategories (Footwear in its two groups). Others are plain links.
 3. **Quick links:** Track Order, About Us, Policies, Call Us (`tel:`), WhatsApp. (Track Order is on this list because COD customers need it and the mobile header has no room for it.)

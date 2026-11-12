@@ -8,7 +8,7 @@ import { useHoverMenu } from "../useHoverMenu";
 
 /**
  * Desktop "Sign in" / "Account" button with its menu (NAVBAR.md section 3, AUTH.md part A).
- * Logged out: Login, Register. Logged in: the name and Log out ("My account" comes with part C).
+ * Logged out: Login, Register. Logged in: the name, My account (part C) and Log out.
  * Decided in the browser after load; the label keeps its width so nothing jumps.
  */
 export function AccountMenu() {
@@ -42,6 +42,7 @@ export function AccountMenu() {
               <span className="block truncate text-sm font-semibold">{customer.name}</span>
               <span className="block text-xs text-text-muted">{customer.phone}</span>
             </li>
+            <li><Link href="/account" className={item} onClick={close}>My account</Link></li>
             <li>
               <button type="button" className={item} onClick={() => { close(); signOut(); }}>
                 Log out

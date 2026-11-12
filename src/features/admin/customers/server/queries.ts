@@ -91,3 +91,22 @@ export async function getCustomer(id: number): Promise<CustomerDetail | null> {
     recentOrders: (orders.data ?? []).map((o) => ({ orderNumber: o.order_number, placedAt: o.placed_at, total: o.total, status: o.status })),
   };
 }
+
+export type PhoneRequestRow = {
+  id: number;
+  name: string;
+  email: string;
+  oldPhone: string;
+  newPhone: string;
+  requestedAt: string;
+};
+
+/** Open phone change requests, oldest first (ACCOUNT.md section 5): staff call the new number. */
+export async function listPhoneRequests(): Promise<PhoneRequestRow[]> {
+  const supabase = await createSessionClient();
+  const { data, error } = await supabase.rpc("admin_phone_requests");
+  if (error) throw new Error(`listPhoneRequests: ${error.message}`);
+  return (data ?? []).map((r) => ({
+    id: r.id, name: r.full_name, email: r.email, oldPhone: r.old_phone, newPhone: r.new_phone, requestedAt: r.created_at,
+  }));
+}

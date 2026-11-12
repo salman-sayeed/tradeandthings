@@ -68,8 +68,8 @@ select is((select full_name from profiles where user_id = '00000000-0000-0000-00
   'a customer updates their own name');
 
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000c1');
-select throws_ok($$ update profiles set phone = '01811000222' $$, '23505', null,
-  'a customer cannot take a phone used by another account');
+select throws_ok($$ update profiles set phone = '01811000222' $$, '42501', null,
+  'a customer cannot change the phone directly (part C: staff verify phone changes)');
 select throws_ok($$ update profiles set user_id = '00000000-0000-0000-0000-0000000000c2' $$, '42501', null,
   'a customer cannot change the user id');
 select throws_ok($$ insert into profiles (user_id, full_name, phone) values ('00000000-0000-0000-0000-0000000000c3', 'Carol', '01911000333') $$,

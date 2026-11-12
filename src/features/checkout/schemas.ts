@@ -80,5 +80,7 @@ export const placeOrderSchema = shippingSchema.extend({
   /** milliseconds between the form loading and Place Order */
   fillMs: z.number().int().nonnegative(),
   acceptedTerms: z.literal(true, "Please accept the terms to place your order"),
+  /** logged in: save this address to the account under this name (ACCOUNT.md section 7) */
+  saveAddressLabel: z.string().trim().max(30, "Use at most 30 characters").optional().transform((v) => v || undefined),
 });
 export type PlaceOrderInput = z.input<typeof placeOrderSchema>;

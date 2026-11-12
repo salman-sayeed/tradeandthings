@@ -38,6 +38,20 @@ export type PlaceOrderResult =
       refreshQuote?: boolean;
     };
 
+/** A saved address offered at checkout (ACCOUNT.md section 7). Ids as strings for form values. */
+export type CheckoutAddress = {
+  id: number;
+  label: string;
+  fullName: string;
+  phone: string;
+  districtId: string;
+  districtName: string;
+  areaId: string;
+  areaName: string;
+  address: string | null;
+  isDefault: boolean;
+};
+
 /** Last used details, kept in the browser to prefill the next checkout (CHECKOUT.md section 4). */
 export type SavedDetails = {
   customerName: string;

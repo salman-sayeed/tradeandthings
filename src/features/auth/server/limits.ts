@@ -4,7 +4,7 @@ import { createServiceClient } from "@/lib/supabase/admin";
 // Rate limits through rate_limit_hits (supabase/README.md, ..._customer_accounts.sql).
 // Errors fail closed: a database problem never opens the door to unlimited guessing.
 
-export type AuthBucket = "login_id" | "login_ip" | "register_ip" | "reset_email" | "reset_ip";
+export type AuthBucket = "login_id" | "login_ip" | "register_ip" | "reset_email" | "reset_ip" | "password_change";
 
 /** Under the limit? With record (default) the attempt is also counted. */
 export async function underLimit(bucket: AuthBucket, key: string, record = true): Promise<boolean> {

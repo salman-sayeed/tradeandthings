@@ -60,8 +60,8 @@ export async function logIn(_prev: AuthFormState, formData: FormData): Promise<A
     await clearAccountMarker();
     return fail();
   }
-  // Only customer logins (a profile) may stay signed in here.
-  const { data: profile } = await supabase.from("profiles").select("user_id").eq("user_id", data.user.id).maybeSingle();
+  // Only customer logins (an active profile) may stay signed in here.
+  const { data: profile } = await supabase.from("profiles").select("user_id").eq("user_id", data.user.id).is("deleted_at", null).maybeSingle();
   if (!profile) {
     await supabase.auth.signOut({ scope: "local" });
     await clearAccountMarker();

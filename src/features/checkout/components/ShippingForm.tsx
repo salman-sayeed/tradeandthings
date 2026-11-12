@@ -18,10 +18,14 @@ export type ShippingFormProps = {
   areas: AreaOption[];
   areasLoading: boolean;
   onChange: (field: keyof ShippingValues, value: string) => void;
+  /** logged in: the saved-address buttons, above the fields (ACCOUNT.md section 7) */
+  picker?: React.ReactNode;
+  /** logged in: "Save this address", above the order note */
+  saveBox?: React.ReactNode;
 };
 
-/** Shipping address (CHECKOUT.md section 4). Guest only in Phase 1. Presentational. */
-export function ShippingForm({ values, errors, districts, areas, areasLoading, onChange }: ShippingFormProps) {
+/** Shipping address (CHECKOUT.md section 4, ACCOUNT.md section 7). Presentational. */
+export function ShippingForm({ values, errors, districts, areas, areasLoading, onChange, picker, saveBox }: ShippingFormProps) {
   const a11y = (field: keyof ShippingValues) => ({
     id: field,
     name: field,
@@ -31,6 +35,7 @@ export function ShippingForm({ values, errors, districts, areas, areasLoading, o
   return (
     <section aria-labelledby="shipping-title" className="flex flex-col gap-4">
       <h2 id="shipping-title" className="text-xl font-semibold">Shipping address</h2>
+      {picker}
       <Field id="customerName" label="Full name" required error={errors.customerName}>
         <input {...a11y("customerName")} className={inputClass} autoComplete="name" maxLength={80}
           value={values.customerName} onChange={(e) => onChange("customerName", e.target.value)} />
@@ -63,6 +68,7 @@ export function ShippingForm({ values, errors, districts, areas, areasLoading, o
         <textarea {...a11y("address")} className={inputClass} rows={2} autoComplete="street-address" maxLength={1000}
           value={values.address} onChange={(e) => onChange("address", e.target.value)} />
       </Field>
+      {saveBox}
       <Field id="note" label="Order note (optional)" error={errors.note}>
         <textarea {...a11y("note")} className={inputClass} rows={2} maxLength={300}
           value={values.note} onChange={(e) => onChange("note", e.target.value)} />

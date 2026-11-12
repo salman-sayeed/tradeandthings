@@ -20,6 +20,8 @@ type Options = {
   couponCode: string | null;
   expectedTotal: number | null;
   refreshQuote: () => void;
+  /** logged in, "Save this address" ticked: the name to save it under ("" = not named yet) */
+  saveAddressLabel: string | null;
 };
 
 /**
@@ -61,6 +63,7 @@ export function usePlaceOrder(o: Options) {
     }
     if (!o.paymentMethod) errors.paymentMethod = "Choose a payment method";
     if (!o.terms) errors.acceptedTerms = "Please accept the terms to place your order";
+    if (o.saveAddressLabel !== null && !o.saveAddressLabel.trim()) errors.saveAddressLabel = "Give this address a name, for example Home";
     if (Object.keys(errors).length) {
       o.shipping.setErrors(errors);
       focus(Object.keys(errors)[0]!);
@@ -81,6 +84,7 @@ export function usePlaceOrder(o: Options) {
       website: honeypotRef.current?.value ?? "",
       fillMs: Date.now() - startedAt.current,
       acceptedTerms: true,
+      saveAddressLabel: o.saveAddressLabel ?? undefined,
     }).catch(() => ({ ok: false as const, message: "Could not reach the shop. Check your connection and try again." }));
 
     if (result.ok) {

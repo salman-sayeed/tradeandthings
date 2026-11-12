@@ -11,11 +11,15 @@ const EMPTY: ShippingValues = { customerName: "", phone: "", email: "", district
 /** From the customer's profile when logged in (AUTH.md part A). */
 export type ProfilePrefill = { customerName: string; phone: string; email: string };
 
+/** The address fields a saved address fills (ACCOUNT.md section 7). */
+export type AddressFill = Pick<ShippingValues, "customerName" | "phone" | "districtId" | "areaId" | "address">;
+
 /**
  * Shipping form values, prefilled from the last order on this browser; when logged in, name,
- * phone and email come from the profile instead (still editable). Areas follow the district.
+ * phone and email come from the profile instead, and the default saved address fills the
+ * address (part C). Everything stays editable. Areas follow the district.
  */
-export function useShipping(profile: ProfilePrefill | null = null) {
+export function useShipping(profile: ProfilePrefill | null = null, initialAddress: AddressFill | null = null) {
   const [values, setValues] = useState<ShippingValues>(EMPTY);
   const [errors, setErrors] = useState<Partial<Record<string, string>>>({});
   const [areas, setAreas] = useState<AreaOption[]>([]);
@@ -24,7 +28,7 @@ export function useShipping(profile: ProfilePrefill | null = null) {
   useEffect(() => {
     const saved = readSavedDetails();
     const fromProfile = profile ?? {};
-    if (Object.keys(saved).length || profile) setValues((v) => ({ ...v, ...saved, ...fromProfile }));
+    if (Object.keys(saved).length || profile) setValues((v) => ({ ...v, ...saved, ...fromProfile, ...(initialAddress ?? {}) }));
     // Once, on load: the profile never changes while the page is open.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -55,7 +59,13 @@ export function useShipping(profile: ProfilePrefill | null = null) {
     setErrors((e) => (e[field] ? { ...e, [field]: undefined } : e));
   };
 
+  /** A saved address was picked (or "new address": the profile's name and phone, empty address). */
+  const fill = (address: AddressFill) => {
+    setValues((v) => ({ ...v, ...address }));
+    setErrors({});
+  };
+
   const clearError = (field: string) => setErrors((e) => (e[field] ? { ...e, [field]: undefined } : e));
 
-  return { values, errors, setErrors, clearError, areas, areasLoading, onChange };
+  return { values, errors, setErrors, clearError, areas, areasLoading, onChange, fill };
 }

@@ -46,5 +46,6 @@ export const config = {
   matcher: [
     "/admin", "/admin/:path*", "/api/cron/:path*", "/admin-sw.js", "/admin.webmanifest",
     "/login", "/register", "/forgot-password", "/reset-password", "/auth/:path*", "/checkout",
+    "/account", "/account/:path*", "/api/account/:path*",
   ],
 };

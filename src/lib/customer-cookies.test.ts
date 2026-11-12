@@ -43,7 +43,8 @@ test("hasAccountMarker reads document.cookie", () => {
 test("the proxy matcher lists every customer path (it must be a literal)", () => {
   const proxy = readFileSync(new URL("../proxy.ts", import.meta.url), "utf8");
   for (const path of CUSTOMER_PATHS) {
-    const literal = path === "/auth" ? `"/auth/:path*"` : `"${path}"`;
+    // Prefix-only paths (no page of their own) are matched with :path*.
+    const literal = path === "/auth" || path === "/api/account" ? `"${path}/:path*"` : `"${path}"`;
     assert.ok(proxy.includes(literal), `${literal} missing from src/proxy.ts matcher`);
   }
 });
