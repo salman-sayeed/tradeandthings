@@ -352,7 +352,7 @@ Launch moved from Oct 25 to **Nov 5** on Oct 22 (owner decision) to fit the admi
 
 Not decided. Ask the owner or wait for the layout.
 
-**Layouts still needed:** the account page (`/account`) before accounts part C starts. Content template and Contact page: `CONTENT.md` (proposed by the AI, Oct 22).
+**Layouts still needed:** none for launch. The account pages (`/account`, part C) are in `docs/layouts/ACCOUNT.md` (proposed by the AI, Nov 12; its section 11 questions need the owner before part C is built). Content template and Contact page: `CONTENT.md` (proposed by the AI, Oct 22).
 
 - [ ] **If checkout Turnstile is ever switched on** and fails in the Facebook or Instagram in-app browser: recommended fallback is to accept the order without the token, mark it "Unverified" for the confirmation call, and keep every other check. Not needed while it is off (section 6, decided Oct 21)
 

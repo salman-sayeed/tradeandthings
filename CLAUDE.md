@@ -26,6 +26,7 @@ Read **only** what the task needs. Do not read whole folders or every doc "for c
 | Visual styling pass | `docs/DESIGN-TOKENS.md`, the component's layout doc | 14 |
 | Deployment, env vars, domains | `docs/DEPLOY.md`, `src/lib/app-mode.ts` | 2, 4 |
 | Customer accounts (login, register, password reset, account menu) | `docs/layouts/AUTH.md`, `docs/layouts/NAVBAR.md` (account menu), `src/features/auth/README.md` | 5, 6, 17 |
+| Account pages (`/account`, orders, profile, saved addresses, logged-in checkout picker; accounts part C) | `docs/layouts/ACCOUNT.md`, `docs/layouts/AUTH.md` (look, rules), `docs/layouts/CHECKOUT.md` section 4 | 6, 8, 10, 17 |
 
 `docs/CHANGELOG.md` is history only; never read it to build.
 

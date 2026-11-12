@@ -141,7 +141,7 @@ Payment status values: **Unpaid, Awaiting verification, Paid, Refunded.** (Parti
 
 ## 9. Account page (Phase 2)
 
-`/account` (Phase 2) has an orders list that links here. Its full layout is needed before Phase 2 starts.
+`/account/orders` (accounts part C) lists an account's orders and links here; an own order opens without the phone prompt. Layout and rules: `docs/layouts/ACCOUNT.md` section 4.
 
 ## 10. Open items and assumptions
 

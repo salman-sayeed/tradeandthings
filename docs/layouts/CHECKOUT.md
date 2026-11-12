@@ -93,7 +93,7 @@ Checkout
 - **District and Area/Thana come from database tables** (`districts`, `areas`), seeded once by the migration `..._districts_areas.sql` (decided Oct 21): districts and upazilas from the MIT-licensed `bangladesh-geojson` dataset, plus the 50 Dhaka Metropolitan Police thanas under Dhaka (55 Dhaka areas in all). Source, license and corrections are noted in the migration. Dhaka localities that are not thanas (for example Lalmatia) go in the free-text Address.
 - District and Area/Thana stay required even without an address: they set the delivery charge.
 - The delivery charge depends on this choice (section 5). Until both are chosen the summary shows "Calculated after you choose your area".
-- **Logged-in users:** name, phone and email are prefilled from the profile (part A, built; they override the browser's saved details and stay editable). `SavedAddressPicker` appears above the form and fills it when one is chosen (part C). Saved addresses are managed in Account (part C).
+- **Logged-in users:** name, phone and email are prefilled from the profile (part A, built; they override the browser's saved details and stay editable). `SavedAddressPicker` appears above the form and fills it when one is chosen (part C, `docs/layouts/ACCOUNT.md` section 7). Saved addresses are managed in `/account/addresses` (`ACCOUNT.md` section 6).
 - **Guests:** the last used details are prefilled from the browser (localStorage). A guest gives only a phone number as identity (SPEC section 8).
 - All fields validated in the browser and again on the server with the same Zod schema.
 

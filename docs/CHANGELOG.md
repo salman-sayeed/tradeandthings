@@ -2,6 +2,11 @@
 
 History only. **Do not read this to build anything**: the current decisions are in `docs/SPEC.md` and the layout files. Add a dated section here whenever a decision changes, in the same commit as the doc change. Newest first is not required; dates are in the headings.
 
+## 2026-11-12: account pages layout (accounts part C)
+- New `docs/layouts/ACCOUNT.md` (proposed by the AI): `/account` overview, orders (10 per page, by `orders.user_id` only), profile (name, email, phone, password change), saved addresses (new table `customer_addresses`, at most 5, own rows only), and the logged-in checkout address picker. Was: SPEC section 18 listed the account layout as still needed.
+- Own orders open on the existing `/order/TT-…` page without the phone prompt through a new `account_order` function; the number + phone lookup is unchanged. No select policy on `orders`.
+- `/account` joins the proxy matcher and `CUSTOMER_PATHS` when built. CLAUDE.md read-order row added; CHECKOUT.md and TRACK-ORDER.md point to ACCOUNT.md; the `-subtle` badge tokens are also used on account pages. Open questions in ACCOUNT.md section 11.
+
 ## 2026-11-12: customer accounts move into launch scope
 - Was: customer accounts were Phase 2 (after launch); Phase 1 was guest-only. Now (owner): accounts are in launch scope (full launch mid-December), built in parts: **A** register, login, logout, forgot and reset password; **B** Google login, `/complete-profile`, release phone; **C** `/account`, saved addresses, logged-in checkout. CLAUDE.md rule 3, SPEC sections 1, 5, 6, 8, 13, 17, 18 and the AUTH.md banner updated.
 - Guest checkout stays exactly as it is: an account is never required, and guest orders are never shown in an account (owner).
