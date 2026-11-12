@@ -6,15 +6,18 @@ import { lineStatus } from "@/features/cart/cart-lines";
 import { CartEmpty } from "@/features/cart/components/CartEmpty";
 import { Turnstile } from "@/components/ui/Turnstile";
 import { normalizePhone } from "../schemas";
-import type { DistrictOption, PaymentMethodOption } from "../types";
+import type { CheckoutAddress, DistrictOption, PaymentMethodOption } from "../types";
 import { CouponBox } from "./CouponBox";
 import { MobileTotalBar } from "./MobileTotalBar";
 import { OrderReview } from "./OrderReview";
 import { OrderSummary } from "./OrderSummary";
 import { PaymentMethods } from "./PaymentMethods";
 import { PlaceOrderButton } from "./PlaceOrderButton";
+import { SaveAddressBox } from "./SaveAddressBox";
+import { SavedAddressPicker } from "./SavedAddressPicker";
 import { ShippingForm } from "./ShippingForm";
 import { TermsCheckbox } from "./TermsCheckbox";
+import { addressFill, preferredAddress, useAddressChoice } from "./useAddressChoice";
 import { useCheckoutItems } from "./useCheckoutItems";
 import { usePlaceOrder } from "./usePlaceOrder";
 import { useQuote } from "./useQuote";
@@ -29,12 +32,16 @@ export type CheckoutPageProps = {
   buyVariantId: string | null;
   /** Logged in: name, phone and email prefill the form (still editable). null for guests. */
   profile: ProfilePrefill | null;
+  /** Logged in: saved addresses, default first (ACCOUNT.md section 7). Empty for guests. */
+  savedAddresses: CheckoutAddress[];
 };
 
 /** /checkout (CHECKOUT.md): two columns from 1024 px, one column and a sticky total bar below. */
-export function CheckoutPage({ districts, paymentMethods, turnstileSiteKey, buyVariantId, profile }: CheckoutPageProps) {
+export function CheckoutPage({ districts, paymentMethods, turnstileSiteKey, buyVariantId, profile, savedAddresses }: CheckoutPageProps) {
   const checkout = useCheckoutItems(buyVariantId);
-  const shipping = useShipping(profile);
+  const preferred = preferredAddress(savedAddresses);
+  const shipping = useShipping(profile, preferred ? addressFill(preferred) : null);
+  const choice = useAddressChoice(savedAddresses, profile, shipping.fill);
   const [paymentMethod, setPaymentMethod] = useState(paymentMethods[0]?.code ?? "");
   const [couponInput, setCouponInput] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null);
@@ -99,6 +106,7 @@ export function CheckoutPage({ districts, paymentMethods, turnstileSiteKey, buyV
     couponCode: couponResult?.valid ? couponResult.code : null,
     expectedTotal: quote.quote?.total ?? null,
     refreshQuote: quote.refresh,
+    saveAddressLabel: choice.saveLabel,
   });
   const canPlace = linesOk && quote.quote?.deliveryCharge != null && terms && !!method && place.tokenReady;
 
@@ -125,7 +133,12 @@ export function CheckoutPage({ districts, paymentMethods, turnstileSiteKey, buyV
           </p>
         ) : null}
         <ShippingForm values={values} errors={shipping.errors} districts={districts} areas={shipping.areas}
-          areasLoading={shipping.areasLoading} onChange={shipping.onChange} />
+          areasLoading={shipping.areasLoading} onChange={shipping.onChange}
+          picker={savedAddresses.length ? <SavedAddressPicker addresses={savedAddresses} selected={choice.selected} onSelect={choice.select} /> : null}
+          saveBox={choice.showSave ? (
+            <SaveAddressBox checked={choice.save} label={choice.label} error={shipping.errors.saveAddressLabel}
+              onChecked={choice.setSave} onLabel={(v) => { choice.setLabel(v); shipping.clearError("saveAddressLabel"); }} />
+          ) : null} />
       </div>
 
       <div className="flex min-w-0 flex-col gap-8 lg:sticky lg:top-[calc(var(--navbar-h)+16px)] lg:self-start">

@@ -7,6 +7,7 @@ import { getCustomer } from "@/features/auth/server/session";
 import { sendOrderConfirmation } from "@/features/orders/server/sendOrderConfirmation";
 import { clientIp } from "@/lib/client-ip";
 import { createServiceClient } from "@/lib/supabase/admin";
+import { createCustomerClient } from "@/lib/supabase/customer";
 import { verifyTurnstile } from "@/lib/turnstile";
 import { placeOrderSchema } from "../schemas";
 import type { PlaceOrderResult } from "../types";
@@ -73,6 +74,16 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
   }
 
   const result = data as { order_number: string; duplicate: boolean };
+  // "Save this address" (ACCOUNT.md section 7): only once the order exists, with the customer's
+  // own session (RLS, limit of 2 in the database). A failure here never fails the order.
+  if (customer && p.saveAddressLabel && !result.duplicate) {
+    const supabase = await createCustomerClient();
+    const { error: saveError } = await supabase.from("customer_addresses").insert({
+      user_id: customer.userId, label: p.saveAddressLabel, full_name: p.customerName, phone: p.phone,
+      district_id: p.districtId, area_id: p.areaId, address: p.address ?? null,
+    });
+    if (saveError) console.warn("[placeOrder] address not saved:", saveError.message);
+  }
   // A repeated idempotency key returns the first order and alerts nobody twice.
   if (!result.duplicate) {
     after(() => notifyNewOrder(result.order_number));
