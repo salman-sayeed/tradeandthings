@@ -5,8 +5,8 @@ import Link from "next/link";
 import { useAccount } from "@/features/auth/components/useAccount";
 
 /**
- * Top of the mobile drawer (NAVBAR.md section 5). Logged in: name and phone, and Log out
- * (the card links to /account from part C). Logged out: "Hello There" with Sign in and Register.
+ * Top of the mobile drawer (NAVBAR.md section 5). Logged in: name and phone (a link to
+ * /account, part C), and Log out. Logged out: "Hello There" with Sign in and Register.
  */
 export function DrawerProfileCard() {
   const { status, customer, signOut } = useAccount();
@@ -19,10 +19,10 @@ export function DrawerProfileCard() {
       </span>
       {loggedIn ? (
         <div className="flex min-w-0 flex-1 items-center justify-between gap-2">
-          <div className="min-w-0">
+          <Link href="/account" className="min-w-0 flex-1 hover:underline" aria-label={`My account: ${customer.name}`}>
             <p className="truncate font-semibold">{customer.name}</p>
             <p className="text-sm text-text-muted">{customer.phone}</p>
-          </div>
+          </Link>
           <button type="button" onClick={signOut} className="min-h-11 shrink-0 px-2 text-sm text-accent-text">
             Log out
           </button>

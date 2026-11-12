@@ -1,0 +1,8 @@
+# account
+Implements: docs/layouts/ACCOUNT.md (customer accounts part C)
+Routes: /account, /account/orders (?page=), /account/profile, /account/addresses (app/(shop)/account: dynamic, noindex; layout reads no session), /account-deleted (static); GET /api/account/order?number= (no-store)
+Components: AccountNav (client: side menu / tab row, log out), AccountAvatar (one default icon), AccountOverview, OrderList + OrderRow + StatusBadge + PaymentStateBadge, EmptyState; ProfileForm, PhoneChangeCard, PasswordForm, DeleteAccountCard (client, reuse the auth form hook and fields); AddressList (client: modal / bottom sheet) + AddressCard + AddressForm
+Server: session.ts -> requireCustomer(path) for every page, checkCurrentPassword (throwaway client, bucket password_change); queries.ts -> getAccountOrders (account_orders), getAddresses, getPhoneRequest; profile.ts -> updateName, requestPhoneChange, cancelPhoneChange, changePassword; addresses.ts -> saveAddress, deleteAddress, setDefaultAddress; deleteAccount.ts -> close_customer_account, global sign-out, email replaced + ban
+Pure: schemas.ts (shared Zod, MAX_ADDRESSES = 2), mask.ts
+Elsewhere: checkout SavedAddressPicker / SaveAddressBox / LoginPrompt; orders OrderPage opens own orders via fetchAccountOrder and pays with submitAccountPayment; admin customers/phone-requests; navbar My account
+Gotchas: orders are listed by orders.user_id only, never by phone. The email cannot change; the phone changes only when staff approve (review_phone_change). Deleting never erases anything and never deletes the auth user (profiles cascade). getCustomer ignores deleted profiles. Never read the session in account/layout.tsx (rule 6).

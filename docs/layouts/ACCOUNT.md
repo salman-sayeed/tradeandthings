@@ -193,7 +193,7 @@ Order note
 **What the server does** (`deleteAccount.ts`, then the server-only function `close_customer_account`):
 1. Sets `profiles.deleted_at = now()` and copies the login email into `profiles.deleted_email`. Name, phone, addresses and orders (`orders.user_id`) stay as they are. Open phone requests are cancelled.
 2. Through the admin API: changes the auth email to `deleted-<user_id>@deleted.invalid`, bans the user, and signs out every session. **The auth user is never deleted**, because `profiles` cascades on delete.
-3. Writes the audit log (who, when) and goes to `/` with "Your account has been deleted."
+3. Writes the audit log (who, when) and goes to `/account-deleted` (a static page: "Your account has been deleted", Continue shopping).
 
 **Registering again** with the same phone or email works: a new user and profile, **no old history**. The phone unique index applies only to active profiles (`where deleted_at is null`); `create_customer_profile`, `customer_phone_taken` and `customer_login_email` ignore deleted profiles. **Staff** see a **Deleted account** tag on those orders and in `/admin/customers` (`ADMIN.md` section 4.4), with the kept name, phone and email.
 

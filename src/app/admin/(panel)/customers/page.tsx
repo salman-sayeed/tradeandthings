@@ -1,4 +1,6 @@
-import { Users } from "lucide-react";
+import { PhoneCall, Users } from "lucide-react";
+import Link from "next/link";
+import { buttonClass } from "@/features/admin/components/classes";
 import { z } from "zod";
 import { CopyButton } from "@/features/admin/components/CopyButton";
 import { DataList } from "@/features/admin/components/DataList";
@@ -7,7 +9,7 @@ import { Pager } from "@/features/admin/components/Pager";
 import type { StatusBadgeProps } from "@/features/admin/components/StatusBadge";
 import { TimeAgo } from "@/features/admin/components/TimeAgo";
 import { Toolbar } from "@/features/admin/components/Toolbar";
-import { listCustomers, PAGE_SIZE, type CustomerRow } from "@/features/admin/customers/server/queries";
+import { listCustomers, listPhoneRequests, PAGE_SIZE, type CustomerRow } from "@/features/admin/customers/server/queries";
 import { badRate, RISK_RATE } from "@/features/admin/orders/status";
 import { requireStaff } from "@/features/admin/server/session";
 import { formatPrice } from "@/lib/format-price";
@@ -28,10 +30,13 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
 export default async function AdminCustomersPage({ searchParams }: Props) {
   await requireStaff();
   const query = querySchema.parse(await searchParams);
-  const { rows, total } = await listCustomers(query.page, query.q, {
-    sort: query.sort || "last",
-    blocked: query.blocked === "" ? undefined : query.blocked === "yes",
-  });
+  const [{ rows, total }, phoneRequests] = await Promise.all([
+    listCustomers(query.page, query.q, {
+      sort: query.sort || "last",
+      blocked: query.blocked === "" ? undefined : query.blocked === "yes",
+    }),
+    listPhoneRequests(),
+  ]);
   const current = { q: query.q, blocked: query.blocked, sort: query.sort };
   const href = (page: number) => `?${new URLSearchParams(Object.entries({ ...current, page: String(page) }).filter(([, v]) => v))}`;
   const badges = (c: CustomerRow): StatusBadgeProps[] => {
@@ -45,7 +50,11 @@ export default async function AdminCustomersPage({ searchParams }: Props) {
 
   return (
     <>
-      <PageHeader title="Customers" help="One per phone number, built from orders (there are no customer accounts)." />
+      <PageHeader title="Customers" help="One per phone number, built from orders (guest or logged in). Accounts are shown on their orders.">
+        <Link href="/admin/customers/phone-requests" className={buttonClass}>
+          <PhoneCall size={16} aria-hidden /> Phone change requests{phoneRequests.length ? ` (${phoneRequests.length})` : ""}
+        </Link>
+      </PageHeader>
       <Toolbar
         search={{ name: "q", placeholder: "Phone or name", value: query.q }}
         filters={[{ name: "blocked", label: "Blocked", value: query.blocked, options: [

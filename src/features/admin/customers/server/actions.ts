@@ -20,3 +20,30 @@ export async function saveCustomerNote(_prev: { error: string | null }, formData
   revalidatePath("/admin", "layout");
   return { error: null, done: "Note saved." };
 }
+
+const reviewSchema = z.object({
+  id: z.coerce.number().int().positive(),
+  decision: z.enum(["approve", "reject"]),
+  note: z.string().trim().max(500).catch(""),
+});
+
+/**
+ * Approve or reject a customer's phone change after calling the new number (ACCOUNT.md 5).
+ * review_phone_change re-checks that the number is free and writes the audit log.
+ */
+export async function reviewPhoneRequest(_prev: { error: string | null }, formData: FormData): Promise<{ error: string | null; done?: string }> {
+  await requireStaff();
+  const parsed = reviewSchema.safeParse({ ...Object.fromEntries(formData), decision: formData.get("decision") });
+  if (!parsed.success) return { error: "Unknown request." };
+  const { id, decision, note } = parsed.data;
+  const supabase = await createSessionClient();
+  const { error } = await supabase.rpc("review_phone_change", { p_id: id, p_approve: decision === "approve", p_note: note || undefined });
+  if (error) {
+    if (error.message.includes("reason_required")) return { error: "Write why it is rejected (the customer sees it)." };
+    if (error.message.includes("phone_taken")) return { error: "That number is now used by another account. Reject the request." };
+    if (error.message.includes("request_not_found")) return { error: "This request was already handled or cancelled." };
+    return { error: "Could not save. Try again." };
+  }
+  revalidatePath("/admin/customers", "layout");
+  return { error: null, done: decision === "approve" ? "Phone number changed." : "Request rejected." };
+}

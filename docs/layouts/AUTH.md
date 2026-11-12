@@ -21,7 +21,7 @@ Scope: customer Login, Register, Forgot password, Reset password, the "add your 
 | Admin login and 2FA | Separate staff login at `/admin/login` with a required authenticator-app code (`ADMIN.md` section 2). Staff never sign in through `/login` |
 | Account creation | **Public signup stays off** in Supabase. The register action creates the user on the server (service role, `email_confirm: true`) after all checks, then signs in. Nobody can sign up with the public key and skip the checks |
 | Customer and staff | A login is either a customer (`profiles` row) or staff (`staff` row), never both: database triggers refuse the second one |
-| Session | Own cookie name `sb-tt-customer` (`src/lib/supabase/customer.ts`), separate from the staff session. Refreshed in `src/proxy.ts` only on `/login`, `/register`, `/forgot-password`, `/reset-password`, `/auth/*`, `/checkout` (and `/account` in part C) |
+| Session | Own cookie name `sb-tt-customer` (`src/lib/supabase/customer.ts`), separate from the staff session. Refreshed in `src/proxy.ts` only on `/login`, `/register`, `/forgot-password`, `/reset-password`, `/auth/*`, `/checkout`, `/account` and `/api/account/*` (part C) |
 | Phone squatting | Handled by the System Admin "release phone" tool at launch (section 9) |
 
 ## 2. Code structure
@@ -97,8 +97,8 @@ Below the mini card: "or login with", the round Google button, then "Don't have 
 - The server decides: if the input contains `@` it is an email; otherwise it is normalised as a phone (`01XXXXXXXXX`, same rules as `CHECKOUT.md` section 4). For a phone, the server looks up the account's email (service role, server only) and signs in with email and password. Supabase phone login is **not** used (it needs paid SMS).
 - **Every failure shows the same message:** "Incorrect login details". Never say whether the email or phone exists.
 - **Remember me** on: long session (Supabase default). Off: the session cookie ends when the browser closes.
-- After login, go to the `next` address if present, otherwise `/account` (**until part C: the home page `/`**). **Only same-site paths** are accepted as `next` (must start with `/` and not `//`), to block open-redirect tricks. The cart is in the browser, so it survives login.
-- A logged-in visitor who opens `/login` or `/register` is sent to `/account` (until part C: `/`).
+- After login, go to the `next` address if present, otherwise `/account`. **Only same-site paths** are accepted as `next` (must start with `/` and not `//`), to block open-redirect tricks. The cart is in the browser, so it survives login.
+- A logged-in visitor who opens `/login` or `/register` is sent to `/account`.
 - Admin and System Admin accounts are **refused** here with the same generic message; staff log in at `/admin/login` (`ADMIN.md` section 2).
 - Rate limit by IP and by identifier (`rate_limit_hits`, failed logins only, 10 minutes; limits in settings `auth.login_failures_per_identifier` (5) and `auth.login_failures_per_ip` (20)). Over the limit: "Too many attempts. Please wait 10 minutes and try again." After 3 failed attempts for the identifier or the IP, require the Turnstile challenge.
 
@@ -119,7 +119,7 @@ Under the button: "By registering you agree to our **Terms** and **Privacy Polic
 
 **Behavior:**
 - Invisible Turnstile, honeypot field and rate limit per IP (as in `CHECKOUT.md` section 9).
-- On success the user is **logged in immediately** and sent to `next` or `/account` (until part C: `/`). No verification email, no waiting screen.
+- On success the user is **logged in immediately** and sent to `next` or `/account`. No verification email, no waiting screen.
 - Email already used: "This email is already registered. Log in or reset your password."
 - Phone already used: "This phone number is already used. If it is yours, contact us on WhatsApp." (link from `config/site.ts`). An admin can then free the number (section 9).
 - New accounts always get the **Customer** role. Admin and System Admin accounts are never created here; a System Admin creates them.

@@ -74,6 +74,8 @@ export type OrderDetail = {
   history: { status: string; note: string | null; by: string | null; at: string }[];
   risk: { samePhone24h: number; sameIp24h: number; phoneBlocked: boolean; ipBlocked: boolean };
   customer: CustomerFigures | null;
+  /** Placed while logged in (ACCOUNT.md): the account, kept even after the customer deleted it */
+  account: { name: string; phone: string; email: string; deleted: boolean } | null;
 };
 
 /** Start and end (exclusive) of a Dhaka calendar day, as ISO timestamps. */
@@ -187,7 +189,7 @@ export async function getOrder(orderNumber: string): Promise<OrderDetail | null>
     .select(`id, order_number, channel, status, payment_status, payment_method, placed_at, subtotal, delivery_charge,
       discount, coupon_code, total, paid_amount, due_amount, customer_id, customer_name, phone, email, address,
       area_name, district_name, note, admin_note, ip, unverified, courier_name, tracking_number, tracking_url,
-      cancel_reason, confirmation_email_status, confirmation_email_at, payment_methods(label),
+      cancel_reason, confirmation_email_status, confirmation_email_at, user_id, payment_methods(label),
       order_items(id, sku, product_name, size_label, unit_price, qty, line_total, return_outcome),
       order_payments(id, method, amount, reference, sender, status, note, created_at),
       order_status_history(status, note, changed_label, changed_at)`)
@@ -196,10 +198,12 @@ export async function getOrder(orderNumber: string): Promise<OrderDetail | null>
   if (error) throw new Error(`getOrder: ${error.message}`);
   if (!o) return null;
 
-  const [risk, customer] = await Promise.all([
+  const [risk, customer, accounts] = await Promise.all([
     supabase.rpc("order_risk", { p_order_id: o.id }),
     o.customer_id ? getCustomerFigures(o.customer_id) : Promise.resolve(null),
+    o.user_id ? supabase.rpc("admin_accounts", { p_user_ids: [o.user_id] }) : Promise.resolve(null),
   ]);
+  const acc = accounts?.data?.[0];
   const r = (risk.data ?? {}) as Record<string, unknown>;
 
   return {
@@ -258,5 +262,6 @@ export async function getOrder(orderNumber: string): Promise<OrderDetail | null>
       ipBlocked: r.ip_blocked === true,
     },
     customer,
+    account: acc ? { name: acc.full_name, phone: acc.phone, email: acc.email, deleted: acc.deleted_at !== null } : null,
   };
 }
