@@ -10,9 +10,9 @@ Scope: the `/checkout` page, delivery charge, coupons, manual payment choice, an
 src/features/checkout/
   components/
     CheckoutPage.tsx         client: two columns, holds form state
-    LoginPrompt.tsx          Phase 2. "Have an account? Login or Register" (guests only)
+    LoginPrompt.tsx          Part C. "Have an account? Login or Register" (guests only, trial)
     OrderReview.tsx          lines with qty stepper and remove
-    SavedAddressPicker.tsx   Phase 2. Logged-in users only
+    SavedAddressPicker.tsx   Part C. Saved-address buttons, logged-in users only
     ShippingForm.tsx         fields in section 4
     PaymentMethods.tsx       radio list from section 6
     CouponBox.tsx
@@ -35,7 +35,7 @@ src/app/api/checkout/quote/route.ts   POST, never cached
 ```
 
 - The page is **dynamic and `noindex`**. It may read the session (it is not an ISR page and not in a layout).
-- **Guest checkout stays as it is** (owner, Nov 12): an account is never required. **Accounts part A (built):** when logged in, name, phone and email are prefilled from the profile (editable) and the order stores `orders.user_id`. The login prompt and saved-address picker are **part C** (marked Phase 2 below).
+- **Guest checkout stays as it is** (owner, Nov 12): an account is never required. **Accounts part A (built):** when logged in, name, phone and email are prefilled from the profile (editable) and the order stores `orders.user_id`. The login prompt and saved-address buttons are **part C** (`docs/layouts/ACCOUNT.md` section 7). The login prompt is a trial (owner, Nov 12): one line in the page, removed if not liked.
 - Components get plain typed props. All money maths lives in `server/quote.ts`: **one function** used for the on-screen preview and for placing the order, so the two can never disagree.
 
 ## 2. Page layout
@@ -44,7 +44,7 @@ src/app/api/checkout/quote/route.ts   POST, never cached
 Home > Checkout
 Checkout
 
-[ Have an account? Please login or register.   [Login] [Register] ]   guests only, Phase 2
+[ Have an account? Please login or register.   [Login] [Register] ]   guests only, part C
 
 ┌───────────────────────────────┬────────────────────────────┐
 │ Order review                  │ Payment method             │
@@ -67,7 +67,7 @@ Checkout
 ```
 
 - Left column about 60 percent, right about 40 percent; the right column is sticky on desktop (from 1024 px).
-- **Mobile:** one column in this order: login prompt (Phase 2), order review, shipping address, payment method, coupon, summary, terms, Place Order. A **sticky bottom bar** shows the total and the Place Order button.
+- **Mobile:** one column in this order: login prompt (guests, part C), order review, shipping address, payment method, coupon, summary, terms, Place Order. A **sticky bottom bar** shows the total and the Place Order button.
 - Empty cart: show the cart empty state with a "Continue shopping" link (no form).
 
 ## 3. Order review
@@ -93,7 +93,7 @@ Checkout
 - **District and Area/Thana come from database tables** (`districts`, `areas`), seeded once by the migration `..._districts_areas.sql` (decided Oct 21): districts and upazilas from the MIT-licensed `bangladesh-geojson` dataset, plus the 50 Dhaka Metropolitan Police thanas under Dhaka (55 Dhaka areas in all). Source, license and corrections are noted in the migration. Dhaka localities that are not thanas (for example Lalmatia) go in the free-text Address.
 - District and Area/Thana stay required even without an address: they set the delivery charge.
 - The delivery charge depends on this choice (section 5). Until both are chosen the summary shows "Calculated after you choose your area".
-- **Logged-in users:** name, phone and email are prefilled from the profile (part A, built; they override the browser's saved details and stay editable). `SavedAddressPicker` appears above the form and fills it when one is chosen (part C, `docs/layouts/ACCOUNT.md` section 7). Saved addresses are managed in `/account/addresses` (`ACCOUNT.md` section 6).
+- **Logged-in users:** name, phone and email are prefilled from the profile (part A, built; they override the browser's saved details and stay editable). `SavedAddressPicker` shows one button per saved address (at most 2, named by the customer) above the form and fills it in one click (part C, `docs/layouts/ACCOUNT.md` section 7). Saved addresses are managed in `/account/addresses` (`ACCOUNT.md` section 6).
 - **Guests:** the last used details are prefilled from the browser (localStorage). A guest gives only a phone number as identity (SPEC section 8).
 - All fields validated in the browser and again on the server with the same Zod schema.
 
@@ -202,7 +202,7 @@ One summary for every method: **Subtotal, Delivery charge, Coupon discount (only
 
 ## 10. Acceptance checks
 
-- [ ] Phase 1: no login prompt, no saved-address picker; guest details are prefilled from the browser. (Phase 2: guests see the login prompt; logged-in users see the picker and prefilled fields.)
+- [ ] Guests: details prefilled from the browser; from part C also the login prompt. Logged in: profile prefill (part A), saved-address buttons (part C).
 - [ ] District filters Area/Thana; delivery charge appears only after both are chosen.
 - [ ] The charge shown equals the server's charge; changing zone data changes it without a deploy.
 - [ ] Phone formats `01…`, `8801…`, `+8801…` all normalise; invalid numbers are rejected on the client and the server.
