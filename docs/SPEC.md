@@ -369,7 +369,7 @@ Not decided. Ask the owner or wait for the layout.
 - [ ] **Courier to integrate first** in phase 2
 - [ ] **Text for content pages** (About, Terms, Privacy, Return & Refund, Payment & Shipping, FAQ)
 - [ ] **Privacy page must mention Meta Pixel and Google Analytics cookies** (what they collect, how to opt out). The owner writes it in `/admin/content` before ads start
-- [ ] **Privacy page must say deleted accounts are kept** (closed and hidden from the customer, data kept for fraud and legal requests, `ACCOUNT.md` section 8), and for how long (`ACCOUNT.md` section 11)
+- [ ] **Privacy page must say deleted accounts are kept** (closed and hidden from the customer, data kept **forever** for fraud and legal requests, as required for legal compliance in Bangladesh; never restored, `ACCOUNT.md` section 8)
 - [ ] Smaller assumptions are listed at the end of each layout file
 
 ## 19. Working rules for the AI or developer building this

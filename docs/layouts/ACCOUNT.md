@@ -186,7 +186,7 @@ Order note
 
 ## 8. Delete account (kept, not erased)
 
-**Why kept (owner):** fraud happens, and the shop must be able to give police or other officials the details behind an order. So deleting an account **ends the login and hides the history from the customer, but erases nothing.** The Privacy Policy says so.
+**Why kept (owner):** fraud happens, and the shop must be able to give police or other officials the details behind an order. So deleting an account **ends the login and hides the history from the customer, but erases nothing.** The data is kept **forever**; the Privacy Policy says so, for legal compliance in Bangladesh. **A deleted account is never restored**, not even on request: the customer registers again and starts fresh.
 
 **Flow:** Profile > **Delete my account** opens a confirm dialog: "Your account will be closed and you will be logged out. We keep your orders and details as described in our Privacy Policy, for legal and fraud-prevention reasons. If you register again, your old orders will not appear." (link `/privacy`). Fields: **Current password** and a checkbox "I understand". Button **Delete my account** (danger). A Google-only account (part B) types `DELETE` instead of a password.
 
@@ -226,7 +226,6 @@ Order note
 
 ## 11. Open questions for the owner
 
-- [ ] **How long is a deleted account's data kept** (forever, or a number of years)? The Privacy Policy should state it.
-- [ ] **Can a deleted account be restored** if the customer asks, or must they always register again?
+None open. Answered Nov 12 (owner): a deleted account's data is kept **forever**, stated in the Privacy Policy as required for legal compliance in Bangladesh; a deleted account is **never restored**, the customer registers again and starts fresh (section 8).
 - Assumption: overview shows the 3 newest orders; the default saved address is selected at checkout.
 - Assumption: new phone requests send no push alert to staff; they appear as a count on `/admin/customers`.
