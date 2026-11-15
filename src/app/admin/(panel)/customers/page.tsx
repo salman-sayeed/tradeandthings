@@ -52,7 +52,7 @@ export default async function AdminCustomersPage({ searchParams }: Props) {
     <>
       <PageHeader title="Customers" help="One per phone number, built from orders (guest or logged in). Accounts are shown on their orders.">
         <Link href="/admin/customers/phone-requests" className={buttonClass}>
-          <PhoneCall size={16} aria-hidden /> Phone change requests{phoneRequests.length ? ` (${phoneRequests.length})` : ""}
+          <PhoneCall size={16} aria-hidden /> Phone numbers{phoneRequests.length ? ` (${phoneRequests.length})` : ""}
         </Link>
       </PageHeader>
       <Toolbar

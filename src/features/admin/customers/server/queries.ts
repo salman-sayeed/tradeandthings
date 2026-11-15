@@ -110,3 +110,30 @@ export async function listPhoneRequests(): Promise<PhoneRequestRow[]> {
     id: r.id, name: r.full_name, email: r.email, oldPhone: r.old_phone, newPhone: r.new_phone, requestedAt: r.created_at,
   }));
 }
+
+export type AccountRow = {
+  userId: string;
+  name: string;
+  phone: string | null;
+  email: string;
+  /** Staff released the phone and the customer has not added a new one yet. */
+  phoneRequired: boolean;
+  /** "google", "email" or both (a Google login has no password) */
+  providers: string[];
+  createdAt: string;
+};
+
+/**
+ * Accounts (customer logins, not the order record) by phone, email or name, for the release-phone
+ * tool (AUTH.md section 9). System Admin only: admin_find_accounts checks the role and 2FA itself.
+ */
+export async function findAccounts(query: string): Promise<AccountRow[]> {
+  if (query.trim().length < 3) return [];
+  const supabase = await createSessionClient();
+  const { data, error } = await supabase.rpc("admin_find_accounts", { p_query: query });
+  if (error) throw new Error(`findAccounts: ${error.message}`);
+  return (data ?? []).map((a) => ({
+    userId: a.user_id, name: a.full_name, phone: a.phone, email: a.email, phoneRequired: a.phone_required,
+    providers: a.providers ?? [], createdAt: a.created_at,
+  }));
+}

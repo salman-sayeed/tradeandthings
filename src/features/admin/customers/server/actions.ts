@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createSessionClient } from "@/lib/supabase/server";
 import { requireStaff } from "../../server/session";
+import { releasePhoneSchema } from "../schemas";
 
 // Customer writes (docs/ADMIN.md 4.4): the staff note is the only one (audited by a trigger).
 // Block and unblock live in the blocklist feature.
@@ -46,4 +47,26 @@ export async function reviewPhoneRequest(_prev: { error: string | null }, formDa
   }
   revalidatePath("/admin/customers", "layout");
   return { error: null, done: decision === "approve" ? "Phone number changed." : "Request rejected." };
+}
+
+/**
+ * Release a squatted phone (AUTH.md section 9). System Admin only, after calling the number and
+ * confirming its real owner. release_phone checks the role and 2FA again, clears the phone, flags
+ * phone_required, cancels the account's open phone request and writes the audit log.
+ */
+export async function releasePhone(_prev: { error: string | null }, formData: FormData): Promise<{ error: string | null; done?: string }> {
+  await requireStaff("system_admin");
+  const parsed = releasePhoneSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Unknown account." };
+  const supabase = await createSessionClient();
+  const { data, error } = await supabase.rpc("release_phone", { p_user_id: parsed.data.userId, p_reason: parsed.data.reason });
+  if (error) {
+    if (error.message.includes("reason_required")) return { error: "Write why the number is released (at least 5 characters)." };
+    if (error.message.includes("no_phone")) return { error: "This account has no phone to release." };
+    if (error.message.includes("account_not_found")) return { error: "This account no longer exists or was deleted." };
+    if (error.message.includes("not_authorized")) return { error: "Only a System Admin can release a phone." };
+    return { error: "Could not release the phone. Try again." };
+  }
+  revalidatePath("/admin/customers", "layout");
+  return { error: null, done: `${data} released. The customer must add a phone at their next visit.` };
 }
