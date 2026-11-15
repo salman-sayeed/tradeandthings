@@ -163,7 +163,8 @@ site_url = "http://127.0.0.1:3000"
 # A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
 # Staff invite and reset links open {{ .RedirectTo }} = the admin address + /admin/login/set-password.
 # Customer reset links open the shop's /reset-password (docs/layouts/AUTH.md section 5).
-additional_redirect_urls = ["https://127.0.0.1:3000", "http://127.0.0.1:3000/admin/login/set-password", "http://localhost:3000/admin/login/set-password", "http://127.0.0.1:3000/reset-password", "http://localhost:3000/reset-password"]
+# Google sign-in returns to the shop's /auth/callback (AUTH.md section 6).
+additional_redirect_urls = ["https://127.0.0.1:3000", "http://127.0.0.1:3000/auth/callback", "http://localhost:3000/auth/callback", "http://127.0.0.1:3000/admin/login/set-password", "http://localhost:3000/admin/login/set-password", "http://127.0.0.1:3000/reset-password", "http://localhost:3000/reset-password"]
 # How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
 jwt_expiry = 3600
 # JWT issuer URL. If not set, defaults to auth.external_url.
@@ -176,9 +177,11 @@ enable_refresh_token_rotation = true
 # Requires enable_refresh_token_rotation = true.
 refresh_token_reuse_interval = 10
 # Allow/disallow new user signups to your project.
-# Stays off: staff are created by a System Admin, customers by the shop's register action on the
-# server (service role), never with the public key (docs/SPEC.md section 6).
-enable_signup = false
+# On since part B (Nov 15) only because a first Google sign-in is a signup, and "off" refuses it.
+# The before_user_created hook below refuses every public signup that is not Google, so nobody
+# can create an email account with the public key. Staff (System Admin) and the shop's register
+# action create users with the service role, which the hook does not see (docs/layouts/AUTH.md 7).
+enable_signup = true
 # Allow/disallow anonymous sign-ins to your project.
 enable_anonymous_sign_ins = false
 # Allow/disallow testing manual linking of accounts
@@ -294,9 +297,10 @@ max_frequency = "5s"
 # inactivity_timeout = "8h"
 
 # This hook runs before a new user is created and allows developers to reject the request based on the incoming user object.
-# [auth.hook.before_user_created]
-# enabled = true
-# uri = "pg-functions://postgres/auth/before-user-created-hook"
+# Only Google may create a user through the public API (migration ..._accounts_part_b.sql).
+[auth.hook.before_user_created]
+enabled = true
+uri = "pg-functions://postgres/public/hook_before_user_created"
 
 # This hook runs before a token is issued and allows you to add additional claims based on the authentication method used.
 # [auth.hook.custom_access_token]
@@ -337,6 +341,18 @@ max_frequency = "5s"
 # Use an external OAuth provider. The full list of providers are: `apple`, `azure`, `bitbucket`,
 # `discord`, `facebook`, `github`, `gitlab`, `google`, `keycloak`, `linkedin_oidc`, `notion`, `twitch`,
 # `twitter`, `x`, `slack`, `spotify`, `workos`, `zoom`.
+# Customer Google login (docs/layouts/AUTH.md section 6, docs/DEPLOY.md). The values come from
+# supabase/.env (gitignored), never this file. Google Cloud redirect URI for local:
+# http://127.0.0.1:54321/auth/v1/callback
+[auth.external.google]
+enabled = true
+client_id = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID)"
+secret = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET)"
+redirect_uri = ""
+url = ""
+skip_nonce_check = false
+email_optional = false
+
 [auth.external.apple]
 enabled = false
 client_id = ""

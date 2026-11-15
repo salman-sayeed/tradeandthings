@@ -695,14 +695,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "created_at": string,"deleted_at": string | null,"deleted_email": string | null,"full_name": string,"phone": string,"updated_at": string,"user_id": string
+                    "created_at": string,"deleted_at": string | null,"deleted_email": string | null,"full_name": string,"phone": string | null,"phone_required": boolean,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"deleted_at"?: string | null,"deleted_email"?: string | null,"full_name": string,"phone": string,"updated_at"?: string,"user_id": string
+                    "created_at"?: string,"deleted_at"?: string | null,"deleted_email"?: string | null,"full_name": string,"phone"?: string | null,"phone_required"?: boolean,"updated_at"?: string,"user_id": string
                   }
                   Update: {
-                    "created_at"?: string,"deleted_at"?: string | null,"deleted_email"?: string | null,"full_name"?: string,"phone"?: string,"updated_at"?: string,"user_id"?: string
+                    "created_at"?: string,"deleted_at"?: string | null,"deleted_email"?: string | null,"full_name"?: string,"phone"?: string | null,"phone_required"?: boolean,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     
@@ -995,6 +995,11 @@ isOneToOne: false
               "deleted_at": string,"email": string,"full_name": string,"phone": string,"user_id": string
             }[]
                            },
+"admin_find_accounts":
+{ Args: { "p_query": string }; Returns: {
+              "created_at": string,"email": string,"full_name": string,"phone": string,"phone_required": boolean,"providers": (string)[],"user_id": string
+            }[]
+                           },
 "admin_phone_requests":
 { Args: Record<PropertyKey, never>; Returns: {
               "created_at": string,"email": string,"full_name": string,"id": number,"new_phone": string,"old_phone": string,"user_id": string
@@ -1003,14 +1008,23 @@ isOneToOne: false
 "admin_save_product":
 { Args: { "p": Json }; Returns: number
                            },
+"auth_email_taken":
+{ Args: { "p_email": string }; Returns: boolean
+                           },
 "cancel_phone_change":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
 "close_customer_account":
 { Args: { "p_user_id": string }; Returns: undefined
                            },
+"complete_profile_phone":
+{ Args: { "p_phone": string }; Returns: undefined
+                           },
 "create_customer_profile":
 { Args: { "p_full_name": string,"p_phone": string,"p_user_id": string }; Returns: undefined
+                           },
+"create_google_profile":
+{ Args: { "p_full_name": string,"p_user_id": string }; Returns: undefined
                            },
 "customer_login_email":
 { Args: { "p_phone": string }; Returns: string
@@ -1028,6 +1042,9 @@ isOneToOne: false
 { Args: { "p_product_id": number }; Returns: {
               "price": number,"size_label": string,"stock_qty": number,"variant_id": number
             }[]
+                           },
+"hook_before_user_created":
+{ Args: { "event": Json }; Returns: Json
                            },
 "is_staff_login":
 { Args: { "p_email"?: string,"p_user_id"?: string }; Returns: boolean
@@ -1067,6 +1084,12 @@ isOneToOne: false
                            },
 "record_staff_login":
 { Args: { "p_email": string,"p_ip": unknown,"p_succeeded": boolean }; Returns: undefined
+                           },
+"refuse_google_sign_in":
+{ Args: { "p_session_id": string,"p_user_id": string }; Returns: boolean
+                           },
+"release_phone":
+{ Args: { "p_reason": string,"p_user_id": string }; Returns: string
                            },
 "request_phone_change":
 { Args: { "p_phone": string }; Returns: undefined
