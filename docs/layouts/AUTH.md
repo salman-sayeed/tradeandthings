@@ -1,8 +1,8 @@
 # Auth pages layout and rules
 
-Last updated: 2026-11-12. Read `CLAUDE.md`, `docs/SPEC.md` (sections 5, 6 and 11), `docs/layouts/CHECKOUT.md` and `docs/DESIGN-TOKENS.md` first. The owner's layout notes are the source; decisions made in discussion are merged in. Items not yet confirmed are in section 11.
+Last updated: 2026-11-15. Read `CLAUDE.md`, `docs/SPEC.md` (sections 5, 6 and 11), `docs/layouts/CHECKOUT.md` and `docs/DESIGN-TOKENS.md` first. The owner's layout notes are the source; decisions made in discussion are merged in. Items not yet confirmed are in section 11.
 
-> **In launch scope since Nov 12 (owner), built in three parts.** **Part A** (now): Login, Register, Logout, Forgot and Reset password, the navbar account menu, checkout prefill and `orders.user_id` (sections 1 to 5, 10, 11, without the Google button). **Part B:** Google login, `/complete-profile`, release phone (sections 6, 7, 9). **Part C:** `/account`, saved addresses, logged-in checkout (needs its layout). Build only the part a task names. Guest checkout stays exactly as it is: an account is never required to order, and guest orders are never shown in an account. Staff login and two-factor live in **`docs/ADMIN.md` section 2**.
+> **In launch scope since Nov 12 (owner), built in three parts.** **Part A** (now): Login, Register, Logout, Forgot and Reset password, the navbar account menu, checkout prefill and `orders.user_id` (sections 1 to 5, 10, 11, without the Google button). **Part B** (built Nov 15): Google login, `/complete-profile`, release phone (sections 6, 7, 9). **Part C:** `/account`, saved addresses, logged-in checkout (needs its layout). Build only the part a task names. Guest checkout stays exactly as it is: an account is never required to order, and guest orders are never shown in an account. Staff login and two-factor live in **`docs/ADMIN.md` section 2**.
 
 Scope: customer Login, Register, Forgot password, Reset password, the "add your phone" step after Google signup, and the System Admin "release phone" tool. All use **Supabase Auth**; nothing is built by hand.
 
@@ -19,9 +19,9 @@ Scope: customer Login, Register, Forgot password, Reset password, the "add your 
 | Emails sent | Password reset only (plus order emails, `CHECKOUT.md` section 9) |
 | Email service | **Brevo free plan** (300 emails/day), sender `noreply@tradeandthings.com`. A shop-only Gmail with an app password is the temporary backup. Switching is only a Supabase SMTP setting. Upgrading Brevo later is allowed but is not needed now |
 | Admin login and 2FA | Separate staff login at `/admin/login` with a required authenticator-app code (`ADMIN.md` section 2). Staff never sign in through `/login` |
-| Account creation | **Public signup stays off** in Supabase. The register action creates the user on the server (service role, `email_confirm: true`) after all checks, then signs in. Nobody can sign up with the public key and skip the checks |
+| Account creation | The register action creates email accounts on the server (service role, `email_confirm: true`) after all checks, then signs in. **Since part B** Supabase's "Allow new users to sign up" is **on**, because a first Google sign-in is a signup and "off" refuses it; the **Before User Created hook** (`hook_before_user_created`) refuses every public signup that is not Google. So nobody can create an email account with the public key and skip the checks (tested: `check:admin-auth`, pgTAP 16) |
 | Customer and staff | A login is either a customer (`profiles` row) or staff (`staff` row), never both: database triggers refuse the second one |
-| Session | Own cookie name `sb-tt-customer` (`src/lib/supabase/customer.ts`), separate from the staff session. Refreshed in `src/proxy.ts` only on `/login`, `/register`, `/forgot-password`, `/reset-password`, `/auth/*`, `/checkout`, `/account` and `/api/account/*` (part C) |
+| Session | Own cookie name `sb-tt-customer` (`src/lib/supabase/customer.ts`), separate from the staff session. Refreshed in `src/proxy.ts` only on `/login`, `/register`, `/forgot-password`, `/reset-password`, `/complete-profile`, `/auth/*`, `/checkout`, `/account` and `/api/account/*` (part C) |
 | Phone squatting | Handled by the System Admin "release phone" tool at launch (section 9) |
 
 ## 2. Code structure
@@ -55,7 +55,9 @@ src/app/auth/callback/route.ts           Google and reset-link return
 
 All auth pages are **dynamic and `noindex`**. They share one look (`AuthCard`). Components get typed props; all calls to Supabase live in `server/`.
 
-**As built in part A** (`src/features/auth/README.md`): `AuthField` (icon input), `SubmitButton`, `FormAlert`, `useAuthForm` added; `logout.ts`, `session.ts` (`getCustomer`), `limits.ts` added; `GoogleButton`, `AuthDivider`, `CompletePhoneForm`, `completePhone.ts`, `releasePhone.ts`, `/complete-profile` and `/auth/callback` wait for part B. The reset link opens `/reset-password` directly (section 5). The navbar reads the account from `GET /api/account/me` after load.
+**As built in part A** (`src/features/auth/README.md`): `AuthField` (icon input), `SubmitButton`, `FormAlert`, `useAuthForm` added; `logout.ts`, `session.ts` (`getCustomer`), `limits.ts` added; `GoogleButton`, `AuthDivider`, `CompletePhoneForm`, `completePhone.ts`, `/complete-profile` and `/auth/callback` came with part B. The reset link opens `/reset-password` directly (section 5). The navbar reads the account from `GET /api/account/me` after load.
+
+**As built in part B:** `google.ts` (pure rules, tested), `server/google.ts` (start URL and finish), `src/app/auth/google/route.ts` (the button's link: starts the sign-in; a plain link, so the CSP `form-action` never meets Google's host) and `src/app/auth/callback/route.ts`. The release-phone tool is an admin screen, so it lives in `features/admin/customers` (`releasePhone` action), not in `features/auth` (section 9).
 
 ## 3. Shared layout
 
@@ -148,13 +150,27 @@ Reached from the link in the email: `/reset-password?token_hash=…&type=recover
 - **Checkout also checks:** if a logged-in user has no phone, checkout sends them to `/complete-profile` first (safety net).
 - A phone already used shows the squatting message from Register.
 
+**As built (part B):**
+- The Google button (Login and Register, under "or login with" / "or register with") links to `/auth/google?next=…`. That route calls `signInWithOAuth` with the customer client (PKCE verifier in `sb-tt-customer` cookies), `redirectTo` = `${NEXT_PUBLIC_SITE_URL}/auth/callback` (a fixed URL in the Supabase redirect list), and keeps the safe `next` in a 10-minute httpOnly cookie `tt-oauth-next` (path `/auth`).
+- `/auth/callback` exchanges the code with the customer client, sets the `tt-account` marker (Remember me on, as for Register), then: staff email (`is_staff_login`) → refused with "Incorrect login details", no session left; a login with any identity other than Google → section 7; a first Google sign-in → `create_google_profile` (name from Google, "Customer" if missing, **no phone**); then `/complete-profile?next=…` while the phone is empty, otherwise `next`. A failed exchange sends `/login?error=google` ("Google sign-in did not work. Please try again."). The login page only shows fixed messages for fixed codes.
+- **The phone gate:** `requireCustomer()` (every `/account` page) and `/checkout` redirect a signed-in customer without a phone to `/complete-profile?next=<path>`; `placeOrder` refuses too (server double-check). It never runs in a layout or ISR page (rule 6), and public pages are never redirected. Guest checkout is unchanged.
+- `/complete-profile`: dynamic, `noindex`, in `(auth)`; `complete_profile_phone` (authenticated) only fills an **empty** phone, same normalisation and uniqueness; Zod on both sides; the `register_ip` limit (every try counts, so numbers cannot be probed).
+- A Google-only login has no password: the profile shows "You signed in with Google. To set a password, use Forgot password" above Change password and Delete account (both ask for the current password). A Google user who set a password that way still sees the note (harmless: the forms then work).
+- Local: Google client id and secret go in `supabase/.env` as `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID` and `SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET` (`config.toml` reads them with `env(...)`); production steps in `docs/DEPLOY.md` A2b.
+
 ## 7. No automatic merging of Google and password accounts
 
 Without email verification, an attacker could register a victim's email with a password they know, then the victim later signs in with Google using the same email and the two accounts merge, giving the attacker access.
 
 **Rule:** a Google sign-in must never attach to an existing email/password account.
 - If Google returns an email that already has a password account, sign the user out of that attempt and show: "This email is registered. Please log in with your email and password."
-- **To verify when building:** check Supabase's current identity-linking behavior (dashboard setting and `auth.identities`). If it cannot be switched off, enforce the rule in `/auth/callback` by checking whether the user has more than one identity or whether a password account existed first. Test it with two accounts before launch.
+- **Why it matters here:** Register creates password accounts with the email already confirmed and never verifies it, so an attacker could register a victim's email and wait for the victim's Google sign-in to be merged into an account the attacker controls.
+
+**Supabase's behaviour (checked Nov 15, docs and local stack):** Supabase Auth **automatically links** a new OAuth identity to an existing user with the same (confirmed) email. There is **no setting to switch automatic linking off** on hosted projects; "manual linking" is a separate beta option (kept off) and does not change it. There is **no admin API to remove one identity** (`unlinkIdentity` needs the user's own session and at least two identities). The Before User Created hook does not help: a linked sign-in creates no user.
+
+**Enforced in `/auth/callback`:** after the exchange, if the login has any identity other than `google` (an email/password account, or staff), the server calls `refuse_google_sign_in(user, session)` (service role only, security definer, no SQL from strings): it deletes the Google identity from `auth.identities`, removes `google` from the user's provider list, ends that one session (the owner's other sessions stay) and writes the audit log (`refuse_google_link`). The browser's cookies and the marker are cleared and `/login?error=google_linked` shows "This email is registered. Please log in with your email and password." A password account never keeps a Google identity, so it is always "just added" when seen. Tests: `google.test.ts`, `guards.test.ts`, pgTAP `16_accounts_part_b`.
+
+**The reverse case:** Register calls `auth_email_taken` before creating the user, so an email used by any login (a Google-only account included) gets "This email is already registered. Log in or reset your password." (and `createUser` would refuse it too). The Google owner can add a password through Forgot password, since they own the email.
 
 ## 8. Admin two-factor
 
@@ -164,9 +180,9 @@ Without email verification, an attacker could register a victim's email with a p
 
 Phone is unique but not verified, so a number can be claimed by the wrong person.
 
-- Screen: `/admin/users` (System Admin only). Search by phone, email or name. Result shows the account holding the number.
+- Screen (as built, Nov 15): **`/admin/customers/phone-requests`, titled "Phone numbers"**, the one place for phone disputes. Admins and System Admins see the open phone change requests there (`ACCOUNT.md` section 5); System Admins also get **Release a phone number**: search accounts by phone (any form), email or name (`admin_find_accounts`, System Admin + 2FA, at most 20, no patterns built from the input). Each result shows the account holding the number, its email and whether it is a Google login. (Was: `/admin/users`, which is the Staff screen.)
 - Action **Release phone**: a confirm dialog asks for a reason (for example "Real owner verified by call"). On confirm the account's phone is cleared, the account is flagged `phone_required`, and that user is sent to `/complete-profile` at the next visit. The number is free for its real owner to register.
-- The action runs through a database function (System Admin only) and writes the audit log (who, which account, which number, reason, time).
+- The action runs through a database function (System Admin only) and writes the audit log (who, which account, which number, reason, time). As built: `release_phone(user, reason)` (System Admin with 2FA, reason at least 5 characters) clears the phone, sets `profiles.phone_required`, cancels the account's open phone change request and writes `release_phone` to the audit log with the old number and the reason. The account keeps its orders. The dialog's Release button stays off until a reason is written.
 - Do not release a number until you have confirmed the real owner by calling or messaging that number.
 
 ## 10. Email setup and limits

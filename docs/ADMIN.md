@@ -100,7 +100,9 @@ Two free alerts when a website order is placed. No SMS, no paid service.
 ### 4.4 Customers (`/admin/customers`)
 Built from orders (`customers` table), not accounts. List and search by phone or name: orders, total spent, cancelled and returned rate, last order, blocked. Detail: their orders, staff note, block or unblock, courier history (section 4.11).
 - **Accounts (part C, `docs/layouts/ACCOUNT.md`):** orders placed while logged in show the account; a closed account shows a **Deleted account** tag with its kept name, phone and email (section 8 there).
-- **Phone change requests (part C):** a count and a list of open requests (account, current phone, new phone, requested at). Staff call the new number, then **Approve** or **Reject** with a note (`review_phone_change`, Admin and System Admin, audited). Approve re-checks that the number is free.
+- **Phone numbers (`/admin/customers/phone-requests`, parts B and C): one place for phone disputes.** Linked from Customers as "Phone numbers (N)".
+  - **Change requests** (Admin and System Admin): a count and a list of open requests (account, current phone, new phone, requested at). Staff call the new number, then **Approve** or **Reject** with a note (`review_phone_change`, audited). Approve re-checks that the number is free.
+  - **Release a phone number** (System Admin only, part B, `AUTH.md` section 9): for a number someone registered that is not theirs (squatting). Search accounts by phone, email or name; the result shows who holds the number. **Release phone** opens a confirm dialog with a required reason; `release_phone` clears the number, the account must add a phone at its next visit (`/complete-profile`), its open change request is cancelled and the audit log keeps the old number and the reason. Call the number and confirm the real owner first. The real owner can then register or add the number.
 
 ### 4.5 Blocklist (`/admin/blocklist`)
 Blocked phones and IPs with reason, who added them and when. Add or remove an entry.
@@ -153,7 +155,7 @@ Sales by day and by product, cancellation and return rate, top products, sales b
 
 ## 5. Database functions the admin uses
 
-All are Postgres functions that check the caller's role and `aal2` themselves, so the ERP and the website share them: `set_order_status` (`TRACK-ORDER.md` section 7), the stock function (`SPEC.md` section 11), the SKU check (`SKU.md` section 7), `admin_save_product`, `record_payment`, `review_payment`, `order_risk`, the System Admin functions `staff_mfa_status`, `reset_staff_mfa` and `record_staff_email` (who sent which invite or reset link), and a System Admin function to log out one or all staff (ends their Supabase sessions and records the time; `requireStaff()` rejects any token issued before it). `release_phone` is Phase 2. Admin screens never write order or stock tables directly.
+All are Postgres functions that check the caller's role and `aal2` themselves, so the ERP and the website share them: `set_order_status` (`TRACK-ORDER.md` section 7), the stock function (`SPEC.md` section 11), the SKU check (`SKU.md` section 7), `admin_save_product`, `record_payment`, `review_payment`, `order_risk`, the System Admin functions `staff_mfa_status`, `reset_staff_mfa` and `record_staff_email` (who sent which invite or reset link), and a System Admin function to log out one or all staff (ends their Supabase sessions and records the time; `requireStaff()` rejects any token issued before it). `release_phone` and `admin_find_accounts` (System Admin, customer accounts part B). Admin screens never write order or stock tables directly.
 
 ## 6. Scheduled job: expire unpaid orders
 
