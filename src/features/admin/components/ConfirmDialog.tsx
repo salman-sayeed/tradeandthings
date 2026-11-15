@@ -13,6 +13,8 @@ export type ConfirmOptions = {
   tone?: "danger" | "default";
   /** The person must type this word first (Log out all admins, delete a filter group) */
   typeToConfirm?: string;
+  /** Keep the confirm button off until the extra fields are filled (a required reason) */
+  confirmDisabled?: boolean;
 };
 
 type Props = ConfirmOptions & {
@@ -27,11 +29,11 @@ type Props = ConfirmOptions & {
  * Replaces window.confirm (ADMIN-UI.md 3.7). Focus starts on Cancel, Esc cancels. Rendered in a
  * portal so it still works when opened from inside a closed dropdown menu.
  */
-export function ConfirmDialog({ open, title, body, confirmLabel = "Confirm", tone = "default", typeToConfirm, onConfirm, onCancel, children }: Props) {
+export function ConfirmDialog({ open, title, body, confirmLabel = "Confirm", tone = "default", typeToConfirm, confirmDisabled = false, onConfirm, onCancel, children }: Props) {
   const titleId = useId();
   const [typed, setTyped] = useState("");
   if (!open) return null;
-  const blocked = !!typeToConfirm && typed.trim().toLowerCase() !== typeToConfirm.toLowerCase();
+  const blocked = confirmDisabled || (!!typeToConfirm && typed.trim().toLowerCase() !== typeToConfirm.toLowerCase());
   const close = () => { setTyped(""); onCancel(); };
 
   return createPortal(

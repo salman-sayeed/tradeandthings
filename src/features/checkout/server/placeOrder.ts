@@ -44,6 +44,11 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
 
   // Logged in: the order also belongs to the account (part C lists it). Guests stay guests.
   const customer = await getCustomer();
+  // Safety net behind the /checkout redirect (AUTH.md section 6): an account without a phone
+  // adds one first. Guests are unaffected.
+  if (customer && !customer.phone) {
+    return { ok: false, message: "Please add your phone number to your account first, then place the order." };
+  }
 
   const { data, error } = await createServiceClient().rpc("place_order", {
     p: {

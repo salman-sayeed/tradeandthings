@@ -13,5 +13,13 @@ export type AuthFormState = {
 };
 
 /** The signed-in customer, for the navbar menu and the checkout prefill. */
-export type CustomerSummary = { name: string; phone: string };
-export type Customer = CustomerSummary & { userId: string; email: string };
+/** phone is null until the customer adds one at /complete-profile (new Google user, or released by staff). */
+export type CustomerSummary = { name: string; phone: string | null };
+export type Customer = CustomerSummary & {
+  userId: string;
+  email: string;
+  /** false for a Google-only login (no email/password identity): the profile offers Forgot password instead. */
+  hasPassword: boolean;
+};
+/** A customer who has a phone: every account page and checkout (requireCustomer). */
+export type PhonedCustomer = Customer & { phone: string };

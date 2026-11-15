@@ -12,5 +12,8 @@ export const MSG = {
   passwordUpdated: "Password updated. Log in with your new password.",
   weakPassword: "That password is too weak or appears in known leaks. Choose another.",
   botCheckMissing: "This form is not available right now. Please try again later.",
+  googleLinked: "This email is registered. Please log in with your email and password.",
+  googleFailed: "Google sign-in did not work. Please try again.",
+  phoneStep: "We need your phone number to confirm and deliver your orders.",
   samePassword: "Choose a password different from your current one.",
 } as const;

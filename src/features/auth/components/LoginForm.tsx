@@ -18,17 +18,20 @@ type Props = {
   next?: string;
   /** "Password updated" after a reset */
   notice?: string;
+  /** A refused Google sign-in (/login?error=…), shown until the first submit */
+  initialError?: string;
 };
 
 /** /login (AUTH.md section 4): email or phone, password, Remember me, Forgot password link. */
-export function LoginForm({ action, turnstileSiteKey, next, notice }: Props) {
+export function LoginForm({ action, turnstileSiteKey, next, notice, initialError }: Props) {
   const form = useAuthForm(action, loginSchema);
   const needsTurnstile = !!form.state.needsTurnstile;
 
   return (
     <form onSubmit={form.onSubmit} noValidate className="flex flex-col gap-3">
       {form.state.error ? <FormAlert tone="error">{form.state.error}</FormAlert> : null}
-      {!form.state.error && notice ? <FormAlert tone="success">{notice}</FormAlert> : null}
+      {!form.state.error && initialError && form.attempt === 0 ? <FormAlert tone="error">{initialError}</FormAlert> : null}
+      {!form.state.error && !(initialError && form.attempt === 0) && notice ? <FormAlert tone="success">{notice}</FormAlert> : null}
       <AuthField
         id="login-identifier"
         name="identifier"

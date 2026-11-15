@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { getAddresses } from "@/features/account/server/queries";
+import { completeProfileHref } from "@/features/auth/google";
 import { getCustomer } from "@/features/auth/server/session";
 import { LoginPrompt } from "@/features/checkout/components/LoginPrompt";
 import { CheckoutPage } from "@/features/checkout/components/CheckoutPage";
@@ -21,9 +23,12 @@ export default async function Checkout({ searchParams }: PageProps<"/checkout">)
     isTurnstileEnabled(),
     getCustomer(),
   ]);
-  const savedAddresses = customer ? await getAddresses() : [];
   // Back to this same checkout after login (Buy Now keeps its item).
   const here = buyVariantId ? `/checkout?buy=${buyVariantId}${typeof qty === "string" && /^\d{1,2}$/.test(qty) ? `&qty=${qty}` : ""}` : "/checkout";
+  // Signed in without a phone (new Google user, or released by staff): the phone step first
+  // (AUTH.md section 6). Guests are untouched.
+  if (customer && !customer.phone) redirect(completeProfileHref(here));
+  const savedAddresses = customer ? await getAddresses() : [];
 
   return (
     <>
@@ -40,7 +45,7 @@ export default async function Checkout({ searchParams }: PageProps<"/checkout">)
         paymentMethods={paymentMethods}
         turnstileSiteKey={turnstileOn ? (publicEnv.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? null) : null}
         buyVariantId={buyVariantId}
-        profile={customer ? { customerName: customer.name, phone: customer.phone, email: customer.email } : null}
+        profile={customer?.phone ? { customerName: customer.name, phone: customer.phone, email: customer.email } : null}
         savedAddresses={savedAddresses}
       />
     </>

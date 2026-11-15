@@ -28,6 +28,11 @@ export async function register(_prev: AuthFormState, formData: FormData): Promis
   if (!(await verifyTurnstile(turnstileToken, ipRaw))) return { error: MSG.robot };
 
   const service = createServiceClient();
+  // Any login with this email, Google-only included, is refused before a password account is
+  // created next to it (AUTH.md section 7). createUser would also refuse; this does not rely on it.
+  const { data: emailTaken, error: emailError } = await service.rpc("auth_email_taken", { p_email: email });
+  if (emailError) return { error: MSG.generic };
+  if (emailTaken) return { fields: { email: MSG.emailTaken } };
   const { data: phoneTaken, error: phoneError } = await service.rpc("customer_phone_taken", { p_phone: phone });
   if (phoneError) return { error: MSG.generic };
   if (phoneTaken) return { fields: { phone: MSG.phoneTaken } };

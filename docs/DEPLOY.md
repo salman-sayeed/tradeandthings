@@ -23,7 +23,7 @@ A checklist for going live. Do the parts in order and tick each box. Why it is b
 
 ### A2. Auth settings
 In the project: left menu **Authentication**.
-1. [ ] **Sign In / Providers** (called **Providers** on older dashboards): turn **off** "Allow new users to sign up". **Save**. (Nobody can create an account with the public key; staff are created by you.)
+1. [ ] **Sign In / Providers** (called **Providers** on older dashboards): "Allow new users to sign up" is **on** since customer accounts part B (a first Google sign-in is a signup, and "off" refuses it). Switch it on **only after A2b step 1** (the hook, which needs the part B migration from A5): the hook refuses every public signup that is not Google, so nobody can create an email account with the public key; staff are created by you and customers by the shop's register action, both with the service role.
 2. [ ] Same page, **Email** provider: leave it enabled (staff log in with email + password). Set **Minimum password length** to **12**. **Save**.
 3. [ ] **Multi-Factor**: **TOTP** (authenticator app) **enabled**. Phone MFA **off** (it costs money).
 4. [ ] **Sessions**: leave "Time-box user sessions" and "Inactivity timeout" **off** (decided Oct 16; System Admins can log staff out from the admin).
@@ -31,7 +31,23 @@ In the project: left menu **Authentication**.
    - **Site URL**: `https://sysadmin.tradeandthings.com`
    - **Redirect URLs** > **Add URL**: `https://sysadmin.tradeandthings.com/admin/login/set-password` > **Save URLs**.
 
-   (Only staff use Supabase Auth in Phase 1. Invite and reset links go to this exact URL; if it is missing from the list, the links break.)
+   (Invite and reset links go to this exact URL; if it is missing from the list, the links break.)
+   - Also add the shop's customer addresses (accounts parts A and B): `https://tradeandthings.com/reset-password` and `https://tradeandthings.com/auth/callback` > **Save URLs**.
+
+### A2b. Customer Google login (accounts part B, `docs/layouts/AUTH.md` sections 6 and 7)
+The migration `20261115000100_accounts_part_b.sql` (A5) must be pushed first: it creates the hook function.
+1. [ ] **Authentication > Hooks** (called **Auth Hooks**) > **Add hook** > **Before User Created** > type **Postgres**, schema `public`, function `hook_before_user_created` > **Create**. Check it is **enabled**. (Free on Pro. Without it, anyone could sign up with an email and the public key, skipping the register checks.)
+2. [ ] Google Cloud Console (console.cloud.google.com), the shop's project:
+   - **APIs & Services > OAuth consent screen** (Google Auth Platform > Branding): app name `Trade & Things`, support email, logo optional, **Authorized domains** `tradeandthings.com` and `supabase.co`, developer contact. Scopes: only `openid`, `email`, `profile` (no sensitive scopes, so no Google review). **Audience**: External, **Publish app** (In production), or only test users can sign in.
+   - **Credentials > Create credentials > OAuth client ID** > **Web application**, name `tradeandthings-web`:
+     - **Authorized JavaScript origins**: `https://tradeandthings.com` (and `http://localhost:3000` for local).
+     - **Authorized redirect URIs**: the **Callback URL** shown in Supabase (step 3), which is `https://<project-ref>.supabase.co/auth/v1/callback`; for local development also `http://127.0.0.1:54321/auth/v1/callback`.
+   - Copy the **Client ID** and **Client secret** into your private note (the secret never goes in the repo or chat).
+3. [ ] Supabase > **Authentication > Sign In / Providers > Google**: **Enable**, paste the Client ID and Client secret, leave "Skip nonce check" and "Allow users without an email" **off**. Copy the **Callback URL** shown there into Google (step 2). **Save**.
+4. [ ] **Manual linking** (Authentication > Sign In / Providers, "Allow manual linking") stays **off**. Supabase links a Google sign-in to an existing account with the same email automatically and this cannot be switched off; the shop's `/auth/callback` removes that link again and refuses the sign-in (AUTH.md section 7).
+5. [ ] Nothing to add in Vercel: the shop builds the Google redirect from `NEXT_PUBLIC_SITE_URL` (`/auth/callback`).
+
+Local development: put `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID` and `SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET` in **`supabase/.env`** (gitignored; the Supabase CLI reads that file, not the app's `.env.local`), then `npm run db:stop && npm run db:start`.
 
 ### A3. Email templates
 Not used until Brevo (Part F), but set them now so nothing is forgotten.
@@ -223,7 +239,8 @@ On your phone (4G, not Wi-Fi) where it says so. Tick each one.
 14. [ ] Admin project > **Settings > Cron Jobs** > the job > **Run**. Then **Logs** (or the deployment's **Functions** logs) show `/api/cron/expire-unpaid` with status **200**.
 15. [ ] Push a commit that changes only a file in `docs/`: both projects show the deployment as **Ignored/Canceled**.
 16. [ ] Vercel **Spend Management** is on with pause (B8) and the Supabase **Spend Cap** is on (A1). Take a screenshot of both for your records.
-17. [ ] Tag the launch build so it can be rolled back to: `git tag v1.0-launch && git push origin v1.0-launch`.
+17. [ ] Customer accounts (A2b): on the shop, **Continue with Google** with a new Google account goes to "Add your phone number", then to the account. A Google account whose email already has a password account on the shop is refused with "This email is registered…" and is not logged in. Log out.
+18. [ ] Tag the launch build so it can be rolled back to: `git tag v1.0-launch && git push origin v1.0-launch`.
 
 Rolling back a bad deploy: project > **Deployments** > a previous good Production deployment > **...** > **Promote to Production** (instant, per project).
 

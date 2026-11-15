@@ -118,7 +118,7 @@ Three roles at launch. Staff logins are shared by the website and the future ERP
 **Use Supabase Auth. Do not build auth by hand.** It covers signup, login, forgot password and Google login at no extra cost and without Firebase. Custom SMTP plugs into it for the emails.
 
 - **Staff:** System Admin and Admin accounts sign in only at `/admin/login` with mandatory two-factor (`docs/ADMIN.md` section 2).
-- **Customers (launch scope since Nov 12, built in parts A, B, C; `docs/layouts/AUTH.md`):** register, login, logout, forgot and reset password at `/login`, `/register`, `/forgot-password`, `/reset-password` (part A). **Public signup stays switched off** in Supabase: the register action creates the account on the server (service role, email marked confirmed) after Zod, Turnstile, the rate limit and the phone check, so nobody can create an account with the public key and skip those checks. Staff accounts are refused at `/login`, and a staff row and a customer profile can never share a login (enforced in the database).
+- **Customers (launch scope since Nov 12, built in parts A, B, C; `docs/layouts/AUTH.md`):** register, login, logout, forgot and reset password at `/login`, `/register`, `/forgot-password`, `/reset-password` (part A). The register action creates the account on the server (service role, email marked confirmed) after Zod, Turnstile, the rate limit and the phone check. Supabase's signup switch is **on since part B** only so that a first Google sign-in works; a Before User Created hook refuses every public signup that is not Google, so nobody can create an email account with the public key and skip those checks (`AUTH.md` sections 1 and 7). Staff accounts are refused at `/login`, and a staff row and a customer profile can never share a login (enforced in the database).
 - **Separate sessions:** the customer session uses its own cookie name (`sb-tt-customer`), so it never mixes with the staff session (in development both run on localhost) and never opens `/admin`. The shop refreshes it in `src/proxy.ts` only on the account routes and `/checkout`, never on cached pages.
 - **Guest checkout stays (owner, Nov 12).** An account is never required to order. A logged-in order stores `orders.user_id`; guest orders are never shown in an account, even with the same phone or email.
 
@@ -337,7 +337,7 @@ Launch moved from Oct 25 to **Nov 5** on Oct 22 (owner decision) to fit the admi
 
 **Customer accounts (moved into launch scope, owner Nov 12; full launch mid-December).** Built in three parts, each its own task and branch. Guest checkout stays exactly as it is: an account is never required, and guest orders are never shown in an account.
 - **Part A:** register, login (email or phone), logout, forgot and reset password, the navbar account menu, checkout prefill from the profile and `orders.user_id` (`AUTH.md` sections 1 to 5, 10, 11).
-- **Part B:** Google login, `/complete-profile`, the System Admin "release phone" tool (`AUTH.md` sections 6, 7, 9).
+- **Part B (built Nov 15):** Google login, `/complete-profile`, the System Admin "release phone" tool (`AUTH.md` sections 6, 7, 9).
 - **Part C:** `/account` with the order list and saved addresses, logged-in checkout with the saved-address picker (needs the account layout, section 18).
 
 **Phase 2 (after launch):** analytics dashboard, courier API, Meta Conversions API, reviews.

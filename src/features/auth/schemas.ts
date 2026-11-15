@@ -47,6 +47,9 @@ export const registerSchema = z
   .refine((v) => v.password === v.confirm, { path: ["confirm"], message: "The two passwords do not match" });
 export type RegisterInput = z.input<typeof registerSchema>;
 
+/** /complete-profile (AUTH.md section 6): one field, the same phone rule as register. */
+export const completePhoneSchema = z.object({ phone: phoneSchema, next: nextPath });
+
 export const forgotPasswordSchema = z.object({ email: emailSchema, turnstileToken });
 
 export const resetPasswordSchema = z
@@ -104,6 +107,6 @@ export function safeNext(next: unknown): string {
   }
   if (url.origin !== "http://same.invalid") return DEFAULT_AFTER_LOGIN;
   const path = url.pathname;
-  if (/^\/(login|register|forgot-password|reset-password|auth|admin)(\/|$)/.test(path)) return DEFAULT_AFTER_LOGIN;
+  if (/^\/(login|register|forgot-password|reset-password|complete-profile|auth|admin)(\/|$)/.test(path)) return DEFAULT_AFTER_LOGIN;
   return path + url.search;
 }

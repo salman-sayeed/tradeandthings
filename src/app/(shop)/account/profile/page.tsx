@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { DeleteAccountCard } from "@/features/account/components/DeleteAccountCard";
+import { GooglePasswordNote } from "@/features/account/components/GooglePasswordNote";
 import { PasswordForm } from "@/features/account/components/PasswordForm";
 import { PhoneChangeCard } from "@/features/account/components/PhoneChangeCard";
 import { ProfileForm } from "@/features/account/components/ProfileForm";
@@ -29,10 +30,12 @@ export default async function AccountProfilePage() {
       </section>
       <section aria-labelledby="password-title" className={card}>
         <h2 id="password-title" className="text-lg font-semibold">Change password</h2>
+        {customer.hasPassword ? null : <GooglePasswordNote email={customer.email} />}
         <PasswordForm action={changePassword} />
       </section>
       <section aria-labelledby="delete-title" className={`${card} border-danger`}>
         <h2 id="delete-title" className="text-lg font-semibold">Delete account</h2>
+        {customer.hasPassword ? null : <GooglePasswordNote email={customer.email} />}
         <DeleteAccountCard action={deleteAccount} />
       </section>
     </div>
