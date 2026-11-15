@@ -45,7 +45,7 @@ export const config = {
   // Keep in step with ADMIN_PATHS and CUSTOMER_PATHS in src/lib/app-mode.ts (a matcher must be a literal).
   matcher: [
     "/admin", "/admin/:path*", "/api/cron/:path*", "/admin-sw.js", "/admin.webmanifest",
-    "/login", "/register", "/forgot-password", "/reset-password", "/auth/:path*", "/checkout",
+    "/login", "/register", "/forgot-password", "/reset-password", "/complete-profile", "/auth/:path*", "/checkout",
     "/account", "/account/:path*", "/api/account/:path*",
   ],
 };

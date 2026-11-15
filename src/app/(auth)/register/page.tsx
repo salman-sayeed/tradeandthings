@@ -3,8 +3,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AuthCard } from "@/features/auth/components/AuthCard";
+import { AuthDivider } from "@/features/auth/components/AuthDivider";
 import { AuthFormCard } from "@/features/auth/components/AuthFormCard";
+import { GoogleButton } from "@/features/auth/components/GoogleButton";
 import { RegisterForm } from "@/features/auth/components/RegisterForm";
+import { googleStartHref } from "@/features/auth/google";
 import { DEFAULT_AFTER_LOGIN, safeNext } from "@/features/auth/schemas";
 import { register } from "@/features/auth/server/register";
 import { getCustomer } from "@/features/auth/server/session";
@@ -31,6 +34,8 @@ export default async function RegisterPage({ searchParams }: PageProps<"/registe
           whatsappHref={whatsappHref}
         />
       </AuthFormCard>
+      <AuthDivider label="or register with" />
+      <GoogleButton href={googleStartHref(nextPath)} />
       <p className="text-center text-sm">
         Already have an account?{" "}
         <Link href={loginHref} className="font-semibold text-accent-text hover:underline">Sign in</Link>
