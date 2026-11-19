@@ -41,7 +41,7 @@ Four columns with unequal widths: **CSS grid `2fr 1fr 1fr 1fr`**, so about 40% /
 |                             |               | Gadgets       |                  |
 +-----------------------------+---------------+---------------+------------------+
 | ------------------------------------------------------------------------------ |
-| (c) 2026 Trade & Things            Handcrafted for Trade & Things by Ylvante   |
+| (c) 2026 Trade & Things            Handcrafted for Trade & Things by </ SALMAN>|
 +--------------------------------------------------------------------------------+
 ```
 
@@ -71,7 +71,7 @@ Return & Refund (`/return-refund`), Payment & Shipping (`/payment-shipping`), FA
 ### Bottom bar
 A thin divider line, then two lines (or one row with text left and right on desktop):
 - `© 2026 Trade & Things` (the year comes from `config/site.ts`)
-- `Handcrafted for Trade & Things by Ylvante`
+- `Handcrafted for Trade & Things by </ SALMAN>`, where `</ SALMAN>` links to https://github.com/salman-sayeed (new tab); text and link live in `src/config/site.ts` (`credit`)
 
 ## 4. Mobile layout (below 1024 px)
 
