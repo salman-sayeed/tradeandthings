@@ -7,7 +7,8 @@ export const siteConfig = {
   description:
     "Trade & Things is an e-commerce platform dedicated to providing quality and reliable lifestyle items to every home.",
   copyrightYear: 2026,
-  credit: "Handcrafted for Trade&Things by Ylvante",
+  /** Footer credit: the text, then the name linked to the developer's GitHub (new tab). */
+  credit: { text: "Handcrafted for Trade&Things by", name: "</ SALMAN>", url: "https://github.com/salman-sayeed" },
   contact: {
     address: "House H16 (Floor 4A, 4B), Lalmatia Aarong Rd, Dhaka 1207",
     mapUrl: "https://maps.app.goo.gl/LEDf6jHUwvcZ5jU76", // Google Maps pin; the address links here (new tab)
